@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import PhotoGallery, { type GalleryImage } from "./_components/PhotoGallery";
 import Reveal from "./_components/Reveal";
+import HeroSlideshow from "./_components/HeroSlideshow";
 
 // ── Images — Authentic Men fellowship photos (local) ────────────────────────
-// Hero: men in worship, hands raised (matches the registration success screen)
-const HERO_IMAGE = "/authentic2.jpg";
+// Hero: rotates through a few brotherhood/worship moments
+const HERO_IMAGES = ["/authenticmen12.jpeg", "/authenticmen11.jpeg", "/authentic2.jpg", "/authenticmen10.jpeg"];
 // About: brothers in conversation
 const MISSION_IMAGE = "/authentic4.jpg";
 // Gather: the fellowship assembled together
@@ -153,7 +154,7 @@ export default function LandingPage() {
           </div>
           <Link
             href="/register"
-            className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors"
+            className="hidden sm:inline-flex cursor-pointer items-center gap-2 text-xs font-semibold bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors"
           >
             Join the register
           </Link>
@@ -164,12 +165,9 @@ export default function LandingPage() {
 
         {/* ── Hero ─────────────────────────────────────────────── */}
         <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
-          <Image
-            src={HERO_IMAGE}
-            alt="Authentic Men in worship together at Dominion City Church Uyo"
-            fill
-            priority
-            className="object-cover object-center"
+          <HeroSlideshow
+            images={HERO_IMAGES}
+            alt="Authentic Men in worship and fellowship together at Dominion City Church Uyo"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-stone-950/70 via-stone-950/50 to-stone-950/80" />
           <div className="absolute inset-0 bg-gradient-to-r from-stone-950/30 via-transparent to-stone-950/30" />
@@ -344,7 +342,7 @@ export default function LandingPage() {
 
         {/* ── Gather — full-bleed image section ─────────────── */}
         <section className="relative overflow-hidden">
-          <div className="relative h-[500px] md:h-[600px]">
+          <div className="relative h-auto min-h-150 md:h-150">
             <Image
               src={GATHER_IMAGE}
               alt="Authentic Men gathered together in fellowship"
@@ -355,7 +353,7 @@ export default function LandingPage() {
           </div>
           {/* Content overlaid on image */}
           <div className="absolute inset-0 flex items-center">
-            <div className="px-6  max-w-6xl mx-auto w-full">
+            <div className="px-6 py-16 md:py-0 max-w-6xl mx-auto w-full">
               <Reveal className="max-w-lg">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-4">
                   When we meet

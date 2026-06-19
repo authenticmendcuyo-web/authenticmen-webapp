@@ -331,28 +331,32 @@ export default function RegisterPage() {
 
             {/* ── Personal ────────────────── */}
             <FormSection title="Personal">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <FieldLabel>Date of birth</FieldLabel>
                   <div className="flex gap-2">
-                    <Select
-                      value={dobMonth}
-                      onChange={e => { setDobMonth(e.target.value); setDobDay(''); }}
-                      placeholder="Month"
-                      disabled={isSubmitting}
-                    >
-                      {MONTH_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </Select>
-                    <Select
-                      value={dobDay}
-                      onChange={e => setDobDay(e.target.value)}
-                      placeholder="Day"
-                      disabled={isSubmitting || !dobMonth}
-                    >
-                      {Array.from({ length: daysInMonth(dobMonth) }, (_, i) => i + 1).map(d => (
-                        <option key={d} value={String(d).padStart(2, '0')}>{d}</option>
-                      ))}
-                    </Select>
+                    <div className="flex-1 min-w-0">
+                      <Select
+                        value={dobMonth}
+                        onChange={e => { setDobMonth(e.target.value); setDobDay(''); }}
+                        placeholder="Month"
+                        disabled={isSubmitting}
+                      >
+                        {MONTH_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </Select>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <Select
+                        value={dobDay}
+                        onChange={e => setDobDay(e.target.value)}
+                        placeholder="Day"
+                        disabled={isSubmitting || !dobMonth}
+                      >
+                        {Array.from({ length: daysInMonth(dobMonth) }, (_, i) => i + 1).map(d => (
+                          <option key={d} value={String(d).padStart(2, '0')}>{d}</option>
+                        ))}
+                      </Select>
+                    </div>
                   </div>
                 </div>
                 <div>
@@ -418,9 +422,6 @@ export default function RegisterPage() {
                   </>
                 ) : 'Join Authentic Men'}
               </button>
-              <p className="text-center text-xs text-stone-400">
-                Your information is not publicy accessible but only accessible to Authentic Men leadership.
-              </p>
             </div>
           </form>
         </div>
