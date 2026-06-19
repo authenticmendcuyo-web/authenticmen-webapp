@@ -106,7 +106,7 @@ function InviteModal({ onClose, onSave }: InviteModalProps) {
                 required
                 placeholder="Emeka"
                 autoFocus
-                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
+                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
               />
             </div>
             <div>
@@ -118,7 +118,7 @@ function InviteModal({ onClose, onSave }: InviteModalProps) {
                 value={lastName}
                 onChange={e => setLastName(e.target.value)}
                 placeholder="Obi"
-                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
+                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ function InviteModal({ onClose, onSave }: InviteModalProps) {
               onChange={e => setEmail(e.target.value)}
               required
               placeholder="emeka@example.com"
-              className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
+              className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
             />
           </div>
 

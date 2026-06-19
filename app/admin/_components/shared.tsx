@@ -6,8 +6,10 @@ import { STATUS_CFG, STATUSES, ROLE_CFG, pageNums } from '../_lib';
 
 // ── Base input class ───────────────────────────────────────────────────────────
 
+// text-base (16px), not text-sm — iOS Safari auto-zooms on focus for any
+// input under 16px, which breaks the layout on mobile.
 export const inputCls =
-  'w-full rounded-lg border border-stone-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-stone-200 bg-white';
+  'w-full rounded-lg border border-stone-200 px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-stone-200 bg-white';
 
 // ── Pill ───────────────────────────────────────────────────────────────────────
 
