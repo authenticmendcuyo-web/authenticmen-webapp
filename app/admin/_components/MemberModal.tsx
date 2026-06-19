@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { dataLayer, type Member } from '@/lib/data';
 import { FieldRow, inputCls } from './shared';
 import { STATUSES, MARITAL_OPTIONS, DEPT_OPTIONS } from '../_lib';
+import { MONTH_OPTIONS, daysInMonth, parseDob, buildDob } from '@/lib/dob';
 
 type Props = {
   mode: 'add' | 'edit';
@@ -16,14 +17,17 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
   const [fullName,    setFullName]    = useState(member?.full_name      ?? '');
   const [phone,       setPhone]       = useState(member?.phone          ?? '');
   const [email,       setEmail]       = useState(member?.email          ?? '');
-  const [dob,         setDob]         = useState(member?.dob            ?? '');
+  const initialDob = parseDob(member?.dob);
+  const [dobMonth,    setDobMonth]    = useState(initialDob.month);
+  const [dobDay,      setDobDay]      = useState(initialDob.day);
   const [marital,     setMarital]     = useState(member?.marital_status ?? 'Single');
   const [anniversary, setAnniversary] = useState(member?.anniversary    ?? '');
   const [area,        setArea]        = useState(member?.area           ?? '');
   const [status,      setStatus]      = useState<Member['status']>(member?.status ?? 'New');
   const [department,  setDepartment]  = useState(member?.department     ?? '');
   const [occupation,  setOccupation]  = useState(member?.occupation     ?? '');
-  const [skills,      setSkills]      = useState(member?.skills         ?? '');
+  const [businessName,     setBusinessName]     = useState(member?.business_name     ?? '');
+  const [businessServices, setBusinessServices] = useState(member?.business_services ?? '');
   const [notes,       setNotes]       = useState(member?.notes          ?? '');
   const [saving,      setSaving]      = useState(false);
   const [error,       setError]       = useState('');
@@ -39,14 +43,15 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
         full_name:      fullName.trim(),
         phone:          phone.trim(),
         email:          email.trim(),
-        dob:            dob               || null,
+        dob:            buildDob(dobMonth, dobDay) || null,
         marital_status: marital,
         anniversary:    marital === 'Married' ? (anniversary || null) : null,
         area:           area.trim()       || null,
         status,
         department:     department        || null,
         occupation:     occupation.trim() || null,
-        skills:         skills.trim()     || null,
+        business_name:      businessName.trim()     || null,
+        business_services:  businessServices.trim() || null,
         notes:          notes.trim()      || null,
       };
       const saved = mode === 'edit' && member
@@ -112,7 +117,27 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
             </FieldRow>
 
             <FieldRow label="Date of birth">
-              <input type="date" value={dob} onChange={e => setDob(e.target.value)} className={inputCls} />
+              <div className="flex gap-2">
+                <select
+                  value={dobMonth}
+                  onChange={e => { setDobMonth(e.target.value); setDobDay(''); }}
+                  className={inputCls}
+                >
+                  <option value="">Month</option>
+                  {MONTH_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+                <select
+                  value={dobDay}
+                  onChange={e => setDobDay(e.target.value)}
+                  disabled={!dobMonth}
+                  className={inputCls}
+                >
+                  <option value="">Day</option>
+                  {Array.from({ length: daysInMonth(dobMonth) }, (_, i) => i + 1).map(d => (
+                    <option key={d} value={String(d).padStart(2, '0')}>{d}</option>
+                  ))}
+                </select>
+              </div>
             </FieldRow>
             <FieldRow label="Marital status">
               <select value={marital} onChange={e => setMarital(e.target.value)} className={inputCls}>
@@ -151,8 +176,13 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
               </FieldRow>
             </div>
             <div className="col-span-2">
-              <FieldRow label="Skills">
-                <textarea rows={2} value={skills} onChange={e => setSkills(e.target.value)} placeholder="e.g. Mentoring, Music, Graphic design…" className={`${inputCls} resize-none`} />
+              <FieldRow label="Company / organization / business name">
+                <input type="text" value={businessName} onChange={e => setBusinessName(e.target.value)} placeholder="e.g. Obi Structures Ltd" className={inputCls} />
+              </FieldRow>
+            </div>
+            <div className="col-span-2">
+              <FieldRow label="Services or products offered">
+                <textarea rows={2} value={businessServices} onChange={e => setBusinessServices(e.target.value)} placeholder="e.g. Building design, structural consulting…" className={`${inputCls} resize-none`} />
               </FieldRow>
             </div>
             <div className="col-span-2">

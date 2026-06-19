@@ -11,7 +11,8 @@ create table if not exists public.members (
   anniversary     date,
   area            text,
   occupation      text,
-  skills          text,
+  business_name      text,
+  business_services  text,
   department      text,
   status          text not null default 'New',   -- New | Active | Visitor | Inactive
   date_joined     date not null default current_date,

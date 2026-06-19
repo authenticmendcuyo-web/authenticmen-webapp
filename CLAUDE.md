@@ -47,15 +47,19 @@ export type Role = 'super_admin' | 'coordinator' | 'viewer';
 export type Member = {
   id: string; full_name: string; phone: string; email: string | null;
   dob: string | null; marital_status: string; anniversary: string | null;
-  area: string | null; occupation: string | null; skills: string | null;
+  area: string | null; occupation: string | null;
+  business_name: string | null; business_services: string | null;
   department: string | null; status: 'New' | 'Active' | 'Visitor' | 'Inactive';
   date_joined: string; notes: string | null; source: 'self' | 'admin'; created_at: string;
 };
 export type Profile = { id: string; email: string | null; full_name: string | null; role: Role };
 export type RegisterInput = {
   fullName: string; phone: string; email?: string; dob?: string; maritalStatus?: string;
-  anniversary?: string; area?: string; occupation?: string; skills?: string; website?: string; // honeypot
+  anniversary?: string; area?: string; occupation?: string; businessName?: string;
+  businessServices?: string; department?: string; website?: string; // honeypot
 };
+// `dob` is month+day only (no year) — stored as 'YYYY-MM-DD' with a fixed
+// sentinel year; see lib/dob.ts. Display/comparison code reads month/day only.
 
 // lib/data/index.ts — components import ONLY from here
 export interface DataLayer {
@@ -166,8 +170,9 @@ In Phase 1, gate the UI by the mock session role. In Phase 2, RLS enforces it fo
 
 ### 7.2 Public registration `/register` (public)
 - Client component, **mobile-first**, short. Fields: **full name (req)**, **phone/WhatsApp (req)**,
-  email, area/zone, date of birth, marital status (+ anniversary only if `Married`), occupation,
-  skills offered.
+  email, area/zone, date of birth (month + day only, no year), marital status (+ anniversary only if
+  `Married`), occupation, department in church, company/organization/business name, and the
+  services/products offered (feeds a future "recommend a service" directory — out of scope for v1).
 - Calls `registerMember(input)` on the data layer, which **forces `status:'New'`, `source:'self'`**
   and honors a **honeypot** field. On success show a warm confirmation with "register another brother".
 
@@ -318,7 +323,8 @@ create table if not exists public.members (
   anniversary     date,
   area            text,
   occupation      text,
-  skills          text,
+  business_name      text,
+  business_services  text,
   department      text,
   status          text not null default 'New',   -- New | Active | Visitor | Inactive
   date_joined     date not null default current_date,

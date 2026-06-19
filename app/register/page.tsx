@@ -4,10 +4,12 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { dataLayer } from '@/lib/data';
+import { MONTH_OPTIONS, daysInMonth, buildDob } from '@/lib/dob';
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
 const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
+const DEPT_OPTIONS = ['Ushering', 'Media', 'Worship', 'Finance', 'Leadership', 'Other'];
 
 // ─── Reusable primitives ──────────────────────────────────────────────────────
 
@@ -142,6 +144,8 @@ export default function RegisterPage() {
   const [formState, setFormState]     = useState<FormState>('idle');
   const [error, setError]             = useState('');
   const [maritalStatus, setMarital]   = useState('');
+  const [dobMonth, setDobMonth]       = useState('');
+  const [dobDay, setDobDay]           = useState('');
   const [registeredName, setRegName]  = useState('');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -151,16 +155,18 @@ export default function RegisterPage() {
 
     const data  = new FormData(e.currentTarget);
     const input = {
-      fullName:      (data.get('fullName') as string)      || '',
-      phone:         (data.get('phone') as string)         || '',
-      email:         (data.get('email') as string)         || '',
-      dob:           (data.get('dob') as string)           || undefined,
-      maritalStatus: (data.get('maritalStatus') as string) || undefined,
-      anniversary:   (data.get('anniversary') as string)   || undefined,
-      area:          (data.get('area') as string)          || undefined,
-      occupation:    (data.get('occupation') as string)    || undefined,
-      skills:        (data.get('skills') as string)        || undefined,
-      website:       (data.get('website') as string)       || undefined,
+      fullName:         (data.get('fullName') as string)         || '',
+      phone:            (data.get('phone') as string)            || '',
+      email:            (data.get('email') as string)             || '',
+      dob:              buildDob(dobMonth, dobDay),
+      maritalStatus:    (data.get('maritalStatus') as string)    || undefined,
+      anniversary:      (data.get('anniversary') as string)      || undefined,
+      area:             (data.get('area') as string)             || undefined,
+      occupation:       (data.get('occupation') as string)       || undefined,
+      department:       (data.get('department') as string)       || undefined,
+      businessName:     (data.get('businessName') as string)     || undefined,
+      businessServices: (data.get('businessServices') as string) || undefined,
+      website:          (data.get('website') as string)          || undefined,
     };
 
     const result = await dataLayer.registerMember(input);
@@ -178,6 +184,8 @@ export default function RegisterPage() {
     setFormState('idle');
     setError('');
     setMarital('');
+    setDobMonth('');
+    setDobDay('');
     setRegName('');
   }
 
@@ -328,7 +336,26 @@ export default function RegisterPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <FieldLabel>Date of birth</FieldLabel>
-                  <Input name="dob" type="date" disabled={isSubmitting} />
+                  <div className="flex gap-2">
+                    <Select
+                      value={dobMonth}
+                      onChange={e => { setDobMonth(e.target.value); setDobDay(''); }}
+                      placeholder="Month"
+                      disabled={isSubmitting}
+                    >
+                      {MONTH_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </Select>
+                    <Select
+                      value={dobDay}
+                      onChange={e => setDobDay(e.target.value)}
+                      placeholder="Day"
+                      disabled={isSubmitting || !dobMonth}
+                    >
+                      {Array.from({ length: daysInMonth(dobMonth) }, (_, i) => i + 1).map(d => (
+                        <option key={d} value={String(d).padStart(2, '0')}>{d}</option>
+                      ))}
+                    </Select>
+                  </div>
                 </div>
                 <div>
                   <FieldLabel>Marital status</FieldLabel>
@@ -354,13 +381,25 @@ export default function RegisterPage() {
 
             {/* ── Fellowship ──────────────── */}
             <FormSection title="Fellowship">
-              <div>
-                <FieldLabel>Occupation</FieldLabel>
-                <Input name="occupation" type="text" placeholder="e.g. Engineer, Teacher, Businessman…" disabled={isSubmitting} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <FieldLabel>Occupation</FieldLabel>
+                  <Input name="occupation" type="text" placeholder="e.g. Engineer, Teacher, Businessman…" disabled={isSubmitting} />
+                </div>
+                <div>
+                  <FieldLabel>Department in church</FieldLabel>
+                  <Select name="department" placeholder="Select…" disabled={isSubmitting}>
+                    {DEPT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                  </Select>
+                </div>
               </div>
               <div>
-                <FieldLabel>Skills you can offer the brotherhood</FieldLabel>
-                <Textarea name="skills" placeholder="e.g. Mentoring, Music, Graphic design, Public speaking…" disabled={isSubmitting} />
+                <FieldLabel>Name of company / organization / business</FieldLabel>
+                <Input name="businessName" type="text" placeholder="e.g. Obi Structures Ltd" disabled={isSubmitting} />
+              </div>
+              <div>
+                <FieldLabel>What are your services or products?</FieldLabel>
+                <Textarea name="businessServices" placeholder="e.g. Wedding cakes and pastries, Tax consulting, Phone repairs…" disabled={isSubmitting} />
               </div>
             </FormSection>
 

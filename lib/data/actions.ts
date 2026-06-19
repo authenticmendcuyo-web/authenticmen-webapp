@@ -22,7 +22,9 @@ export async function registerMemberAction(
     anniversary: input.maritalStatus === 'Married' ? input.anniversary || null : null,
     area: input.area?.trim() || null,
     occupation: input.occupation?.trim() || null,
-    skills: input.skills?.trim() || null,
+    business_name: input.businessName?.trim() || null,
+    business_services: input.businessServices?.trim() || null,
+    department: input.department || null,
     status: 'New',
     source: 'self',
   });

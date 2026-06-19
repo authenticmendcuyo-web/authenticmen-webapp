@@ -1,4 +1,5 @@
 import type { Member, Role, ContributionEventType, AttendanceStatus } from '@/lib/data';
+import { fmtDobMonthDay } from '@/lib/dob';
 
 // ── Date constants (computed once per session) ─────────────────────────────────
 
@@ -49,13 +50,13 @@ export function monthOptions() {
 export function exportMembersCSV(members: Member[]) {
   const headers = [
     'Full Name', 'Phone', 'Email', 'Area', 'Status', 'Date Joined',
-    'Marital Status', 'Date of Birth', 'Occupation', 'Skills',
-    'Department', 'Source', 'Notes',
+    'Marital Status', 'Date of Birth', 'Occupation', 'Business/Company',
+    'Services/Products', 'Department', 'Source', 'Notes',
   ];
   const rows = members.map(m => [
     m.full_name, m.phone, m.email ?? '', m.area ?? '', m.status,
-    m.date_joined, m.marital_status, m.dob ?? '', m.occupation ?? '',
-    m.skills ?? '', m.department ?? '', m.source, m.notes ?? '',
+    m.date_joined, m.marital_status, m.dob ? fmtDobMonthDay(m.dob) : '', m.occupation ?? '',
+    m.business_name ?? '', m.business_services ?? '', m.department ?? '', m.source, m.notes ?? '',
   ]);
   const csv = [headers, ...rows]
     .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))

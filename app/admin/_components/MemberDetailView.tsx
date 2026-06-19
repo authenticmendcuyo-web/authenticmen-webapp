@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-    ArrowLeft, Phone, Mail, MapPin, Cake, Heart, Briefcase, Wrench,
+    ArrowLeft, Phone, Mail, MapPin, Cake, Heart, Briefcase, Building2, Package,
     Users as UsersIcon, FileText, Wallet, CalendarCheck,
 } from 'lucide-react';
 import { dataLayer, type Role, type Member, type MemberContributions } from '@/lib/data';
 import { MemberModal } from './MemberModal';
 import { StatusPill, StatCard } from './shared';
 import { fmt, fmtDate, fmtMonth, initials } from '../_lib';
+import { fmtDobMonthDay } from '@/lib/dob';
 
 export function MemberDetailView({ memberId, role }: { memberId: string; role: Role }) {
     const canWrite = role === 'coordinator' || role === 'super_admin';
@@ -127,7 +128,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                         <dl className="space-y-3 text-sm">
                             <div className="flex items-center gap-2.5">
                                 <Cake className="w-4 h-4 text-stone-400 shrink-0" />
-                                <span className="text-stone-700">{member.dob ? fmtDate(member.dob) : '—'}</span>
+                                <span className="text-stone-700">{fmtDobMonthDay(member.dob)}</span>
                             </div>
                             <div className="flex items-center gap-2.5">
                                 <Heart className="w-4 h-4 text-stone-400 shrink-0" />
@@ -141,8 +142,12 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                                 <span className="text-stone-700">{member.occupation ?? '—'}</span>
                             </div>
                             <div className="flex items-center gap-2.5">
-                                <Wrench className="w-4 h-4 text-stone-400 shrink-0" />
-                                <span className="text-stone-700">{member.skills ?? '—'}</span>
+                                <Building2 className="w-4 h-4 text-stone-400 shrink-0" />
+                                <span className="text-stone-700">{member.business_name ?? '—'}</span>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                                <Package className="w-4 h-4 text-stone-400 shrink-0" />
+                                <span className="text-stone-700">{member.business_services ?? '—'}</span>
                             </div>
                             <div className="flex items-center gap-2.5">
                                 <UsersIcon className="w-4 h-4 text-stone-400 shrink-0" />

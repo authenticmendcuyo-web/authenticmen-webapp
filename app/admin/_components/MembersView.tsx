@@ -51,7 +51,7 @@ export function MembersView({ role }: { role: Role }) {
       if (statusFilter !== 'All' && m.status !== statusFilter) return false;
       if (!search) return true;
       const q = search.toLowerCase();
-      return [m.full_name, m.phone, m.email, m.area, m.occupation, m.skills]
+      return [m.full_name, m.phone, m.email, m.area, m.occupation, m.business_name, m.business_services]
         .some(v => v?.toLowerCase().includes(q));
     });
   }, [members, search, statusFilter]);
@@ -115,7 +115,7 @@ export function MembersView({ role }: { role: Role }) {
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Search name, phone, area, skills…"
+            placeholder="Search name, phone, area, business…"
             className="w-full rounded-lg border border-stone-100 bg-white pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/20"
           />
         </div>

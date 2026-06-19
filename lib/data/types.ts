@@ -10,7 +10,8 @@ export type Member = {
   anniversary: string | null;
   area: string | null;
   occupation: string | null;
-  skills: string | null;
+  business_name: string | null;
+  business_services: string | null;
   department: string | null;
   status: 'New' | 'Active' | 'Visitor' | 'Inactive';
   date_joined: string;
@@ -43,7 +44,9 @@ export type RegisterInput = {
   anniversary?: string;
   area?: string;
   occupation?: string;
-  skills?: string;
+  businessName?: string;
+  businessServices?: string;
+  department?: string;
   website?: string; // honeypot
 };
 
