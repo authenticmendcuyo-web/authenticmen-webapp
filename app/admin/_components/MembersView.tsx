@@ -79,14 +79,14 @@ export function MembersView({ role }: { role: Role }) {
   return (
     <div>
       {/* Page header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div className="min-w-0">
           <p className="text-sm text-stone-400 mt-0.5">The official Authentic Men register.</p>
         </div>
         {canWrite && (
           <button
             onClick={() => setModal({ mode: 'add' })}
-            className="flex items-center cursor-pointer gap-2 text-sm font-semibold bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors"
+            className="flex items-center justify-center cursor-pointer gap-2 text-sm font-semibold bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors shrink-0"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
