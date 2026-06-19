@@ -222,8 +222,6 @@ export default function RegisterPage() {
             </div>
           </Link>
         </div>
-
-        {/* Middle — typographic feature */}
         <div className="relative flex-1 flex flex-col justify-center py-16">
           {/* Large decorative verse number */}
           <div className="font-serif text-[9rem] xl:text-[11rem] font-bold leading-none text-white/[0.04] select-none mb-6 -ml-2">
