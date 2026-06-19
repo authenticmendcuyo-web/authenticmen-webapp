@@ -156,7 +156,7 @@ export const EVENT_TYPE_COLORS: Record<ContributionEventType, string> = {
 };
 
 export const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
-export const DEPT_OPTIONS    = ['Ushering', 'Media', 'Worship', 'Finance', 'Leadership', 'Other'];
+export const DEPT_OPTIONS    = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Greeters', 'Other'];
 
 export const ATTENDANCE_STATUS_CFG: Record<AttendanceStatus, { label: string; pill: string; ring: string }> = {
   present: { label: 'Present', pill: 'bg-emerald-50 text-emerald-700', ring: 'ring-emerald-200' },

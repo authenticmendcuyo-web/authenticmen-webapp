@@ -9,7 +9,7 @@ import { MONTH_OPTIONS, daysInMonth, buildDob } from '@/lib/dob';
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
 const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
-const DEPT_OPTIONS = ['Ushering', 'Media', 'Worship', 'Finance', 'Leadership', 'Other'];
+const DEPT_OPTIONS = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Greeters', 'Other'];
 
 // ─── Reusable primitives ──────────────────────────────────────────────────────
 
