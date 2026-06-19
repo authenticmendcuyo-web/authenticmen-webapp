@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { Role, Profile } from './types';
 import { dataLayer } from './active';
+import { nameFromEmail } from '@/lib/names';
 
 export type SessionProfile = {
   id: string;
@@ -29,7 +30,8 @@ function splitName(fullName: string | null): { firstName: string; lastName: stri
 }
 
 function toSessionProfile(p: Profile): SessionProfile {
-  return { id: p.id, email: p.email, ...splitName(p.full_name) };
+  const name = p.full_name || nameFromEmail(p.email);
+  return { id: p.id, email: p.email, ...splitName(name) };
 }
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {

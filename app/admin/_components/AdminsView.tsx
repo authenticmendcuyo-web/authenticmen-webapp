@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { dataLayer, type Role, type Profile } from '@/lib/data';
 import { RolePill } from './shared';
 import { ROLE_CFG } from '../_lib';
+import { nameFromEmail } from '@/lib/names';
 import { ShieldCheck, Eye, Users, Plus, X } from 'lucide-react';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -298,7 +299,7 @@ export function AdminsView({ currentRole }: { currentRole: Role }) {
                       </div> */}
                       <div>
                         <p className="font-medium text-stone-900 leading-none mb-0.5">
-                          {admin.full_name ?? '—'}
+                          {admin.full_name || nameFromEmail(admin.email) || '—'}
                         </p>
                         <p className="text-xs text-stone-400">{admin.email ?? '—'}</p>
                       </div>
@@ -376,7 +377,7 @@ export function AdminsView({ currentRole }: { currentRole: Role }) {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
             <h3 className="font-serif font-bold text-stone-900 text-xl mb-1">Remove admin?</h3>
             <p className="text-sm text-stone-500 mb-6">
-              This will remove <strong>{deleteTarget.full_name ?? deleteTarget.email}</strong> from the admin team. They will lose all access immediately.
+              This will remove <strong>{deleteTarget.full_name || nameFromEmail(deleteTarget.email) || deleteTarget.email}</strong> from the admin team. They will lose all access immediately.
             </p>
             <div className="flex gap-3">
               <button

@@ -67,11 +67,15 @@ export const supabaseDataLayer: DataLayer = {
   },
 
   async createAdmin(input) {
-    return createAdminAction(input);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return { ok: false, error: 'Not authorized.' };
+    return createAdminAction(input, session.access_token);
   },
 
   async deleteAdmin(id) {
-    return deleteAdminAction(id);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error('Not authorized.');
+    return deleteAdminAction(id, session.access_token);
   },
 
   async setRole(id, role) {

@@ -37,10 +37,32 @@ export async function registerMemberAction(
 }
 
 // ── Admin management — service-role admin API, server-only ──────────────────────
+//
+// These actions use the service-role key, which bypasses RLS. Since Next.js
+// Server Actions are reachable as plain POST endpoints (the UI's role gating
+// is convenience only, per CLAUDE.md §14), every action here must
+// independently verify the caller is a super_admin using their own access
+// token — never trust a client-supplied role.
+
+async function requireSuperAdmin(callerToken: string) {
+  const { data: { user }, error } = await supabaseAdmin.auth.getUser(callerToken);
+  if (error || !user) return null;
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+  return profile?.role === 'super_admin' ? user : null;
+}
 
 export async function createAdminAction(
-  input: CreateAdminInput
+  input: CreateAdminInput,
+  callerToken: string
 ): Promise<{ ok: boolean; error?: string }> {
+  if (!(await requireSuperAdmin(callerToken))) {
+    return { ok: false, error: 'Not authorized.' };
+  }
+
   const email = input.email.trim().toLowerCase();
   if (!input.firstName.trim()) return { ok: false, error: 'First name is required.' };
   if (!email) return { ok: false, error: 'Email address is required.' };
@@ -56,7 +78,7 @@ export async function createAdminAction(
       return { ok: false, error: 'An admin with this email already exists.' };
     }
     console.error('createAdminAction invite failed:', error.message);
-    return { ok: false, error: 'Something went wrong. Please try again.' };
+    return { ok: false, error: error.message || 'Something went wrong. Please try again.' };
   }
 
   const userId = data.user?.id;
@@ -75,7 +97,10 @@ export async function createAdminAction(
   return { ok: true };
 }
 
-export async function deleteAdminAction(id: string): Promise<void> {
+export async function deleteAdminAction(id: string, callerToken: string): Promise<void> {
+  if (!(await requireSuperAdmin(callerToken))) {
+    throw new Error('Not authorized.');
+  }
   const { error } = await supabaseAdmin.auth.admin.deleteUser(id);
   if (error) {
     console.error('deleteAdminAction failed:', error.message);
