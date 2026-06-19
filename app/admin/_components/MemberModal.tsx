@@ -1,0 +1,186 @@
+'use client';
+
+import { useState } from 'react';
+import { dataLayer, type Member } from '@/lib/data';
+import { FieldRow, inputCls } from './shared';
+import { STATUSES, MARITAL_OPTIONS, DEPT_OPTIONS } from '../_lib';
+
+type Props = {
+  mode: 'add' | 'edit';
+  member?: Member;
+  onClose: () => void;
+  onSave: (member: Member) => void;
+};
+
+export function MemberModal({ mode, member, onClose, onSave }: Props) {
+  const [fullName,    setFullName]    = useState(member?.full_name      ?? '');
+  const [phone,       setPhone]       = useState(member?.phone          ?? '');
+  const [email,       setEmail]       = useState(member?.email          ?? '');
+  const [dob,         setDob]         = useState(member?.dob            ?? '');
+  const [marital,     setMarital]     = useState(member?.marital_status ?? 'Single');
+  const [anniversary, setAnniversary] = useState(member?.anniversary    ?? '');
+  const [area,        setArea]        = useState(member?.area           ?? '');
+  const [status,      setStatus]      = useState<Member['status']>(member?.status ?? 'New');
+  const [department,  setDepartment]  = useState(member?.department     ?? '');
+  const [occupation,  setOccupation]  = useState(member?.occupation     ?? '');
+  const [skills,      setSkills]      = useState(member?.skills         ?? '');
+  const [notes,       setNotes]       = useState(member?.notes          ?? '');
+  const [saving,      setSaving]      = useState(false);
+  const [error,       setError]       = useState('');
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!fullName.trim()) { setError('Full name is required.'); return; }
+    if (!phone.trim())    { setError('Phone number is required.'); return; }
+    if (!email.trim())    { setError('Email address is required.'); return; }
+    setSaving(true);
+    try {
+      const data = {
+        full_name:      fullName.trim(),
+        phone:          phone.trim(),
+        email:          email.trim(),
+        dob:            dob               || null,
+        marital_status: marital,
+        anniversary:    marital === 'Married' ? (anniversary || null) : null,
+        area:           area.trim()       || null,
+        status,
+        department:     department        || null,
+        occupation:     occupation.trim() || null,
+        skills:         skills.trim()     || null,
+        notes:          notes.trim()      || null,
+      };
+      const saved = mode === 'edit' && member
+        ? await dataLayer.updateMember(member.id, data)
+        : await dataLayer.addMember(data);
+      onSave(saved);
+      onClose();
+    } catch {
+      setError('Something went wrong. Please try again.');
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 bg-black/50 flex items-start justify-center z-50 px-4 py-8 overflow-y-auto"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white rounded-xl shadow-xl w-full max-w-lg my-auto"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
+          <h3 className="font-serif font-bold text-stone-900 text-lg">
+            {mode === 'add' ? 'Add member' : 'Edit member'}
+          </h3>
+          <button type="button" onClick={onClose} className="text-stone-400 hover:text-stone-700 transition-colors">
+            <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
+              <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="px-6 py-5 space-y-4 max-h-[60vh] overflow-y-auto">
+          {error && (
+            <div className="px-3 py-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+              {error}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="col-span-2">
+              <FieldRow label="Full name" required>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={e => setFullName(e.target.value)}
+                  required
+                  autoFocus
+                  className={inputCls}
+                />
+              </FieldRow>
+            </div>
+
+            <FieldRow label="Phone / WhatsApp" required>
+              <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} required className={inputCls} />
+            </FieldRow>
+            <FieldRow label="Email" required>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} required className={inputCls} />
+            </FieldRow>
+
+            <FieldRow label="Date of birth">
+              <input type="date" value={dob} onChange={e => setDob(e.target.value)} className={inputCls} />
+            </FieldRow>
+            <FieldRow label="Marital status">
+              <select value={marital} onChange={e => setMarital(e.target.value)} className={inputCls}>
+                {MARITAL_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </FieldRow>
+
+            {marital === 'Married' && (
+              <div className="col-span-2">
+                <FieldRow label="Wedding anniversary">
+                  <input type="date" value={anniversary} onChange={e => setAnniversary(e.target.value)} className={inputCls} />
+                </FieldRow>
+              </div>
+            )}
+
+            <FieldRow label="Status">
+              <select value={status} onChange={e => setStatus(e.target.value as Member['status'])} className={inputCls}>
+                {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </FieldRow>
+            <FieldRow label="Department">
+              <select value={department} onChange={e => setDepartment(e.target.value)} className={inputCls}>
+                <option value="">None</option>
+                {DEPT_OPTIONS.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </FieldRow>
+
+            <div className="col-span-2">
+              <FieldRow label="Area / Zone">
+                <input type="text" value={area} onChange={e => setArea(e.target.value)} placeholder="e.g. Uyo Central, Ewet Housing…" className={inputCls} />
+              </FieldRow>
+            </div>
+            <div className="col-span-2">
+              <FieldRow label="Occupation">
+                <input type="text" value={occupation} onChange={e => setOccupation(e.target.value)} placeholder="e.g. Engineer, Teacher, Businessman…" className={inputCls} />
+              </FieldRow>
+            </div>
+            <div className="col-span-2">
+              <FieldRow label="Skills">
+                <textarea rows={2} value={skills} onChange={e => setSkills(e.target.value)} placeholder="e.g. Mentoring, Music, Graphic design…" className={`${inputCls} resize-none`} />
+              </FieldRow>
+            </div>
+            <div className="col-span-2">
+              <FieldRow label="Notes (internal)">
+                <textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Visible to leaders only" className={`${inputCls} resize-none`} />
+              </FieldRow>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-stone-100 flex gap-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex-1 bg-dc cursor-pointer hover:bg-dc-dark text-white font-semibold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60"
+          >
+            {saving ? 'Saving…' : mode === 'add' ? 'Add to register' : 'Save changes'}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-lg border border-stone-200 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

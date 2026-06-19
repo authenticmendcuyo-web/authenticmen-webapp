@@ -1,0 +1,442 @@
+import type {
+  DataLayer, Member, Profile, RegisterInput,
+  Contribution, ContributionEvent, AttendanceSession, AttendanceRecord,
+} from './types';
+
+const today = new Date().toISOString().split('T')[0];
+const thisMonth = today.slice(0, 7);
+const lastMonth = (() => {
+  const d = new Date();
+  d.setMonth(d.getMonth() - 1);
+  return d.toISOString().slice(0, 7);
+})();
+const twoMonthsAgo = (() => {
+  const d = new Date();
+  d.setMonth(d.getMonth() - 2);
+  return d.toISOString().slice(0, 7);
+})();
+
+let members: Member[] = [
+  { id: '1',  full_name: 'Chukwuemeka Obi',   phone: '08031234567', email: 'emeka@example.com',  dob: '1988-06-18', marital_status: 'Married',  anniversary: '2015-06-20', area: 'Uyo Central',     occupation: 'Civil Engineer',     skills: 'Project management, mentoring', department: 'Ushering',  status: 'Active',   date_joined: '2019-01-15', notes: null,                        source: 'admin', created_at: '2019-01-15T09:00:00Z' },
+  { id: '2',  full_name: 'Bassey Effiong',     phone: '08055678901', email: null,                 dob: '1995-07-04', marital_status: 'Single',   anniversary: null,         area: 'Ewet Housing',    occupation: 'Software Developer', skills: 'Web dev, teaching',             department: null,        status: 'Active',   date_joined: '2020-04-10', notes: null,                        source: 'admin', created_at: '2020-04-10T09:00:00Z' },
+  { id: '3',  full_name: 'Daniel Nwachukwu',   phone: '08169012345', email: 'dan@example.com',    dob: '1991-11-22', marital_status: 'Married',  anniversary: '2018-11-03', area: 'Ikot Ekpene Rd',  occupation: 'Medical Doctor',     skills: 'Healthcare, counselling',       department: 'Media',     status: 'Active',   date_joined: '2018-08-01', notes: null,                        source: 'admin', created_at: '2018-08-01T09:00:00Z' },
+  { id: '4',  full_name: 'Samuel Udoh',        phone: '08023456789', email: null,                 dob: '2001-02-14', marital_status: 'Single',   anniversary: null,         area: 'Ring Road',       occupation: 'Student',            skills: 'Music, graphics design',        department: 'Worship',   status: 'New',      date_joined: today,        notes: null,                        source: 'self',  created_at: new Date().toISOString() },
+  { id: '5',  full_name: 'Emmanuel Akpan',     phone: '08037890123', email: 'emma@example.com',   dob: '1985-09-30', marital_status: 'Married',  anniversary: '2012-04-14', area: 'Itam',            occupation: 'Businessman',        skills: 'Entrepreneurship, sales',       department: 'Finance',   status: 'Active',   date_joined: '2017-03-20', notes: null,                        source: 'admin', created_at: '2017-03-20T09:00:00Z' },
+  { id: '6',  full_name: 'Kingsley Eze',       phone: '08145678901', email: null,                 dob: '1993-05-08', marital_status: 'Single',   anniversary: null,         area: 'Shelter Afrique', occupation: 'Accountant',         skills: 'Finance, Excel',                department: null,        status: 'Visitor',  date_joined: today,        notes: 'First time visitor today',  source: 'self',  created_at: new Date().toISOString() },
+  { id: '7',  full_name: 'Tochukwu Nnaji',    phone: '08062345678', email: 'tochi@example.com',  dob: '1979-12-01', marital_status: 'Married',  anniversary: '2008-08-08', area: 'Uyo Central',     occupation: 'Pastor',             skills: 'Teaching, leadership',          department: 'Leadership',status: 'Active',   date_joined: '2015-01-05', notes: null,                        source: 'admin', created_at: '2015-01-05T09:00:00Z' },
+  { id: '8',  full_name: 'Obinna Okafor',      phone: '08089012345', email: null,                 dob: '1997-08-19', marital_status: 'Single',   anniversary: null,         area: 'Aka Rd',          occupation: 'Graphic Designer',   skills: 'Design, photography',           department: 'Media',     status: 'Active',   date_joined: '2021-09-12', notes: null,                        source: 'admin', created_at: '2021-09-12T09:00:00Z' },
+  { id: '9',  full_name: 'Ifeanyi Nwosu',      phone: '08011234567', email: 'iffy@example.com',   dob: '1990-04-25', marital_status: 'Divorced', anniversary: null,         area: 'Nung Udoe',       occupation: 'Teacher',            skills: 'Education, mentoring',          department: null,        status: 'Inactive', date_joined: '2019-06-15', notes: 'Moved zones',               source: 'admin', created_at: '2019-06-15T09:00:00Z' },
+  { id: '10', full_name: 'Michael Ihejirika', phone: '08078901234', email: null,                 dob: '1987-01-17', marital_status: 'Married',  anniversary: '2014-02-14', area: 'Ikot Ekan',       occupation: 'Lawyer',             skills: 'Legal, public speaking',        department: 'Ushering',  status: 'Active',   date_joined: '2016-11-20', notes: null,                        source: 'admin', created_at: '2016-11-20T09:00:00Z' },
+];
+
+let admins: Profile[] = [
+  { id: 'a1', email: 'pastor@dominioncity.cc', full_name: 'Pastor Tochukwu Nnaji', role: 'super_admin', created_at: '2019-01-10T09:00:00Z' },
+  { id: 'a2', email: 'coord@dominioncity.cc',  full_name: 'Emeka Obi',             role: 'coordinator', created_at: '2020-03-02T09:00:00Z' },
+  { id: 'a3', email: 'view@dominioncity.cc',   full_name: 'Bassey Effiong',        role: 'viewer',      created_at: '2021-07-18T09:00:00Z' },
+];
+
+// ── Contribution data ──────────────────────────────────────────────────────────
+
+let monthlyAmount = 1000;
+
+let contributionEvents: ContributionEvent[] = [
+  {
+    id: 'ev1',
+    name: "Burial — Bro. Emeka Obi's father",
+    type: 'burial',
+    date: `${lastMonth}-15`,
+    description: 'Father of Bro. Chukwuemeka Obi. Contributions for funeral support.',
+    created_at: `${lastMonth}-10T09:00:00Z`,
+  },
+  {
+    id: 'ev2',
+    name: "Wedding — Bro. Obinna Okafor",
+    type: 'wedding',
+    date: `${thisMonth}-22`,
+    description: "Bro. Obinna's upcoming wedding. Let's support him!",
+    created_at: `${thisMonth}-01T09:00:00Z`,
+  },
+];
+
+// Contributions for monthly (this month and last) + both events
+let contributions: Contribution[] = [
+  // ── Last month — mostly paid ──────────────────────────────────────────────
+  { id: 'c1',  member_id: '1',  type: 'monthly', amount: 1000, month: lastMonth, event_id: null, notes: null, created_at: `${lastMonth}-04T10:00:00Z` },
+  { id: 'c2',  member_id: '2',  type: 'monthly', amount: 1000, month: lastMonth, event_id: null, notes: null, created_at: `${lastMonth}-04T10:10:00Z` },
+  { id: 'c3',  member_id: '3',  type: 'monthly', amount: 1000, month: lastMonth, event_id: null, notes: null, created_at: `${lastMonth}-04T10:15:00Z` },
+  { id: 'c4',  member_id: '5',  type: 'monthly', amount: 1000, month: lastMonth, event_id: null, notes: null, created_at: `${lastMonth}-04T10:20:00Z` },
+  { id: 'c5',  member_id: '7',  type: 'monthly', amount: 1000, month: lastMonth, event_id: null, notes: null, created_at: `${lastMonth}-04T10:25:00Z` },
+  { id: 'c6',  member_id: '8',  type: 'monthly', amount: 1000, month: lastMonth, event_id: null, notes: null, created_at: `${lastMonth}-04T10:30:00Z` },
+  { id: 'c7',  member_id: '10', type: 'monthly', amount: 1000, month: lastMonth, event_id: null, notes: null, created_at: `${lastMonth}-04T10:35:00Z` },
+  // ── Two months ago — fully settled ───────────────────────────────────────
+  { id: 'c8',  member_id: '1',  type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:00:00Z` },
+  { id: 'c9',  member_id: '2',  type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:05:00Z` },
+  { id: 'c10', member_id: '3',  type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:10:00Z` },
+  { id: 'c11', member_id: '5',  type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:15:00Z` },
+  { id: 'c12', member_id: '7',  type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:20:00Z` },
+  { id: 'c13', member_id: '8',  type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:25:00Z` },
+  { id: 'c14', member_id: '10', type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:30:00Z` },
+  { id: 'c15', member_id: '4',  type: 'monthly', amount: 1000, month: twoMonthsAgo, event_id: null, notes: null, created_at: `${twoMonthsAgo}-05T09:35:00Z` },
+  // ── This month — partially paid ───────────────────────────────────────────
+  { id: 'c16', member_id: '1',  type: 'monthly', amount: 1000, month: thisMonth, event_id: null, notes: null, created_at: `${today}T08:30:00Z` },
+  { id: 'c17', member_id: '3',  type: 'monthly', amount: 1000, month: thisMonth, event_id: null, notes: null, created_at: `${today}T08:45:00Z` },
+  { id: 'c18', member_id: '7',  type: 'monthly', amount: 1000, month: thisMonth, event_id: null, notes: null, created_at: `${today}T09:00:00Z` },
+  // ── Event ev1 (burial) contributions ──────────────────────────────────────
+  { id: 'ce1', member_id: '1',  type: 'event', amount: 2000, month: null, event_id: 'ev1', notes: null,              created_at: `${lastMonth}-11T10:00:00Z` },
+  { id: 'ce2', member_id: '2',  type: 'event', amount: 1500, month: null, event_id: 'ev1', notes: null,              created_at: `${lastMonth}-11T10:10:00Z` },
+  { id: 'ce3', member_id: '3',  type: 'event', amount: 2000, month: null, event_id: 'ev1', notes: null,              created_at: `${lastMonth}-11T10:20:00Z` },
+  { id: 'ce4', member_id: '5',  type: 'event', amount: 3000, month: null, event_id: 'ev1', notes: 'On behalf of family', created_at: `${lastMonth}-12T09:00:00Z` },
+  { id: 'ce5', member_id: '7',  type: 'event', amount: 2000, month: null, event_id: 'ev1', notes: null,              created_at: `${lastMonth}-12T09:30:00Z` },
+  { id: 'ce6', member_id: '8',  type: 'event', amount: 1000, month: null, event_id: 'ev1', notes: null,              created_at: `${lastMonth}-13T11:00:00Z` },
+  // ── Event ev2 (wedding) contributions ─────────────────────────────────────
+  { id: 'ce7', member_id: '1',  type: 'event', amount: 5000, month: null, event_id: 'ev2', notes: null,              created_at: `${thisMonth}-03T10:00:00Z` },
+  { id: 'ce8', member_id: '5',  type: 'event', amount: 3000, month: null, event_id: 'ev2', notes: null,              created_at: `${thisMonth}-03T10:15:00Z` },
+  { id: 'ce9', member_id: '7',  type: 'event', amount: 5000, month: null, event_id: 'ev2', notes: null,              created_at: `${thisMonth}-04T09:00:00Z` },
+];
+
+// ── Attendance data ──────────────────────────────────────────────────────────────
+
+let attendanceSessions: AttendanceSession[] = [
+  { id: 'as1', name: 'Sunday Service', date: `${lastMonth}-07`, created_at: `${lastMonth}-07T07:00:00Z` },
+  { id: 'as2', name: 'Sunday Service', date: today,             created_at: `${today}T07:00:00Z` },
+];
+
+let attendanceRecords: AttendanceRecord[] = [
+  { id: 'ar1', session_id: 'as1', member_id: '1',  status: 'present', created_at: `${lastMonth}-07T08:10:00Z` },
+  { id: 'ar2', session_id: 'as1', member_id: '2',  status: 'present', created_at: `${lastMonth}-07T08:12:00Z` },
+  { id: 'ar3', session_id: 'as1', member_id: '3',  status: 'excused', created_at: `${lastMonth}-07T08:15:00Z` },
+  { id: 'ar4', session_id: 'as1', member_id: '5',  status: 'present', created_at: `${lastMonth}-07T08:20:00Z` },
+  { id: 'ar5', session_id: 'as1', member_id: '7',  status: 'present', created_at: `${lastMonth}-07T08:25:00Z` },
+  { id: 'ar6', session_id: 'as1', member_id: '8',  status: 'absent',  created_at: `${lastMonth}-07T08:30:00Z` },
+  { id: 'ar7', session_id: 'as1', member_id: '10', status: 'present', created_at: `${lastMonth}-07T08:35:00Z` },
+];
+
+// ── Subscriptions ──────────────────────────────────────────────────────────────
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+const notify = () => listeners.forEach((fn) => fn());
+
+let mockSession: Profile | null = null;
+
+// ── Helper ─────────────────────────────────────────────────────────────────────
+
+function contributionMembers(): Member[] {
+  return members.filter((m) => m.status !== 'Inactive');
+}
+
+// ── Mock implementation ────────────────────────────────────────────────────────
+
+export const mockDataLayer: DataLayer = {
+
+  // ── Public ──────────────────────────────────────────────────────────────────
+
+  async registerMember(input: RegisterInput) {
+    if (input.website) return { ok: true };
+    if (!input.fullName?.trim()) return { ok: false, error: 'Full name is required.' };
+    if (!input.phone?.trim())    return { ok: false, error: 'Phone number is required.' };
+
+    const newMember: Member = {
+      id:             String(Date.now()),
+      full_name:      input.fullName.trim(),
+      phone:          input.phone.trim(),
+      email:          input.email?.trim() || null,
+      dob:            input.dob || null,
+      marital_status: input.maritalStatus || 'Single',
+      anniversary:    input.anniversary || null,
+      area:           input.area?.trim() || null,
+      occupation:     input.occupation?.trim() || null,
+      skills:         input.skills?.trim() || null,
+      department:     null,
+      status:         'New',
+      date_joined:    today,
+      notes:          null,
+      source:         'self',
+      created_at:     new Date().toISOString(),
+    };
+
+    members = [...members, newMember];
+    notify();
+    return { ok: true };
+  },
+
+  // ── Members ──────────────────────────────────────────────────────────────────
+
+  async listMembers() {
+    return [...members];
+  },
+
+  async getMember(id) {
+    return members.find((m) => m.id === id) ?? null;
+  },
+
+  async addMember(input) {
+    const newMember: Member = {
+      id:             String(Date.now()),
+      full_name:      input.full_name,
+      phone:          input.phone,
+      email:          input.email ?? null,
+      dob:            input.dob ?? null,
+      marital_status: input.marital_status ?? 'Single',
+      anniversary:    input.anniversary ?? null,
+      area:           input.area ?? null,
+      occupation:     input.occupation ?? null,
+      skills:         input.skills ?? null,
+      department:     input.department ?? null,
+      status:         input.status ?? 'New',
+      date_joined:    input.date_joined ?? today,
+      notes:          input.notes ?? null,
+      source:         'admin',
+      created_at:     new Date().toISOString(),
+    };
+    members = [...members, newMember];
+    notify();
+    return newMember;
+  },
+
+  async updateMember(id, patch) {
+    const idx = members.findIndex((m) => m.id === id);
+    if (idx === -1) throw new Error('Member not found');
+    members = members.map((m) => (m.id === id ? { ...m, ...patch } : m));
+    notify();
+    return members.find((m) => m.id === id)!;
+  },
+
+  async deleteMember(id) {
+    members = members.filter((m) => m.id !== id);
+    notify();
+  },
+
+  subscribeToMembers(onChange) {
+    listeners.add(onChange);
+    return () => listeners.delete(onChange);
+  },
+
+  // ── Auth ─────────────────────────────────────────────────────────────────────
+
+  async signIn(_email, _password) {
+    mockSession = admins[0];
+    return { ok: true };
+  },
+
+  async signOut() {
+    mockSession = null;
+  },
+
+  async getSession() {
+    return mockSession;
+  },
+
+  async updatePassword(_password) {
+    return { ok: true };
+  },
+
+  // ── Admin management ─────────────────────────────────────────────────────────
+
+  async listAdmins() {
+    return [...admins];
+  },
+
+  async createAdmin(input) {
+    const email = input.email.trim().toLowerCase();
+    if (!input.firstName.trim()) return { ok: false, error: 'First name is required.' };
+    if (!email) return { ok: false, error: 'Email address is required.' };
+    if (admins.some((a) => a.email?.toLowerCase() === email)) {
+      return { ok: false, error: 'An admin with this email already exists.' };
+    }
+    const full_name = [input.firstName.trim(), input.lastName?.trim()].filter(Boolean).join(' ');
+    const profile: Profile = {
+      id: String(Date.now()),
+      email: input.email.trim(),
+      full_name,
+      role: input.role,
+      created_at: new Date().toISOString(),
+    };
+    admins = [...admins, profile];
+    return { ok: true };
+  },
+
+  async deleteAdmin(id) {
+    admins = admins.filter((a) => a.id !== id);
+  },
+
+  async setRole(id, role) {
+    admins = admins.map((a) => (a.id === id ? { ...a, role } : a));
+  },
+
+  // ── Contributions — monthly ───────────────────────────────────────────────────
+
+  async getMonthlyAmount() {
+    return monthlyAmount;
+  },
+
+  async setMonthlyAmount(amount) {
+    monthlyAmount = amount;
+  },
+
+  async getMonthlyStatus(month) {
+    const eligible = contributionMembers();
+    return eligible.map((member) => {
+      const contribution = contributions.find(
+        (c) => c.member_id === member.id && c.type === 'monthly' && c.month === month
+      ) ?? null;
+      return { member, paid: contribution !== null, contribution };
+    });
+  },
+
+  async recordMonthlyPayment(memberId, month, amount, notes) {
+    const existing = contributions.find(
+      (c) => c.member_id === memberId && c.type === 'monthly' && c.month === month
+    );
+    if (existing) return existing;
+
+    const contribution: Contribution = {
+      id:         String(Date.now()),
+      member_id:  memberId,
+      type:       'monthly',
+      amount,
+      month,
+      event_id:   null,
+      notes:      notes ?? null,
+      created_at: new Date().toISOString(),
+    };
+    contributions = [...contributions, contribution];
+    return contribution;
+  },
+
+  async deleteContribution(id) {
+    contributions = contributions.filter((c) => c.id !== id);
+  },
+
+  // ── Contributions — events ────────────────────────────────────────────────────
+
+  async listContributionEvents() {
+    return contributionEvents.map((ev) => {
+      const evContribs = contributions.filter((c) => c.event_id === ev.id);
+      return {
+        ...ev,
+        total: evContribs.reduce((sum, c) => sum + c.amount, 0),
+        contributorCount: evContribs.length,
+      };
+    }).sort((a, b) => b.date.localeCompare(a.date));
+  },
+
+  async createContributionEvent(input) {
+    const ev: ContributionEvent = {
+      id:          String(Date.now()),
+      name:        input.name,
+      type:        input.type,
+      date:        input.date,
+      description: input.description ?? null,
+      created_at:  new Date().toISOString(),
+    };
+    contributionEvents = [...contributionEvents, ev];
+    return ev;
+  },
+
+  async getEventDetail(eventId) {
+    const event = contributionEvents.find((e) => e.id === eventId);
+    if (!event) throw new Error('Event not found');
+
+    const enriched = contributions
+      .filter((c) => c.event_id === eventId)
+      .map((c) => {
+        const member = members.find((m) => m.id === c.member_id)!;
+        return { ...c, member };
+      })
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+    return {
+      event,
+      contributions: enriched,
+      total: enriched.reduce((sum, c) => sum + c.amount, 0),
+    };
+  },
+
+  async recordEventContribution(eventId, memberId, amount, notes) {
+    const contribution: Contribution = {
+      id:         String(Date.now()),
+      member_id:  memberId,
+      type:       'event',
+      amount,
+      month:      null,
+      event_id:   eventId,
+      notes:      notes ?? null,
+      created_at: new Date().toISOString(),
+    };
+    contributions = [...contributions, contribution];
+    return contribution;
+  },
+
+  // ── Contributions — per member ────────────────────────────────────────────────
+
+  async getMemberContributions(memberId) {
+    const monthly = contributions
+      .filter((c) => c.member_id === memberId && c.type === 'monthly')
+      .sort((a, b) => (b.month ?? '').localeCompare(a.month ?? ''));
+
+    const events = contributions
+      .filter((c) => c.member_id === memberId && c.type === 'event')
+      .map((c) => ({ ...c, event: contributionEvents.find((e) => e.id === c.event_id)! }))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+    return { monthly, events };
+  },
+
+  // ── Attendance ─────────────────────────────────────────────────────────────────
+
+  async listAttendanceSessions() {
+    const eligible = contributionMembers();
+    return attendanceSessions
+      .map((s) => {
+        const presentCount = attendanceRecords.filter(
+          (r) => r.session_id === s.id && r.status === 'present'
+        ).length;
+        return { ...s, presentCount, totalMembers: eligible.length };
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
+  },
+
+  async createAttendanceSession(input) {
+    const session: AttendanceSession = {
+      id:         String(Date.now()),
+      name:       input.name,
+      date:       input.date,
+      created_at: new Date().toISOString(),
+    };
+    attendanceSessions = [...attendanceSessions, session];
+    return session;
+  },
+
+  async getAttendanceStatus(sessionId) {
+    const eligible = contributionMembers();
+    return eligible.map((member) => {
+      const record = attendanceRecords.find(
+        (r) => r.session_id === sessionId && r.member_id === member.id
+      ) ?? null;
+      return { member, status: record?.status ?? 'absent', record };
+    });
+  },
+
+  async markAttendance(sessionId, memberId, status) {
+    const existing = attendanceRecords.find(
+      (r) => r.session_id === sessionId && r.member_id === memberId
+    );
+    if (existing) {
+      const updated = { ...existing, status };
+      attendanceRecords = attendanceRecords.map((r) => (r.id === existing.id ? updated : r));
+      return updated;
+    }
+    const record: AttendanceRecord = {
+      id:         String(Date.now()),
+      session_id: sessionId,
+      member_id:  memberId,
+      status,
+      created_at: new Date().toISOString(),
+    };
+    attendanceRecords = [...attendanceRecords, record];
+    return record;
+  },
+};
+
+export { thisMonth };

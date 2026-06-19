@@ -1,0 +1,12 @@
+// Components import only from here — never from Supabase or fetch directly.
+export type {
+  DataLayer, Member, Profile, RegisterInput, Role, CreateAdminInput,
+  Contribution, ContributionEvent, ContributionEventType,
+  MemberMonthlyStatus, EventWithTotal, EventDetail, MemberContributions,
+  AttendanceStatus, AttendanceSession, AttendanceRecord, MemberAttendanceStatus, SessionWithStats,
+} from './types';
+
+export { dataLayer } from './active';
+
+export { useSession, SessionProvider } from './useSession';
+export type { SessionProfile } from './useSession';
