@@ -16,8 +16,6 @@ export default function AcceptInvitePage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    // supabase-js parses the invite token out of the URL hash on load —
-    // give it a tick, then check whether a session was actually established.
     const timer = setTimeout(async () => {
       const session = await dataLayer.getSession();
       setHasSession(!!session);
