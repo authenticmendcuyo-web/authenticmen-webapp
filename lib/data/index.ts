@@ -4,6 +4,9 @@ export type {
   Contribution, ContributionEvent, ContributionEventType,
   MemberMonthlyStatus, EventWithTotal, EventDetail, MemberContributions,
   AttendanceStatus, AttendanceSession, AttendanceRecord, MemberAttendanceStatus, SessionWithStats,
+  ProjectStatus, Project, ProjectInput, FellowshipEvent, FellowshipEventInput,
+  FeedbackForm, FeedbackFormWithCount, FeedbackResponse,
+  GalleryPhoto,
 } from './types';
 
 export { dataLayer } from './active';

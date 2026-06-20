@@ -16,7 +16,7 @@ const openSans = Open_Sans({
 
 export const metadata: Metadata = {
   title: "Authentic Men — Dominion City Church Uyo",
-  description: "The men's fellowship of Dominion City Church Uyo. Add your name to the register.",
+  description: "Built to last",
 };
 
 export default function RootLayout({

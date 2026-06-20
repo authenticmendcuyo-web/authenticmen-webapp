@@ -96,6 +96,68 @@ export type MemberContributions = {
   events: (Contribution & { event: ContributionEvent })[];
 };
 
+// ── Ongoing projects ──────────────────────────────────────────────────────────────
+
+export type ProjectStatus = 'planning' | 'in_progress' | 'completed';
+
+export type Project = {
+  id: string;
+  name: string;
+  description: string;
+  status: ProjectStatus;
+  target_date: string | null; // ISO date, optional
+  image_url: string | null;
+  created_at: string;
+};
+
+export type ProjectInput = Pick<Project, 'name' | 'description' | 'status' | 'target_date' | 'image_url'>;
+
+// ── Upcoming events (fellowship gatherings, distinct from contribution events) ────
+
+export type FellowshipEvent = {
+  id: string;
+  name: string;
+  description: string | null;
+  date: string;          // ISO date
+  time: string | null;   // e.g. "8:00 AM"
+  location: string | null;
+  image_url: string | null;
+  created_at: string;
+};
+
+export type FellowshipEventInput = Pick<FellowshipEvent, 'name' | 'description' | 'date' | 'time' | 'location' | 'image_url'>;
+
+// ── Feedback forms ─────────────────────────────────────────────────────────────────
+// An admin creates a titled form (e.g. "Men's Sunday", "Men's Sport") and shares its
+// public link; every response submitted through that link is grouped under it.
+
+export type FeedbackForm = {
+  id: string;
+  title: string;
+  created_at: string;
+};
+
+export type FeedbackFormWithCount = FeedbackForm & { responseCount: number };
+
+export type FeedbackResponse = {
+  id: string;
+  form_id: string;
+  name: string | null;
+  message: string;
+  created_at: string;
+};
+
+// ── Photo gallery ────────────────────────────────────────────────────────────────
+// Public read (landing page + /gallery); coordinator+ upload/delete from admin.
+
+export type GalleryPhoto = {
+  id: string;
+  url: string;
+  path: string | null; // storage object path within the 'gallery' bucket; null for seeded/legacy photos
+  alt: string;
+  created_at: string;
+};
+
 // ── Attendance ───────────────────────────────────────────────────────────────────
 
 export type AttendanceStatus = 'present' | 'absent' | 'excused';
@@ -173,4 +235,35 @@ export interface DataLayer {
   createAttendanceSession(input: Pick<AttendanceSession, 'name' | 'date'>): Promise<AttendanceSession>;
   getAttendanceStatus(sessionId: string): Promise<MemberAttendanceStatus[]>;
   markAttendance(sessionId: string, memberId: string, status: AttendanceStatus): Promise<AttendanceRecord>;
+
+  // Ongoing projects — public read (landing page), coordinator+ write
+  listProjects(): Promise<Project[]>;
+  getProject(id: string): Promise<Project | null>;
+  createProject(input: ProjectInput): Promise<Project>;
+  updateProject(id: string, patch: Partial<ProjectInput>): Promise<Project>;
+  deleteProject(id: string): Promise<void>;
+
+  // Upcoming events — public read (landing page), coordinator+ write
+  listFellowshipEvents(): Promise<FellowshipEvent[]>;
+  getFellowshipEvent(id: string): Promise<FellowshipEvent | null>;
+  createFellowshipEvent(input: FellowshipEventInput): Promise<FellowshipEvent>;
+  updateFellowshipEvent(id: string, patch: Partial<FellowshipEventInput>): Promise<FellowshipEvent>;
+  deleteFellowshipEvent(id: string): Promise<void>;
+
+  // Shared image upload — stores to the public 'gallery' Storage bucket, returns its URL.
+  // Used for project/event cover images (and anywhere else a single image is needed).
+  uploadImage(file: File): Promise<string>;
+
+  // Feedback forms — admin creates/reads; public reads a single form's title and submits responses
+  listFeedbackForms(): Promise<FeedbackFormWithCount[]>;
+  createFeedbackForm(input: { title: string }): Promise<FeedbackForm>;
+  deleteFeedbackForm(id: string): Promise<void>;
+  getFeedbackForm(id: string): Promise<FeedbackForm | null>;
+  listFeedbackResponses(formId: string): Promise<FeedbackResponse[]>;
+  submitFeedbackResponse(formId: string, input: { name?: string; message: string }): Promise<{ ok: boolean; error?: string }>;
+
+  // Photo gallery — public read, coordinator+ upload/delete
+  listGalleryPhotos(): Promise<GalleryPhoto[]>;
+  uploadGalleryPhoto(file: File, alt?: string): Promise<GalleryPhoto>;
+  deleteGalleryPhoto(id: string): Promise<void>;
 }

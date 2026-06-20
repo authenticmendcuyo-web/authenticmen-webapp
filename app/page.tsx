@@ -1,8 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import PhotoGallery, { type GalleryImage } from "./_components/PhotoGallery";
 import Reveal from "./_components/Reveal";
 import HeroSlideshow from "./_components/HeroSlideshow";
+import SiteHeader from "./_components/SiteHeader";
+import SiteFooter from "./_components/SiteFooter";
+import OngoingProjects from "./_components/OngoingProjects";
+import UpcomingEvents from "./_components/UpcomingEvents";
+import PhotoGallerySection from "./_components/PhotoGallerySection";
 
 // ── Images — Authentic Men fellowship photos (local) ────────────────────────
 // Hero: rotates through a few brotherhood/worship moments
@@ -13,17 +17,6 @@ const MISSION_IMAGE = "/authentic4.jpg";
 const GATHER_IMAGE = "/authentic9.jpg";
 // Dominion City branding image (local)
 const DC_IMAGE = "/dominion.png";
-
-const GALLERY_IMAGES: GalleryImage[] = [
-  { src: "/authentic2.jpg", alt: "Authentic Men in worship, hands raised" },
-  { src: "/authenticmen10.jpeg", alt: "Brothers leading worship on stage" },
-  { src: "/authentic6.jpg", alt: "A brother in prayer" },
-  { src: "/authentic3.jpg", alt: "A brother seated during a service" },
-  { src: "/authentic5.jpg", alt: "A brother smiling at a fellowship gathering" },
-  { src: "/authenticmen7.jpg", alt: "Portrait of a brother in fellowship" },
-  { src: "/authenticmen11.jpeg", alt: "Brothers gathered outdoors for fellowship" },
-  { src: "/authenticmen12.jpeg", alt: "Brothers in fellowship activities outdoors" },
-];
 
 const pillars = [
   {
@@ -141,25 +134,7 @@ export default function LandingPage() {
     <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 antialiased">
 
       {/* ── Nav ─────────────────────────────────────────────────── */}
-      <header className="absolute top-0 left-0 right-0 z-20 px-6 py-5">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Image src="/dclogo.png" alt="Dominion City" width={36} height={36} className="object-contain" />
-            <div className="leading-none">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/40 mb-0.5">
-                Dominion City Uyo
-              </p>
-              <span className="text-sm font-serif font-bold text-white">Authentic Men</span>
-            </div>
-          </div>
-          <Link
-            href="/register"
-            className="hidden sm:inline-flex cursor-pointer items-center gap-2 text-xs font-semibold bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors"
-          >
-            Join the register
-          </Link>
-        </div>
-      </header>
+      <SiteHeader overlay />
 
       <main className="flex-1">
 
@@ -278,7 +253,7 @@ export default function LandingPage() {
                 What we stand for
               </p>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white leading-tight">
-                Three pillars of<br />brotherhood
+                Our Core Values
               </h2>
             </Reveal>
             <div className="grid md:grid-cols-3 gap-5">
@@ -300,6 +275,9 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* ── Ongoing projects ───────────────────────────────── */}
+        <OngoingProjects />
 
         {/* ── What to expect ────────────────────────────────── */}
         <section className="px-6 py-24 max-w-6xl mx-auto">
@@ -323,22 +301,7 @@ export default function LandingPage() {
         </section>
 
         {/* ── Photo Gallery ──────────────────────────────────── */}
-        <section className="px-6 py-24 max-w-6xl mx-auto">
-          <Reveal className="text-center mb-14">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-dc mb-3">
-              Moments together
-            </p>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-stone-900 leading-tight">
-              Photo gallery
-            </h2>
-            <p className="text-stone-400 mt-4 max-w-md mx-auto text-[15px]">
-              A look at Authentic Men in worship, fellowship, and life together.
-            </p>
-          </Reveal>
-          <Reveal delay={150}>
-            <PhotoGallery images={GALLERY_IMAGES} />
-          </Reveal>
-        </section>
+        <PhotoGallerySection />
 
         {/* ── Gather — full-bleed image section ─────────────── */}
         <section className="relative overflow-hidden">
@@ -418,6 +381,9 @@ export default function LandingPage() {
           </div>
         </section> */}
 
+        {/* ── Upcoming events ────────────────────────────────── */}
+        <UpcomingEvents />
+
         {/* ── FAQ ──────────────────────────────────────────────── */}
         <section className="px-6 py-24 max-w-3xl mx-auto">
           <Reveal className="text-center mb-14">
@@ -494,20 +460,7 @@ export default function LandingPage() {
       </main>
 
       {/* ── Footer ───────────────────────────────────────────── */}
-      <footer className="bg-stone-950 border-t border-white/[0.06] px-6 py-8">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Image src="/dclogo.png" alt="Dominion City" width={28} height={28} className="object-contain opacity-50" />
-            <span className="font-serif text-white/50 text-sm">Authentic Men</span>
-          </div>
-          <p className="text-stone-600 text-xs">
-            Dominion City Church Uyo &middot; &copy; {new Date().getFullYear()}
-          </p>
-          <Link href="/admin" className="text-xs text-stone-700 hover:text-stone-400 transition-colors">
-            Admin
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
 
     </div>
   );

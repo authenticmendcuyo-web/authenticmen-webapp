@@ -1,4 +1,4 @@
-import type { Member, Role, ContributionEventType, AttendanceStatus } from '@/lib/data';
+import type { Member, Role, ContributionEventType, AttendanceStatus, ProjectStatus } from '@/lib/data';
 import { fmtDobMonthDay } from '@/lib/dob';
 
 // ── Date constants (computed once per session) ─────────────────────────────────
@@ -162,4 +162,10 @@ export const ATTENDANCE_STATUS_CFG: Record<AttendanceStatus, { label: string; pi
   present: { label: 'Present', pill: 'bg-emerald-50 text-emerald-700', ring: 'ring-emerald-200' },
   excused: { label: 'Excused', pill: 'bg-amber-50 text-amber-700',     ring: 'ring-amber-200' },
   absent:  { label: 'Absent',  pill: 'bg-stone-100 text-stone-500',    ring: 'ring-stone-200' },
+};
+
+export const PROJECT_STATUS_CFG: Record<ProjectStatus, { label: string; pill: string }> = {
+  planning:    { label: 'Planning',    pill: 'bg-stone-100 text-stone-600' },
+  in_progress: { label: 'In progress', pill: 'bg-sky-50 text-sky-700' },
+  completed:   { label: 'Completed',   pill: 'bg-emerald-50 text-emerald-700' },
 };

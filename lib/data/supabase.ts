@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase/client';
 import { registerMemberAction, createAdminAction, deleteAdminAction } from './actions';
 import type {
   AttendanceRecord, AttendanceSession, Contribution, ContributionEvent, DataLayer, Member, Profile,
+  Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
 } from './types';
 
 export const supabaseDataLayer: DataLayer = {
@@ -301,5 +302,162 @@ export const supabaseDataLayer: DataLayer = {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) return { ok: false, error: error.message };
     return { ok: true };
+  },
+
+  // ── Ongoing projects — public (anon) select, coordinator+ write ────────────────
+  async listProjects() {
+    const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    return data as Project[];
+  },
+
+  async getProject(id) {
+    const { data, error } = await supabase.from('projects').select('*').eq('id', id).single();
+    if (error) return null;
+    return data as Project;
+  },
+
+  async createProject(input) {
+    const { data, error } = await supabase.from('projects').insert(input).select().single();
+    if (error) throw error;
+    return data as Project;
+  },
+
+  async updateProject(id, patch) {
+    const { data, error } = await supabase.from('projects').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data as Project;
+  },
+
+  async deleteProject(id) {
+    const { error } = await supabase.from('projects').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  // ── Upcoming events — public (anon) select, coordinator+ write ─────────────────
+  async listFellowshipEvents() {
+    const { data, error } = await supabase.from('fellowship_events').select('*').order('date');
+    if (error) throw error;
+    return data as FellowshipEvent[];
+  },
+
+  async getFellowshipEvent(id) {
+    const { data, error } = await supabase.from('fellowship_events').select('*').eq('id', id).single();
+    if (error) return null;
+    return data as FellowshipEvent;
+  },
+
+  async createFellowshipEvent(input) {
+    const { data, error } = await supabase.from('fellowship_events').insert(input).select().single();
+    if (error) throw error;
+    return data as FellowshipEvent;
+  },
+
+  async updateFellowshipEvent(id, patch) {
+    const { data, error } = await supabase.from('fellowship_events').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data as FellowshipEvent;
+  },
+
+  async deleteFellowshipEvent(id) {
+    const { error } = await supabase.from('fellowship_events').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  // ── Feedback forms — admin manages; anon can read a form's title and insert responses ──
+  async listFeedbackForms() {
+    const [{ data: forms, error: formErr }, { data: responses, error: respErr }] = await Promise.all([
+      supabase.from('feedback_forms').select('*').order('created_at', { ascending: false }),
+      supabase.from('feedback_responses').select('form_id'),
+    ]);
+    if (formErr) throw formErr;
+    if (respErr) throw respErr;
+
+    return (forms as FeedbackForm[]).map((f) => ({
+      ...f,
+      responseCount: (responses as { form_id: string }[]).filter((r) => r.form_id === f.id).length,
+    }));
+  },
+
+  async createFeedbackForm(input) {
+    const { data, error } = await supabase.from('feedback_forms').insert(input).select().single();
+    if (error) throw error;
+    return data as FeedbackForm;
+  },
+
+  async deleteFeedbackForm(id) {
+    const { error } = await supabase.from('feedback_forms').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  async getFeedbackForm(id) {
+    const { data, error } = await supabase.from('feedback_forms').select('*').eq('id', id).single();
+    if (error) return null;
+    return data as FeedbackForm;
+  },
+
+  async listFeedbackResponses(formId) {
+    const { data, error } = await supabase
+      .from('feedback_responses')
+      .select('*')
+      .eq('form_id', formId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data as FeedbackResponse[];
+  },
+
+  async submitFeedbackResponse(formId, input) {
+    if (!input.message?.trim()) return { ok: false, error: 'Feedback message is required.' };
+    const { error } = await supabase.from('feedback_responses').insert({
+      form_id: formId,
+      name: input.name?.trim() || null,
+      message: input.message.trim(),
+    });
+    if (error) return { ok: false, error: 'Something went wrong. Please try again.' };
+    return { ok: true };
+  },
+
+  // ── Photo gallery — public read, coordinator+ upload/delete via Storage ────────
+  async listGalleryPhotos() {
+    const { data, error } = await supabase.from('gallery_photos').select('*').order('created_at');
+    if (error) throw error;
+    return data as GalleryPhoto[];
+  },
+
+  async uploadGalleryPhoto(file, alt) {
+    const ext = file.name.split('.').pop() || 'jpg';
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+    const { error: uploadErr } = await supabase.storage.from('gallery').upload(path, file);
+    if (uploadErr) throw uploadErr;
+
+    const { data: pub } = supabase.storage.from('gallery').getPublicUrl(path);
+
+    const { data, error } = await supabase
+      .from('gallery_photos')
+      .insert({ url: pub.publicUrl, path, alt: alt?.trim() || 'Authentic Men fellowship photo' })
+      .select()
+      .single();
+    if (error) throw error;
+    return data as GalleryPhoto;
+  },
+
+  async deleteGalleryPhoto(id) {
+    const { data: photo } = await supabase.from('gallery_photos').select('path').eq('id', id).single();
+    if (photo?.path) {
+      await supabase.storage.from('gallery').remove([photo.path]);
+    }
+    const { error } = await supabase.from('gallery_photos').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  // ── Shared image upload — stores to the public 'gallery' Storage bucket ────────
+  async uploadImage(file) {
+    const ext = file.name.split('.').pop() || 'jpg';
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from('gallery').upload(path, file);
+    if (error) throw error;
+    const { data } = supabase.storage.from('gallery').getPublicUrl(path);
+    return data.publicUrl;
   },
 };

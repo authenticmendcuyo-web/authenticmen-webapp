@@ -1,6 +1,7 @@
 import type {
   DataLayer, Member, Profile, RegisterInput,
   Contribution, ContributionEvent, AttendanceSession, AttendanceRecord,
+  Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
 } from './types';
 
 const today = new Date().toISOString().split('T')[0];
@@ -109,6 +110,75 @@ let attendanceRecords: AttendanceRecord[] = [
   { id: 'ar5', session_id: 'as1', member_id: '7',  status: 'present', created_at: `${lastMonth}-07T08:25:00Z` },
   { id: 'ar6', session_id: 'as1', member_id: '8',  status: 'absent',  created_at: `${lastMonth}-07T08:30:00Z` },
   { id: 'ar7', session_id: 'as1', member_id: '10', status: 'present', created_at: `${lastMonth}-07T08:35:00Z` },
+];
+
+// ── Ongoing projects ───────────────────────────────────────────────────────────
+
+let projects: Project[] = [
+  {
+    id: 'pr1',
+    name: 'Widows & Orphans Support Fund',
+    description: 'A standing fund the brotherhood contributes to, providing monthly upkeep support to widows and orphans connected to Dominion City Uyo.',
+    status: 'in_progress',
+    target_date: null,
+    image_url: '/authentic4.jpg',
+    created_at: '2025-11-01T09:00:00Z',
+  },
+  {
+    id: 'pr2',
+    name: 'Men’s Skills & Trade Directory',
+    description: 'Building an internal directory of every brother’s trade, business, or profession so the fellowship can recommend and support one another’s work first.',
+    status: 'planning',
+    target_date: null,
+    image_url: null,
+    created_at: '2026-05-20T09:00:00Z',
+  },
+];
+
+// ── Upcoming events ────────────────────────────────────────────────────────────
+
+let fellowshipEvents: FellowshipEvent[] = [
+  {
+    id: 'fe1',
+    name: 'Men’s Sunday',
+    description: 'Our flagship monthly gathering — worship, the Word, and brotherhood in one room.',
+    date: `${thisMonth}-28`,
+    time: '8:00 AM',
+    location: 'Dominion City Church Uyo, Akwa Ibom State',
+    image_url: '/authenticmen10.jpeg',
+    created_at: '2026-06-01T09:00:00Z',
+  },
+];
+
+// ── Feedback forms ─────────────────────────────────────────────────────────────
+
+let feedbackForms: FeedbackForm[] = [
+  { id: 'ff1', title: 'Men’s Sunday', created_at: '2026-05-01T09:00:00Z' },
+  { id: 'ff2', title: 'Men’s Sport', created_at: '2026-06-01T09:00:00Z' },
+];
+
+let feedbackResponses: FeedbackResponse[] = [
+  { id: 'fr1', form_id: 'ff1', name: 'Daniel Nwachukwu', message: 'Men’s Sunday last month really blessed me — the teaching on purpose hit home. Keep it up.', created_at: '2026-06-18T10:00:00Z' },
+  { id: 'fr2', form_id: 'ff1', name: 'Kingsley Eze', message: 'Sound was a bit low at the back during the last gathering — might be worth checking the speakers.', created_at: '2026-06-13T10:00:00Z' },
+  { id: 'fr3', form_id: 'ff2', name: 'Obinna Okafor', message: 'Loved the brotherhood at the last football tournament. Looking forward to more outdoor fellowship.', created_at: '2026-06-06T10:00:00Z' },
+];
+
+// ── Photo gallery ─────────────────────────────────────────────────────────────
+
+let galleryPhotos: GalleryPhoto[] = [
+  { id: 'gp1', url: '/authentic2.jpg', path: null, alt: 'Authentic Men in worship, hands raised', created_at: '2025-01-01T09:00:00Z' },
+  { id: 'gp2', url: '/authenticmen10.jpeg', path: null, alt: 'Brothers leading worship on stage', created_at: '2025-01-01T09:00:01Z' },
+  { id: 'gp3', url: '/authentic6.jpg', path: null, alt: 'A brother in prayer', created_at: '2025-01-01T09:00:02Z' },
+  { id: 'gp4', url: '/authentic3.jpg', path: null, alt: 'A brother seated during a service', created_at: '2025-01-01T09:00:03Z' },
+  { id: 'gp5', url: '/authentic5.jpg', path: null, alt: 'A brother smiling at a fellowship gathering', created_at: '2025-01-01T09:00:04Z' },
+  { id: 'gp6', url: '/authenticmen7.jpg', path: null, alt: 'Portrait of a brother in fellowship', created_at: '2025-01-01T09:00:05Z' },
+  { id: 'gp7', url: '/authenticmen11.jpeg', path: null, alt: 'Brothers gathered outdoors for fellowship', created_at: '2025-01-01T09:00:06Z' },
+  { id: 'gp8', url: '/authenticmen12.jpeg', path: null, alt: 'Brothers in fellowship activities outdoors', created_at: '2025-01-01T09:00:07Z' },
+  { id: 'gp9', url: '/authentic1.jpg', path: null, alt: 'Brothers gathered together for fellowship', created_at: '2025-01-01T09:00:08Z' },
+  { id: 'gp10', url: '/authentic4.jpg', path: null, alt: 'Brothers in fellowship discussion', created_at: '2025-01-01T09:00:09Z' },
+  { id: 'gp11', url: '/authentic9.jpg', path: null, alt: 'Authentic Men gathered together in fellowship', created_at: '2025-01-01T09:00:10Z' },
+  { id: 'gp12', url: '/authenticmen8.jpg', path: null, alt: 'A brother in fellowship', created_at: '2025-01-01T09:00:11Z' },
+  { id: 'gp13', url: '/authenticmen15.jpg', path: null, alt: 'Brothers in fellowship together', created_at: '2025-01-01T09:00:12Z' },
 ];
 
 // ── Subscriptions ──────────────────────────────────────────────────────────────
@@ -438,6 +508,146 @@ export const mockDataLayer: DataLayer = {
     };
     attendanceRecords = [...attendanceRecords, record];
     return record;
+  },
+
+  // ── Ongoing projects ─────────────────────────────────────────────────────────
+
+  async listProjects() {
+    return [...projects].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  async getProject(id) {
+    return projects.find((p) => p.id === id) ?? null;
+  },
+
+  async createProject(input) {
+    const project: Project = {
+      id: String(Date.now()),
+      ...input,
+      created_at: new Date().toISOString(),
+    };
+    projects = [...projects, project];
+    return project;
+  },
+
+  async updateProject(id, patch) {
+    const idx = projects.findIndex((p) => p.id === id);
+    if (idx === -1) throw new Error('Project not found');
+    projects = projects.map((p) => (p.id === id ? { ...p, ...patch } : p));
+    return projects.find((p) => p.id === id)!;
+  },
+
+  async deleteProject(id) {
+    projects = projects.filter((p) => p.id !== id);
+  },
+
+  // ── Upcoming events ──────────────────────────────────────────────────────────
+
+  async listFellowshipEvents() {
+    return [...fellowshipEvents].sort((a, b) => a.date.localeCompare(b.date));
+  },
+
+  async getFellowshipEvent(id) {
+    return fellowshipEvents.find((e) => e.id === id) ?? null;
+  },
+
+  async createFellowshipEvent(input) {
+    const event: FellowshipEvent = {
+      id: String(Date.now()),
+      ...input,
+      created_at: new Date().toISOString(),
+    };
+    fellowshipEvents = [...fellowshipEvents, event];
+    return event;
+  },
+
+  async updateFellowshipEvent(id, patch) {
+    const idx = fellowshipEvents.findIndex((e) => e.id === id);
+    if (idx === -1) throw new Error('Event not found');
+    fellowshipEvents = fellowshipEvents.map((e) => (e.id === id ? { ...e, ...patch } : e));
+    return fellowshipEvents.find((e) => e.id === id)!;
+  },
+
+  async deleteFellowshipEvent(id) {
+    fellowshipEvents = fellowshipEvents.filter((e) => e.id !== id);
+  },
+
+  // ── Feedback forms ───────────────────────────────────────────────────────────
+
+  async listFeedbackForms() {
+    return [...feedbackForms]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((f) => ({
+        ...f,
+        responseCount: feedbackResponses.filter((r) => r.form_id === f.id).length,
+      }));
+  },
+
+  async createFeedbackForm(input) {
+    const form: FeedbackForm = {
+      id: String(Date.now()),
+      title: input.title,
+      created_at: new Date().toISOString(),
+    };
+    feedbackForms = [...feedbackForms, form];
+    return form;
+  },
+
+  async deleteFeedbackForm(id) {
+    feedbackForms = feedbackForms.filter((f) => f.id !== id);
+    feedbackResponses = feedbackResponses.filter((r) => r.form_id !== id);
+  },
+
+  async getFeedbackForm(id) {
+    return feedbackForms.find((f) => f.id === id) ?? null;
+  },
+
+  async listFeedbackResponses(formId) {
+    return feedbackResponses
+      .filter((r) => r.form_id === formId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  async submitFeedbackResponse(formId, input) {
+    if (!input.message?.trim()) return { ok: false, error: 'Feedback message is required.' };
+    const response: FeedbackResponse = {
+      id: String(Date.now()),
+      form_id: formId,
+      name: input.name?.trim() || null,
+      message: input.message.trim(),
+      created_at: new Date().toISOString(),
+    };
+    feedbackResponses = [...feedbackResponses, response];
+    return { ok: true };
+  },
+
+  // ── Photo gallery ─────────────────────────────────────────────────────────────
+
+  async listGalleryPhotos() {
+    return [...galleryPhotos].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  },
+
+  async uploadGalleryPhoto(file, alt) {
+    const url = URL.createObjectURL(file);
+    const photo: GalleryPhoto = {
+      id: String(Date.now()),
+      url,
+      path: url,
+      alt: alt?.trim() || 'Authentic Men fellowship photo',
+      created_at: new Date().toISOString(),
+    };
+    galleryPhotos = [...galleryPhotos, photo];
+    return photo;
+  },
+
+  async deleteGalleryPhoto(id) {
+    galleryPhotos = galleryPhotos.filter((p) => p.id !== id);
+  },
+
+  // ── Shared image upload ───────────────────────────────────────────────────────
+
+  async uploadImage(file) {
+    return URL.createObjectURL(file);
   },
 };
 
