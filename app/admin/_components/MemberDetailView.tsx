@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
     ArrowLeft, Phone, Mail, MapPin, Cake, Heart, Briefcase, Building2, Package,
-    Users as UsersIcon, FileText, Wallet, CalendarCheck,
+    Users as UsersIcon, FileText, Wallet, CalendarCheck, GraduationCap,
 } from 'lucide-react';
 import { dataLayer, type Role, type Member, type MemberContributions } from '@/lib/data';
 import { MemberModal } from './MemberModal';
-import { StatusPill, StatCard } from './shared';
+import { StatusPill, StatCard, Pill } from './shared';
 import { fmt, fmtDate, fmtMonth, initials } from '../_lib';
 import { fmtDobMonthDay } from '@/lib/dob';
 
@@ -152,6 +152,18 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                             <div className="flex items-center gap-2.5">
                                 <UsersIcon className="w-4 h-4 text-stone-400 shrink-0" />
                                 <span className="text-stone-700">{member.department ?? '—'}</span>
+                            </div>
+                            <div className="flex items-start gap-2.5">
+                                <GraduationCap className="w-4 h-4 text-stone-400 shrink-0 mt-0.5" />
+                                {member.trainings.length > 0 ? (
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {member.trainings.map(t => (
+                                            <Pill key={t} className="bg-dc/8 text-dc">{t}</Pill>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <span className="text-stone-700">—</span>
+                                )}
                             </div>
                         </dl>
                     </div>

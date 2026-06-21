@@ -3,13 +3,18 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { dataLayer } from '@/lib/data';
+import { dataLayer, type Training } from '@/lib/data';
 import { MONTH_OPTIONS, daysInMonth, buildDob } from '@/lib/dob';
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
 const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
 const DEPT_OPTIONS = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Greeters', 'Other'];
+const TRAINING_OPTIONS: { value: Training; label: string }[] = [
+  { value: 'DCA', label: 'DCA' },
+  { value: 'DLI', label: 'DLI' },
+  { value: 'Encounter', label: 'Encounter' },
+];
 
 // ─── Reusable primitives ──────────────────────────────────────────────────────
 
@@ -58,6 +63,43 @@ function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
       {...props}
       className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-stone-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50 resize-none"
     />
+  );
+}
+
+function TrainingsField({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: Training[];
+  onChange: (value: Training[]) => void;
+  disabled?: boolean;
+}) {
+  function toggle(t: Training) {
+    onChange(value.includes(t) ? value.filter(v => v !== t) : [...value, t]);
+  }
+  return (
+    <div className="grid grid-cols-3 gap-2.5">
+      {TRAINING_OPTIONS.map(({ value: t, label }) => {
+        const selected = value.includes(t);
+        return (
+          <button
+            key={t}
+            type="button"
+            disabled={disabled}
+            onClick={() => toggle(t)}
+            aria-pressed={selected}
+            className={`rounded-lg border px-3 py-3 text-sm font-semibold text-center transition-all disabled:opacity-50 ${
+              selected
+                ? 'border-dc bg-dc/5 text-dc'
+                : 'border-stone-200 bg-stone-50 text-stone-500 hover:border-stone-300'
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -146,6 +188,7 @@ export default function RegisterPage() {
   const [maritalStatus, setMarital]   = useState('');
   const [dobMonth, setDobMonth]       = useState('');
   const [dobDay, setDobDay]           = useState('');
+  const [trainings, setTrainings]     = useState<Training[]>([]);
   const [registeredName, setRegName]  = useState('');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -166,6 +209,7 @@ export default function RegisterPage() {
       department:       (data.get('department') as string)       || undefined,
       businessName:     (data.get('businessName') as string)     || undefined,
       businessServices: (data.get('businessServices') as string) || undefined,
+      trainings,
       website:          (data.get('website') as string)          || undefined,
     };
 
@@ -186,6 +230,7 @@ export default function RegisterPage() {
     setMarital('');
     setDobMonth('');
     setDobDay('');
+    setTrainings([]);
     setRegName('');
   }
 
@@ -379,6 +424,15 @@ export default function RegisterPage() {
                   <Input name="anniversary" type="date" disabled={isSubmitting} />
                 </div>
               )}
+            </FormSection>
+
+            {/* ── Trainings ──────────────── */}
+            <FormSection title="Trainings">
+              <div>
+                <FieldLabel>Which Dominion City trainings have you completed?</FieldLabel>
+                <p className="text-stone-400 text-xs mb-3 -mt-1">Select any that apply — it&rsquo;s fine if you haven&rsquo;t done any yet.</p>
+                <TrainingsField value={trainings} onChange={setTrainings} disabled={isSubmitting} />
+              </div>
             </FormSection>
 
             {/* ── Fellowship ──────────────── */}

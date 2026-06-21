@@ -115,7 +115,7 @@ export function ProjectsView({ role }: { role: Role }) {
                   </Link>
                 </div>
                 <p className="font-semibold text-stone-900 text-sm leading-snug mb-1">{p.name}</p>
-                <p className="text-xs text-stone-400 leading-relaxed mb-4">{p.description}</p>
+                <p className="text-xs text-stone-400 leading-relaxed mb-4 line-clamp-3">{p.description}</p>
                 {p.target_date && (
                   <p className="text-xs text-stone-400 mb-3">Target: {fmtDate(p.target_date)}</p>
                 )}

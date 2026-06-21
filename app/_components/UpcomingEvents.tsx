@@ -63,7 +63,7 @@ export default function UpcomingEvents() {
                     <p className="text-stone-400 text-sm mt-0.5">
                       {[ev.time, ev.location].filter(Boolean).join(' · ')}
                     </p>
-                    {ev.description && <p className="text-stone-400 text-sm mt-1.5 leading-relaxed">{ev.description}</p>}
+                    {ev.description && <p className="text-stone-400 text-sm mt-1.5 leading-relaxed line-clamp-2">{ev.description}</p>}
                   </div>
                 </Link>
               </Reveal>

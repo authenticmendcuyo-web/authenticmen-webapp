@@ -7,23 +7,23 @@ import { dataLayer, type Project, type ProjectStatus } from '@/lib/data';
 import Reveal from './Reveal';
 
 const STATUS_LABELS: Record<ProjectStatus, string> = {
-  planning: 'Planning',
+  planning:    'Planning',
   in_progress: 'In progress',
-  completed: 'Completed',
+  completed:   'Completed',
 };
 
 // Pill styles — subtle, on-brand
 const STATUS_PILL: Record<ProjectStatus, string> = {
-  planning: 'bg-stone-100 text-stone-500',
+  planning:    'bg-stone-100 text-stone-500',
   in_progress: 'bg-dc/8 text-dc',
-  completed: 'bg-emerald-50 text-emerald-700',
+  completed:   'bg-emerald-50 text-emerald-700',
 };
 
 // Thin accent bar at top of each card
 const STATUS_BAR: Record<ProjectStatus, string> = {
-  planning: 'bg-stone-200',
+  planning:    'bg-stone-200',
   in_progress: 'bg-dc',
-  completed: 'bg-emerald-400',
+  completed:   'bg-emerald-400',
 };
 
 function formatTargetDate(iso: string) {
@@ -102,7 +102,7 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
 
 export default function OngoingProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading]   = useState(true);
 
   useEffect(() => {
     dataLayer.listProjects().then(setProjects).finally(() => setLoading(false));

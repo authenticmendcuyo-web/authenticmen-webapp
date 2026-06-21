@@ -1,5 +1,8 @@
 export type Role = 'super_admin' | 'coordinator' | 'viewer';
 
+// Dominion City's foundational discipleship trainings.
+export type Training = 'DCA' | 'DLI' | 'Encounter';
+
 export type Member = {
   id: string;
   full_name: string;
@@ -17,6 +20,7 @@ export type Member = {
   date_joined: string;
   notes: string | null;
   source: 'self' | 'admin';
+  trainings: Training[];
   created_at: string;
 };
 
@@ -47,6 +51,7 @@ export type RegisterInput = {
   businessName?: string;
   businessServices?: string;
   department?: string;
+  trainings?: Training[];
   website?: string; // honeypot
 };
 

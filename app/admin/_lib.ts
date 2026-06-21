@@ -51,12 +51,12 @@ export function exportMembersCSV(members: Member[]) {
   const headers = [
     'Full Name', 'Phone', 'Email', 'Area', 'Status', 'Date Joined',
     'Marital Status', 'Date of Birth', 'Occupation', 'Business/Company',
-    'Services/Products', 'Department', 'Source', 'Notes',
+    'Services/Products', 'Department', 'Trainings', 'Source', 'Notes',
   ];
   const rows = members.map(m => [
     m.full_name, m.phone, m.email ?? '', m.area ?? '', m.status,
     m.date_joined, m.marital_status, m.dob ? fmtDobMonthDay(m.dob) : '', m.occupation ?? '',
-    m.business_name ?? '', m.business_services ?? '', m.department ?? '', m.source, m.notes ?? '',
+    m.business_name ?? '', m.business_services ?? '', m.department ?? '', m.trainings.join('; '), m.source, m.notes ?? '',
   ]);
   const csv = [headers, ...rows]
     .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))

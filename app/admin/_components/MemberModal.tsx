@@ -1,10 +1,43 @@
 'use client';
 
 import { useState } from 'react';
-import { dataLayer, type Member } from '@/lib/data';
+import { dataLayer, type Member, type Training } from '@/lib/data';
 import { FieldRow, inputCls } from './shared';
 import { STATUSES, MARITAL_OPTIONS, DEPT_OPTIONS } from '../_lib';
 import { MONTH_OPTIONS, daysInMonth, parseDob, buildDob } from '@/lib/dob';
+
+const TRAINING_OPTIONS: Training[] = ['DCA', 'DLI', 'Encounter'];
+
+function TrainingsToggle({
+  value,
+  onChange,
+}: {
+  value: Training[];
+  onChange: (value: Training[]) => void;
+}) {
+  function toggle(t: Training) {
+    onChange(value.includes(t) ? value.filter(v => v !== t) : [...value, t]);
+  }
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      {TRAINING_OPTIONS.map(t => {
+        const selected = value.includes(t);
+        return (
+          <button
+            key={t}
+            type="button"
+            onClick={() => toggle(t)}
+            className={`rounded-lg border px-3 py-2 text-sm font-medium text-center transition-all cursor-pointer ${
+              selected ? 'border-dc bg-dc/5 text-dc' : 'border-stone-200 text-stone-500 hover:border-stone-300'
+            }`}
+          >
+            {t}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 type Props = {
   mode: 'add' | 'edit';
@@ -28,6 +61,7 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
   const [occupation,  setOccupation]  = useState(member?.occupation     ?? '');
   const [businessName,     setBusinessName]     = useState(member?.business_name     ?? '');
   const [businessServices, setBusinessServices] = useState(member?.business_services ?? '');
+  const [trainings,   setTrainings]   = useState<Training[]>(member?.trainings ?? []);
   const [notes,       setNotes]       = useState(member?.notes          ?? '');
   const [saving,      setSaving]      = useState(false);
   const [error,       setError]       = useState('');
@@ -52,6 +86,7 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
         occupation:     occupation.trim() || null,
         business_name:      businessName.trim()     || null,
         business_services:  businessServices.trim() || null,
+        trainings,
         notes:          notes.trim()      || null,
       };
       const saved = mode === 'edit' && member
@@ -183,6 +218,11 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
             <div className="col-span-2">
               <FieldRow label="Services or products offered">
                 <textarea rows={2} value={businessServices} onChange={e => setBusinessServices(e.target.value)} placeholder="e.g. Building design, structural consulting…" className={`${inputCls} resize-none`} />
+              </FieldRow>
+            </div>
+            <div className="col-span-2">
+              <FieldRow label="Trainings completed">
+                <TrainingsToggle value={trainings} onChange={setTrainings} />
               </FieldRow>
             </div>
             <div className="col-span-2">

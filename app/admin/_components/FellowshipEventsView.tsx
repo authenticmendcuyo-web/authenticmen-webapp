@@ -123,7 +123,7 @@ export function FellowshipEventsView({ role }: { role: Role }) {
                   </div>
                   <p className="font-semibold text-stone-900 text-sm leading-snug mb-1">{ev.name}</p>
                   {ev.location && <p className="text-xs text-stone-400 mb-1">{ev.location}</p>}
-                  {ev.description && <p className="text-xs text-stone-400 leading-relaxed mb-3">{ev.description}</p>}
+                  {ev.description && <p className="text-xs text-stone-400 leading-relaxed mb-3 line-clamp-2">{ev.description}</p>}
                   {canWrite && (
                     <div className="flex items-center gap-3 pt-2 border-t border-stone-100">
                       <button onClick={() => openEdit(ev)} className="text-xs font-medium text-stone-500 hover:text-stone-900 transition-colors cursor-pointer">

@@ -1,6 +1,6 @@
 // Components import only from here — never from Supabase or fetch directly.
 export type {
-  DataLayer, Member, Profile, RegisterInput, Role, CreateAdminInput,
+  DataLayer, Member, Profile, RegisterInput, Role, CreateAdminInput, Training,
   Contribution, ContributionEvent, ContributionEventType,
   MemberMonthlyStatus, EventWithTotal, EventDetail, MemberContributions,
   AttendanceStatus, AttendanceSession, AttendanceRecord, MemberAttendanceStatus, SessionWithStats,

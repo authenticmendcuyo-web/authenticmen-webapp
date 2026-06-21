@@ -18,6 +18,7 @@ create table if not exists public.members (
   date_joined     date not null default current_date,
   notes           text,
   source          text not null default 'self',  -- 'self' | 'admin'
+  trainings       text[] not null default '{}',  -- subset of: DCA, DLI, Encounter
   created_at      timestamptz not null default now()
 );
 create index if not exists members_status_idx on public.members (status);

@@ -103,8 +103,8 @@ export default function ProjectDetailPage() {
               priority
               className="object-cover"
             />
-            {/* Dark gradient so text reads over any image */}
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-stone-950/20" />
+            {/* Dark gradient — only over the bottom band where text sits, so the rest of the image stays clear */}
+            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-transparent" />
 
             {/* Back link */}
             <div className="absolute top-6 left-6 z-10">

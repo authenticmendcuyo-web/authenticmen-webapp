@@ -27,6 +27,7 @@ export async function registerMemberAction(
     department: input.department || null,
     status: 'New',
     source: 'self',
+    trainings: input.trainings ?? [],
   });
 
   if (error) {
