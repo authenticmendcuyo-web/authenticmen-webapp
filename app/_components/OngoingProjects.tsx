@@ -35,17 +35,20 @@ function formatTargetDate(iso: string) {
 
 function ProjectCard({ project: p, index }: { project: Project; index: number }) {
   return (
-    <Reveal delay={index * 80}>
+    <Reveal
+      delay={index * 80}
+      className="w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] max-w-md"
+    >
       <Link
         href={`/projects/${p.id}`}
-        className="group bg-white border border-stone-100 rounded-2xl overflow-hidden hover:border-stone-200 hover:shadow-md transition-all duration-200 flex flex-col h-full"
+        className="group bg-white border border-stone-100 rounded-2xl overflow-hidden hover:border-stone-200 hover:shadow-md transition-all duration-200 flex flex-col h-full w-full"
       >
         {/* Status accent bar */}
         <div className={`h-0.5 w-full ${STATUS_BAR[p.status]}`} />
 
         {/* Image — only if present */}
         {p.image_url && (
-          <div className="relative w-full h-44 bg-stone-100 overflow-hidden">
+          <div className="relative w-full h-56 bg-stone-100 overflow-hidden">
             <Image
               src={p.image_url}
               alt={p.name}
@@ -57,7 +60,7 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
           </div>
         )}
 
-        <div className="p-6 flex flex-col flex-1">
+        <div className="p-7 flex flex-col flex-1">
           {/* Status pill */}
           <span className={`inline-flex self-start items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide mb-4 ${STATUS_PILL[p.status]}`}>
             {p.status === 'in_progress' && (
@@ -67,12 +70,12 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
           </span>
 
           {/* Title */}
-          <h3 className="text-[1.05rem] font-serif font-bold text-stone-900 leading-snug mb-2.5 group-hover:text-dc transition-colors">
+          <h3 className="text-xl font-serif font-bold text-stone-900 leading-snug mb-2.5 group-hover:text-dc transition-colors">
             {p.name}
           </h3>
 
           {/* Description — clamped to 3 lines */}
-          <p className="text-stone-400 text-sm leading-relaxed flex-1 line-clamp-3">
+          <p className="text-stone-400 text-[15px] leading-relaxed flex-1 line-clamp-3">
             {p.description}
           </p>
 
@@ -125,12 +128,12 @@ export default function OngoingProjects() {
       </Reveal>
 
       {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="flex flex-wrap justify-center gap-5">
           {[0, 1, 2].map(i => (
-            <div key={i} className="rounded-2xl overflow-hidden border border-stone-100">
+            <div key={i} className="w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] max-w-md rounded-2xl overflow-hidden border border-stone-100">
               <div className="h-0.5 bg-stone-100" />
-              <div className="h-44 bg-stone-100 animate-pulse" />
-              <div className="p-6 space-y-3">
+              <div className="h-56 bg-stone-100 animate-pulse" />
+              <div className="p-7 space-y-3">
                 <div className="h-3 w-20 bg-stone-100 rounded-full animate-pulse" />
                 <div className="h-5 w-3/4 bg-stone-100 rounded-full animate-pulse" />
                 <div className="h-3 w-full bg-stone-50 rounded-full animate-pulse" />
@@ -140,7 +143,7 @@ export default function OngoingProjects() {
           ))}
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="flex flex-wrap justify-center gap-5">
           {projects.map((p, i) => (
             <ProjectCard key={p.id} project={p} index={i} />
           ))}

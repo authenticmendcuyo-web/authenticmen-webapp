@@ -413,7 +413,10 @@ export const supabaseDataLayer: DataLayer = {
       name: input.name?.trim() || null,
       message: input.message.trim(),
     });
-    if (error) return { ok: false, error: 'Something went wrong. Please try again.' };
+    if (error) {
+      console.error('submitFeedbackResponse failed:', error);
+      return { ok: false, error: 'Something went wrong. Please try again.' };
+    }
     return { ok: true };
   },
 

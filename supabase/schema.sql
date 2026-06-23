@@ -278,6 +278,9 @@ create policy "feedback_forms_delete" on public.feedback_forms
 -- any signed-in admin can read responses; only coordinator/super_admin can delete
 create policy "feedback_responses_insert_anon" on public.feedback_responses
   for insert to anon with check (true);
+-- signed-in admins can submit too (e.g. testing the form while logged in)
+create policy "feedback_responses_insert_auth" on public.feedback_responses
+  for insert to authenticated with check (true);
 create policy "feedback_responses_select" on public.feedback_responses
   for select to authenticated using (true);
 create policy "feedback_responses_delete" on public.feedback_responses
@@ -322,7 +325,7 @@ grant select, insert, update         on public.attendance_records     to authent
 grant select, insert, update, delete on public.projects               to authenticated;
 grant select, insert, update, delete on public.fellowship_events      to authenticated;
 grant select, insert, delete         on public.feedback_forms         to authenticated;
-grant select, delete                 on public.feedback_responses     to authenticated;
+grant select, insert, delete         on public.feedback_responses     to authenticated;
 grant select, insert, delete         on public.gallery_photos         to authenticated;
 grant execute on function public.my_role() to authenticated;
 -- No grants to anon on member/contribution/attendance data: that stays private.
