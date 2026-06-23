@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { dataLayer, type FeedbackForm } from '@/lib/data';
+import Confetti from '../../_components/Confetti';
 
 type LoadState = 'loading' | 'found' | 'not-found';
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
@@ -16,6 +17,8 @@ export default function FeedbackFormPage() {
   const [form, setForm] = useState<FeedbackForm | null>(null);
 
   const [name, setName] = useState('');
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
   const [message, setMessage] = useState('');
   const [formState, setFormState] = useState<FormState>('idle');
   const [error, setError] = useState('');
@@ -29,15 +32,28 @@ export default function FeedbackFormPage() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (rating === 0) {
+      setError('Please tap a star to rate the meeting.');
+      setFormState('error');
+      return;
+    }
     setFormState('submitting');
     setError('');
-    const result = await dataLayer.submitFeedbackResponse(params.id, { name: name.trim() || undefined, message });
+    const result = await dataLayer.submitFeedbackResponse(params.id, {
+      name: name.trim() || undefined,
+      rating,
+      message,
+    });
     if (result.ok) {
       setFormState('success');
     } else {
       setError(result.error || 'Something went wrong. Please try again.');
       setFormState('error');
     }
+  }
+
+  function formatMeetingDate(iso: string) {
+    return new Date(iso).toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   if (loadState === 'loading') {
@@ -80,6 +96,7 @@ export default function FeedbackFormPage() {
         <div className="bg-white rounded-2xl border border-stone-100 p-8">
           {formState === 'success' ? (
             <div className="text-center py-4">
+              <Confetti />
               <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-5">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="w-7 h-7 text-emerald-600">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -94,6 +111,9 @@ export default function FeedbackFormPage() {
             <>
               <p className="text-xs font-bold uppercase tracking-widest text-dc mb-2">Feedback</p>
               <h1 className="text-xl font-bold text-stone-900 mb-1">{form?.title}</h1>
+              {form?.meeting_date && (
+                <p className="text-sm text-stone-500 mb-1">{formatMeetingDate(form.meeting_date)}</p>
+              )}
               <p className="text-sm text-stone-400 mb-6">We&rsquo;d love to hear your thoughts.</p>
 
               {error && (
@@ -104,17 +124,37 @@ export default function FeedbackFormPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
-                    Your name (optional)
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
+                    How was the meeting? <span className="text-red-400">*</span>
                   </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Chukwuemeka Obi"
-                    disabled={formState === 'submitting'}
-                    className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-stone-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50"
-                  />
+                  <div className="flex items-center gap-1.5" onMouseLeave={() => setHoverRating(0)}>
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const active = (hoverRating || rating) >= star;
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRating(star)}
+                          onMouseEnter={() => setHoverRating(star)}
+                          disabled={formState === 'submitting'}
+                          aria-label={`${star} star${star > 1 ? 's' : ''}`}
+                          className="p-1 -m-1 cursor-pointer transition-transform hover:scale-110 disabled:cursor-not-allowed"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            className={`w-9 h-9 transition-colors ${active ? 'text-amber-400 fill-amber-400' : 'text-stone-200 fill-stone-100'}`}
+                            stroke="currentColor"
+                            strokeWidth={1.5}
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.12 5.11a.56.56 0 0 0 .48.34l5.52.44c.51.04.72.68.33 1.02l-4.2 3.6a.56.56 0 0 0-.18.56l1.28 5.38c.12.5-.42.9-.86.62l-4.72-2.88a.56.56 0 0 0-.58 0l-4.72 2.88c-.44.27-.98-.12-.86-.62l1.28-5.38a.56.56 0 0 0-.18-.56l-4.2-3.6c-.39-.34-.18-.98.33-1.02l5.52-.44a.56.56 0 0 0 .48-.34l2.12-5.11Z" />
+                          </svg>
+                        </button>
+                      );
+                    })}
+                    {rating > 0 && (
+                      <span className="ml-2 text-sm font-semibold text-stone-500">{rating}/5</span>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
@@ -128,6 +168,19 @@ export default function FeedbackFormPage() {
                     placeholder="Share your thoughts…"
                     disabled={formState === 'submitting'}
                     className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-stone-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50 resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                    Your name (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Chukwuemeka Obi"
+                    disabled={formState === 'submitting'}
+                    className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-stone-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50"
                   />
                 </div>
                 <button

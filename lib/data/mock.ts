@@ -153,14 +153,14 @@ let fellowshipEvents: FellowshipEvent[] = [
 // ── Feedback forms ─────────────────────────────────────────────────────────────
 
 let feedbackForms: FeedbackForm[] = [
-  { id: 'ff1', title: 'Men’s Sunday', created_at: '2026-05-01T09:00:00Z' },
-  { id: 'ff2', title: 'Men’s Sport', created_at: '2026-06-01T09:00:00Z' },
+  { id: 'ff1', title: 'Men’s Sunday', meeting_date: '2026-05-31', created_at: '2026-05-01T09:00:00Z' },
+  { id: 'ff2', title: 'Men’s Sport', meeting_date: '2026-06-06', created_at: '2026-06-01T09:00:00Z' },
 ];
 
 let feedbackResponses: FeedbackResponse[] = [
-  { id: 'fr1', form_id: 'ff1', name: 'Daniel Nwachukwu', message: 'Men’s Sunday last month really blessed me — the teaching on purpose hit home. Keep it up.', created_at: '2026-06-18T10:00:00Z' },
-  { id: 'fr2', form_id: 'ff1', name: 'Kingsley Eze', message: 'Sound was a bit low at the back during the last gathering — might be worth checking the speakers.', created_at: '2026-06-13T10:00:00Z' },
-  { id: 'fr3', form_id: 'ff2', name: 'Obinna Okafor', message: 'Loved the brotherhood at the last football tournament. Looking forward to more outdoor fellowship.', created_at: '2026-06-06T10:00:00Z' },
+  { id: 'fr1', form_id: 'ff1', name: 'Daniel Nwachukwu', rating: 5, message: 'Men’s Sunday last month really blessed me — the teaching on purpose hit home. Keep it up.', created_at: '2026-06-18T10:00:00Z' },
+  { id: 'fr2', form_id: 'ff1', name: 'Kingsley Eze', rating: 3, message: 'Sound was a bit low at the back during the last gathering — might be worth checking the speakers.', created_at: '2026-06-13T10:00:00Z' },
+  { id: 'fr3', form_id: 'ff2', name: 'Obinna Okafor', rating: 5, message: 'Loved the brotherhood at the last football tournament. Looking forward to more outdoor fellowship.', created_at: '2026-06-06T10:00:00Z' },
 ];
 
 // ── Photo gallery ─────────────────────────────────────────────────────────────
@@ -589,6 +589,7 @@ export const mockDataLayer: DataLayer = {
     const form: FeedbackForm = {
       id: String(Date.now()),
       title: input.title,
+      meeting_date: input.meetingDate || null,
       created_at: new Date().toISOString(),
     };
     feedbackForms = [...feedbackForms, form];
@@ -616,6 +617,7 @@ export const mockDataLayer: DataLayer = {
       id: String(Date.now()),
       form_id: formId,
       name: input.name?.trim() || null,
+      rating: input.rating ?? null,
       message: input.message.trim(),
       created_at: new Date().toISOString(),
     };

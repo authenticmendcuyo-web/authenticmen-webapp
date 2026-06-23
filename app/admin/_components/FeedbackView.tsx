@@ -1,10 +1,25 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Check, Copy, Link as LinkIcon } from 'lucide-react';
+import { Check, Copy, Link as LinkIcon, Star, FileDown } from 'lucide-react';
 import { dataLayer, type Role, type FeedbackFormWithCount, type FeedbackResponse } from '@/lib/data';
 import { StatCard, FieldRow, inputCls } from './shared';
-import { fmtDate } from '../_lib';
+import { fmtDate, exportFeedbackPDF } from '../_lib';
+
+// Read-only star row for displaying a rating.
+function Stars({ rating, className = 'w-4 h-4' }: { rating: number | null; className?: string }) {
+  return (
+    <div className="flex items-center gap-0.5" aria-label={rating != null ? `${rating} out of 5` : 'No rating'}>
+      {[1, 2, 3, 4, 5].map((s) => (
+        <Star
+          key={s}
+          strokeWidth={1.5}
+          className={`${className} ${rating != null && rating >= s ? 'fill-amber-400 text-amber-400' : 'fill-stone-100 text-stone-200'}`}
+        />
+      ))}
+    </div>
+  );
+}
 
 function formLink(id: string) {
   if (typeof window === 'undefined') return '';
@@ -46,6 +61,7 @@ export function FeedbackView({ role }: { role: Role }) {
   const [showNewForm, setShowNewForm] = useState(false);
 
   const [title, setTitle] = useState('');
+  const [meetingDate, setMeetingDate] = useState('');
   const [saving, setSaving] = useState(false);
 
   async function load() {
@@ -70,8 +86,9 @@ export function FeedbackView({ role }: { role: Role }) {
     e.preventDefault();
     if (!title.trim()) return;
     setSaving(true);
-    await dataLayer.createFeedbackForm({ title: title.trim() });
+    await dataLayer.createFeedbackForm({ title: title.trim(), meetingDate: meetingDate || undefined });
     setTitle('');
+    setMeetingDate('');
     setSaving(false);
     setShowNewForm(false);
     await load();
@@ -87,6 +104,9 @@ export function FeedbackView({ role }: { role: Role }) {
 
   if (selectedFormId) {
     const form = forms.find((f) => f.id === selectedFormId);
+    const rated = responses.filter((r) => r.rating != null);
+    const avg = rated.length ? rated.reduce((s, r) => s + (r.rating ?? 0), 0) / rated.length : 0;
+
     return (
       <div>
         <button
@@ -100,14 +120,64 @@ export function FeedbackView({ role }: { role: Role }) {
         </button>
 
         {form && (
-          <div className="mb-6">
-            <h2 className="text-xl font-serif font-bold text-stone-900 mb-3">{form.title}</h2>
-            <CopyLinkRow id={form.id} />
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl font-serif font-bold text-stone-900">{form.title}</h2>
+              {form.meeting_date && (
+                <p className="text-sm text-stone-400 mt-0.5 mb-3">Meeting · {fmtDate(form.meeting_date)}</p>
+              )}
+              <div className={form.meeting_date ? '' : 'mt-3'}>
+                <CopyLinkRow id={form.id} />
+              </div>
+            </div>
+            <button
+              onClick={() => exportFeedbackPDF(
+                { title: form.title, meeting_date: form.meeting_date },
+                responses,
+              )}
+              disabled={responses.length === 0}
+              className="inline-flex items-center gap-1.5 text-sm border border-stone-200 hover:bg-stone-50 text-stone-600 px-3 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+            >
+              <FileDown className="w-4 h-4 text-stone-400" />
+              Export PDF
+            </button>
           </div>
         )}
 
-        <div className="mb-6">
+        {/* Summary */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
           <StatCard label="Responses" value={String(responses.length)} />
+          <div className="bg-white rounded-xl border border-stone-100 px-5 py-4">
+            <p className="text-xs text-stone-400 mb-1">Average rating</p>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl font-serif font-bold text-stone-900 leading-none">
+                {rated.length ? avg.toFixed(1) : '—'}
+              </span>
+              {rated.length > 0 && <Stars rating={Math.round(avg)} />}
+            </div>
+          </div>
+          <div className="bg-white rounded-xl border border-stone-100 px-5 py-4 col-span-2 sm:col-span-1">
+            <p className="text-xs text-stone-400 mb-2">Rating spread</p>
+            {rated.length === 0 ? (
+              <p className="text-sm text-stone-300">No ratings yet</p>
+            ) : (
+              <div className="space-y-1">
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const count = rated.filter((r) => r.rating === star).length;
+                  const pct = rated.length ? Math.round((count / rated.length) * 100) : 0;
+                  return (
+                    <div key={star} className="flex items-center gap-2">
+                      <span className="text-[10px] text-stone-400 w-3 tabular-nums">{star}</span>
+                      <div className="flex-1 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                        <div className="h-full rounded-full bg-amber-400" style={{ width: `${pct}%` }} />
+                      </div>
+                      <span className="text-[10px] text-stone-400 w-4 text-right tabular-nums">{count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         {detailLoading ? (
@@ -118,14 +188,17 @@ export function FeedbackView({ role }: { role: Role }) {
             <p className="text-xs mt-1">Share the link above to start collecting feedback.</p>
           </div>
         ) : (
-          <div className="bg-white rounded-xl border border-stone-100 divide-y divide-stone-100">
+          <div className="space-y-3">
             {responses.map((r) => (
-              <div key={r.id} className="flex items-start justify-between gap-3 px-5 py-4">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-stone-900">{r.name || 'Anonymous'}</p>
-                  <p className="text-sm text-stone-500 leading-relaxed mt-1">{r.message}</p>
+              <div key={r.id} className="bg-white rounded-xl border border-stone-100 px-5 py-4">
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <p className="text-sm font-semibold text-stone-900 truncate">{r.name || 'Anonymous'}</p>
+                    {r.rating != null && <Stars rating={r.rating} />}
+                  </div>
+                  <span className="text-xs text-stone-400 shrink-0">{fmtDate(r.created_at)}</span>
                 </div>
-                <span className="text-xs text-stone-400 shrink-0">{fmtDate(r.created_at)}</span>
+                <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">{r.message}</p>
               </div>
             ))}
           </div>
@@ -169,7 +242,7 @@ export function FeedbackView({ role }: { role: Role }) {
               <button onClick={() => setSelectedFormId(f.id)} className="text-left w-full cursor-pointer">
                 <p className="font-semibold text-stone-900 text-sm leading-snug mb-1">{f.title}</p>
                 <p className="text-xs text-stone-400 mb-4">
-                  {f.responseCount} response{f.responseCount !== 1 ? 's' : ''} &middot; {fmtDate(f.created_at)}
+                  {f.responseCount} response{f.responseCount !== 1 ? 's' : ''} &middot; {f.meeting_date ? `Meeting ${fmtDate(f.meeting_date)}` : fmtDate(f.created_at)}
                 </p>
               </button>
               <CopyLinkRow id={f.id} />
@@ -205,6 +278,14 @@ export function FeedbackView({ role }: { role: Role }) {
                   placeholder="e.g. Men's Sport"
                   className={inputCls}
                   autoFocus
+                />
+              </FieldRow>
+              <FieldRow label="Meeting date">
+                <input
+                  type="date"
+                  value={meetingDate}
+                  onChange={(e) => setMeetingDate(e.target.value)}
+                  className={inputCls}
                 />
               </FieldRow>
               <div className="flex gap-3 pt-2">

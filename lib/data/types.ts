@@ -139,6 +139,7 @@ export type FellowshipEventInput = Pick<FellowshipEvent, 'name' | 'description' 
 export type FeedbackForm = {
   id: string;
   title: string;
+  meeting_date: string | null; // the date of the meeting this form gathers feedback on
   created_at: string;
 };
 
@@ -148,6 +149,7 @@ export type FeedbackResponse = {
   id: string;
   form_id: string;
   name: string | null;
+  rating: number | null; // 1–5 overall rating of the meeting
   message: string;
   created_at: string;
 };
@@ -261,11 +263,11 @@ export interface DataLayer {
 
   // Feedback forms — admin creates/reads; public reads a single form's title and submits responses
   listFeedbackForms(): Promise<FeedbackFormWithCount[]>;
-  createFeedbackForm(input: { title: string }): Promise<FeedbackForm>;
+  createFeedbackForm(input: { title: string; meetingDate?: string }): Promise<FeedbackForm>;
   deleteFeedbackForm(id: string): Promise<void>;
   getFeedbackForm(id: string): Promise<FeedbackForm | null>;
   listFeedbackResponses(formId: string): Promise<FeedbackResponse[]>;
-  submitFeedbackResponse(formId: string, input: { name?: string; message: string }): Promise<{ ok: boolean; error?: string }>;
+  submitFeedbackResponse(formId: string, input: { name?: string; message: string; rating?: number }): Promise<{ ok: boolean; error?: string }>;
 
   // Photo gallery — public read, coordinator+ upload/delete
   listGalleryPhotos(): Promise<GalleryPhoto[]>;

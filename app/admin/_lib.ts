@@ -217,6 +217,62 @@ export async function exportMonthlyContributionsPDF(
   doc.save(`monthly-levy-${month}.pdf`);
 }
 
+export async function exportFeedbackPDF(
+  form: { title: string; meeting_date: string | null },
+  responses: { name: string | null; rating: number | null; message: string; created_at: string }[],
+) {
+  const { jsPDF } = await import('jspdf');
+  const autoTable = (await import('jspdf-autotable')).default;
+
+  const rated = responses.filter(r => r.rating != null);
+  const avg = rated.length ? rated.reduce((s, r) => s + (r.rating ?? 0), 0) / rated.length : 0;
+
+  const doc = new jsPDF();
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(28, 25, 23);
+  doc.text('Authentic Men — Meeting Feedback', 14, 18);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(120, 113, 108);
+  doc.text(form.title, 14, 25);
+  if (form.meeting_date) doc.text(fmtDate(form.meeting_date), 14, 31);
+
+  const summaryY = form.meeting_date ? 38 : 32;
+  doc.setFontSize(10);
+  doc.text(
+    `Responses: ${responses.length}    Average rating: ${rated.length ? `${avg.toFixed(1)} / 5` : '—'}`,
+    14, summaryY,
+  );
+
+  autoTable(doc, {
+    startY: summaryY + 6,
+    head: [['#', 'Name', 'Rating', 'Date', 'Feedback']],
+    body: responses.map((r, i) => [
+      String(i + 1),
+      r.name || 'Anonymous',
+      r.rating != null ? `${r.rating}/5` : '—',
+      fmtDate(r.created_at),
+      r.message,
+    ]),
+    styles: { fontSize: 9, cellPadding: 2.5, valign: 'top' },
+    headStyles: { fillColor: [28, 25, 23], textColor: [255, 255, 255] },
+    alternateRowStyles: { fillColor: [250, 250, 249] },
+    columnStyles: {
+      0: { cellWidth: 8 },
+      1: { cellWidth: 32 },
+      2: { cellWidth: 16 },
+      3: { cellWidth: 24 },
+      4: { cellWidth: 'auto' },
+    },
+    margin: { left: 14, right: 14 },
+  });
+
+  const slug = form.title.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'feedback';
+  doc.save(`feedback-${slug}-${form.meeting_date ?? TODAY}.pdf`);
+}
+
 // ── Celebrations (birthdays & anniversaries) ────────────────────────────────────
 
 export type Celebration = {

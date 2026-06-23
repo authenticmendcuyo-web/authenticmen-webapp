@@ -380,7 +380,11 @@ export const supabaseDataLayer: DataLayer = {
   },
 
   async createFeedbackForm(input) {
-    const { data, error } = await supabase.from('feedback_forms').insert(input).select().single();
+    const { data, error } = await supabase
+      .from('feedback_forms')
+      .insert({ title: input.title, meeting_date: input.meetingDate || null })
+      .select()
+      .single();
     if (error) throw error;
     return data as FeedbackForm;
   },
@@ -411,6 +415,7 @@ export const supabaseDataLayer: DataLayer = {
     const { error } = await supabase.from('feedback_responses').insert({
       form_id: formId,
       name: input.name?.trim() || null,
+      rating: input.rating ?? null,
       message: input.message.trim(),
     });
     if (error) {

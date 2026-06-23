@@ -30,6 +30,7 @@ create index if not exists fellowship_events_date_idx on public.fellowship_event
 create table if not exists public.feedback_forms (
   id           uuid primary key default gen_random_uuid(),
   title        text not null,
+  meeting_date date,                                     -- date of the meeting being reviewed
   created_at   timestamptz not null default now()
 );
 
@@ -38,6 +39,7 @@ create table if not exists public.feedback_responses (
   id           uuid primary key default gen_random_uuid(),
   form_id      uuid not null references public.feedback_forms(id) on delete cascade,
   name         text,
+  rating       int check (rating between 1 and 5),       -- overall 1–5 rating of the meeting
   message      text not null,
   created_at   timestamptz not null default now()
 );
