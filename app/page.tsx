@@ -10,7 +10,7 @@ import PhotoGallerySection from "./_components/PhotoGallerySection";
 
 // ── Images — Authentic Men fellowship photos (local) ────────────────────────
 // Hero: rotates through a few brotherhood/worship moments
-const HERO_IMAGES = ["/authenticmen12.jpeg", "/authenticmen11.jpeg", "/authentic2.jpg", "/authenticmen10.jpeg"];
+const HERO_IMAGES = ["/authenticmen10.jpeg", "/authentic2.jpg", "/grace.jpg", "/good.jpg", "/authentic1.jpg"];
 // About: brothers in conversation
 const MISSION_IMAGE = "/authentic4.jpg";
 // Gather: the fellowship assembled together

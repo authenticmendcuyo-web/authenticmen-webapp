@@ -53,7 +53,7 @@ function ProjectCard({ project: p, index }: { project: Project; index: number })
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
             {/* Gradient fade into card body */}
-            <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-12" />
           </div>
         )}
 

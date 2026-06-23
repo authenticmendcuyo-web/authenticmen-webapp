@@ -31,12 +31,30 @@ function formatTargetDate(iso: string) {
   return new Date(y, m - 1, 1).toLocaleDateString('en-NG', { month: 'long', year: 'numeric' });
 }
 
+// Giving account for project contributions.
+const PROJECT_ACCOUNT = {
+  bank: 'FCMB',
+  name: 'Dominion City Uyo Project',
+  number: '4766801016',
+};
+
 type LoadState = 'loading' | 'found' | 'not-found';
 
 export default function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
   const [project, setProject] = useState<Project | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('loading');
+  const [copied, setCopied] = useState(false);
+
+  async function copyAccountNumber() {
+    try {
+      await navigator.clipboard.writeText(PROJECT_ACCOUNT.number);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable — number is still visible to copy manually */
+    }
+  }
 
   useEffect(() => {
     dataLayer.getProject(params.id).then(p => {
@@ -175,28 +193,84 @@ export default function ProjectDetailPage() {
             </p>
           </div>
 
-          {/* Divider */}
+          {/* Giving account — contribute toward this project */}
           <div className="border-t border-stone-100 pt-10">
-            <div className="bg-stone-950 rounded-2xl p-8 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 mb-3">
-                Be part of it
-              </p>
-              <h2 className="font-serif text-xl font-bold text-white mb-3">
-                Authentic Men is your brotherhood.
-              </h2>
-              <p className="text-white/40 text-sm mb-6 max-w-sm mx-auto leading-relaxed">
-                Every initiative here is carried by men who showed up. Add your name to the
-                register and walk this journey with us.
-              </p>
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 bg-dc hover:bg-dc-dark text-white font-semibold px-6 py-3.5 rounded-lg text-sm transition-colors"
-              >
-                Join Authentic Men
-                <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                  <path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" />
-                </svg>
-              </Link>
+            <div className="relative overflow-hidden bg-stone-950 rounded-2xl p-7 sm:p-10">
+              {/* Soft brass glow */}
+              <div className="pointer-events-none absolute -top-24 -right-20 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl" />
+
+              <div className="relative">
+                <div className="flex items-center gap-2 mb-3">
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-amber-400">
+                    <path d="M1 4.25C1 3.56 1.56 3 2.25 3h15.5c.69 0 1.25.56 1.25 1.25v.5H1v-.5Z" />
+                    <path fillRule="evenodd" d="M1 6.5h18v9.25c0 .69-.56 1.25-1.25 1.25H2.25C1.56 17 1 16.44 1 15.75V6.5Zm3.5 5.25a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5h-4Z" clipRule="evenodd" />
+                  </svg>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400/90">
+                    Support this project
+                  </p>
+                </div>
+
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-white mb-2.5">
+                  Give toward this work
+                </h2>
+                <p className="text-white/40 text-sm mb-7 max-w-md leading-relaxed">
+                  Your giving helps Authentic Men carry this project through to completion.
+                  Make your contribution to the account below.
+                </p>
+
+                {/* Account details */}
+                <div className="rounded-xl border border-white/10 bg-white/3 p-5 sm:p-6">
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-1.5">Bank</p>
+                      <p className="text-white font-semibold text-[15px]">{PROJECT_ACCOUNT.bank}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-1.5">Account name</p>
+                      <p className="text-white font-semibold text-[15px] leading-snug">{PROJECT_ACCOUNT.name}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 pt-5 border-t border-white/10 flex items-end justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-1.5">Account number</p>
+                      <p className="font-mono text-2xl sm:text-3xl tracking-[0.15em] text-white tabular-nums">
+                        {PROJECT_ACCOUNT.number}
+                      </p>
+                    </div>
+                    <button
+                      onClick={copyAccountNumber}
+                      aria-label="Copy account number"
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        copied
+                          ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30'
+                          : 'bg-amber-500 hover:bg-amber-400 text-stone-950'
+                      }`}
+                    >
+                      {copied ? (
+                        <>
+                          <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                            <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
+                          </svg>
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                            <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z" />
+                            <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z" />
+                          </svg>
+                          Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-white/25 text-xs mt-4">
+                  Kindly use your name as the transfer reference so we can acknowledge your gift.
+                </p>
+              </div>
             </div>
           </div>
         </article>

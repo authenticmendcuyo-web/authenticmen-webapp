@@ -1,27 +1,40 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 // ── Lightweight dropdown — replaces @/components/ui/dropdown-menu ─────────────
 
-type DropdownCtx = { open: boolean; close: () => void };
-const Ctx = React.createContext<DropdownCtx>({ open: false, close: () => {} });
+type DropdownCtx = {
+  open: boolean;
+  close: () => void;
+  anchorRef: React.RefObject<HTMLDivElement | null>;
+  contentRef: React.RefObject<HTMLDivElement | null>;
+};
+const Ctx = React.createContext<DropdownCtx>({
+  open: false, close: () => {}, anchorRef: { current: null }, contentRef: { current: null },
+});
 
 export function DropdownMenu({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      // The menu may be portaled outside `ref`, so check both.
+      const insideAnchor  = ref.current?.contains(target);
+      const insideContent = contentRef.current?.contains(target);
+      if (!insideAnchor && !insideContent) setOpen(false);
     }
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
 
   return (
-    <Ctx.Provider value={{ open, close: () => setOpen(false) }}>
+    <Ctx.Provider value={{ open, close: () => setOpen(false), anchorRef: ref, contentRef }}>
       <div ref={ref} className="relative">
         {React.Children.map(children, child => {
           if (!React.isValidElement(child)) return child;
@@ -57,22 +70,60 @@ export function DropdownMenuContent({
   children,
   align = 'end',
   side = 'bottom',
+  portal = false,
   className = '',
 }: {
   children: React.ReactNode;
   align?: 'start' | 'end';
   side?: 'top' | 'bottom' | 'left' | 'right';
+  /** Render in a fixed-positioned portal so the menu isn't clipped by an
+   *  overflow container (e.g. a scrollable table). */
+  portal?: boolean;
   className?: string;
 }) {
-  const { open } = React.useContext(Ctx);
+  const { open, anchorRef, contentRef } = React.useContext(Ctx);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !portal || !anchorRef.current) return;
+    function place() {
+      const r = anchorRef.current!.getBoundingClientRect();
+      // Anchor the menu's top-right to the trigger's bottom-right by default.
+      setPos({ top: r.bottom + 4, left: align === 'end' ? r.right : r.left });
+    }
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [open, portal, align, anchorRef]);
+
   if (!open) return null;
+
+  const menuCls = `bg-white rounded-xl border border-stone-200 shadow-lg py-1 min-w-[13rem] ${className}`;
+
+  if (portal && typeof document !== 'undefined') {
+    if (!pos) return null;
+    return createPortal(
+      <div
+        ref={contentRef}
+        className={`fixed z-[200] ${align === 'end' ? '-translate-x-full' : ''} ${menuCls}`}
+        style={{ top: pos.top, left: pos.left }}
+      >
+        {children}
+      </div>,
+      document.body,
+    );
+  }
 
   const alignCls = align === 'end' ? 'right-0' : 'left-0';
   const sideCls  = side === 'top' ? 'bottom-full mb-1' : 'top-full mt-1';
   const leftCls  = side === 'right' ? 'left-full ml-1 top-0' : '';
 
   return (
-    <div className={`absolute z-[200] bg-white rounded-xl border border-stone-200 shadow-lg py-1 min-w-[13rem] ${alignCls} ${leftCls || sideCls} ${className}`}>
+    <div ref={contentRef} className={`absolute z-[200] ${alignCls} ${leftCls || sideCls} ${menuCls}`}>
       {children}
     </div>
   );

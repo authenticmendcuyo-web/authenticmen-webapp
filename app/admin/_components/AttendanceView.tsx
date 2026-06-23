@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Plus, UserPlus, Search, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Plus, UserPlus, Search, ChevronRight, FileDown } from 'lucide-react';
 import {
   dataLayer,
   type Role, type SessionWithStats, type MemberAttendanceStatus, type AttendanceStatus,
 } from '@/lib/data';
-import { Pill, StatCard, FieldRow, inputCls, Pagination } from './shared';
+import { Pill, StatCard, StatusPill, FieldRow, inputCls, Pagination } from './shared';
 import { MemberModal } from './MemberModal';
-import { fmtDate, initials, ATTENDANCE_STATUS_CFG } from '../_lib';
+import { fmtDate, initials, ATTENDANCE_STATUS_CFG, exportAttendancePDF } from '../_lib';
 
 const PAGE_SIZE = 10;
 const STATUS_OPTIONS: AttendanceStatus[] = ['present', 'excused', 'absent'];
@@ -166,10 +166,18 @@ export function AttendanceView({ role }: { role: Role }) {
               className="w-full rounded-lg border border-stone-100 bg-white pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/20"
             />
           </div>
+          <button
+            onClick={() => session && exportAttendancePDF(session, statusList)}
+            disabled={statusList.length === 0}
+            className="ml-auto inline-flex items-center gap-1.5 text-sm border border-stone-200 hover:bg-stone-50 text-stone-600 px-3 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <FileDown className="w-4 h-4 text-stone-400" />
+            Export PDF
+          </button>
           {canWrite && (
             <button
               onClick={() => setShowWalkIn(true)}
-              className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               Add walk-in
@@ -190,7 +198,10 @@ export function AttendanceView({ role }: { role: Role }) {
                 <thead>
                   <tr className="border-b border-stone-100 bg-stone-50 text-left">
                     <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide">Member</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden md:table-cell">Email</th>
                     <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden sm:table-cell">Area</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide">Status</th>
+                    <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden lg:table-cell">Joined</th>
                     <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide text-right">Mark</th>
                   </tr>
                 </thead>
@@ -199,14 +210,17 @@ export function AttendanceView({ role }: { role: Role }) {
                     <tr key={member.id} className="hover:bg-stone-50 transition-colors">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                       
+
                           <div>
                             <p className="font-medium text-stone-900">{member.full_name}</p>
                             <p className="text-xs text-stone-400">{member.phone}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-stone-500 hidden sm:table-cell">{member.area ?? '—'}</td>
+                      <td className="px-4 py-3 text-stone-500 text-sm hidden md:table-cell">{member.email ?? '—'}</td>
+                      <td className="px-4 py-3 text-stone-500 text-sm hidden sm:table-cell">{member.area ?? '—'}</td>
+                      <td className="px-4 py-3"><StatusPill status={member.status} /></td>
+                      <td className="px-4 py-3 text-stone-500 text-xs hidden lg:table-cell">{fmtDate(member.date_joined)}</td>
                       <td className="px-4 py-3 text-right">
                         {canWrite ? (
                           <AttendanceToggle value={status} onChange={s => handleMark(member.id, s)} />

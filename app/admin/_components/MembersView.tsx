@@ -2,9 +2,12 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { MoreHorizontal, Eye, Pencil, Trash2 } from 'lucide-react';
 import { dataLayer, type Role, type Member } from '@/lib/data';
 import { StatCard, StatusPill, Pagination } from './shared';
 import { MemberModal } from './MemberModal';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from './Dropdown';
 import { TODAY, THIS_MONTH, fmtDate, fmtMonth, exportMembersCSV, STATUSES, initials } from '../_lib';
 
 type ModalState =
@@ -16,6 +19,7 @@ const PAGE_SIZE = 10;
 export function MembersView({ role }: { role: Role }) {
   const canWrite = role === 'coordinator' || role === 'super_admin';
   const canDelete = role === 'super_admin';
+  const router = useRouter();
 
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
@@ -172,6 +176,7 @@ export function MembersView({ role }: { role: Role }) {
                   <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide">Member</th>
                   <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden md:table-cell">Email</th>
                   <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden sm:table-cell">Area</th>
+                  <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden lg:table-cell">Department</th>
                   <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide">Status</th>
                   <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden lg:table-cell">Joined</th>
                   <th className="px-4 py-3 text-xs font-semibold text-stone-500 uppercase tracking-wide hidden xl:table-cell">Occupation</th>
@@ -196,36 +201,47 @@ export function MembersView({ role }: { role: Role }) {
                     </td>
                     <td className="px-4 py-3 text-stone-500 text-sm hidden md:table-cell">{m.email ?? '—'}</td>
                     <td className="px-4 py-3 text-stone-500 text-sm hidden sm:table-cell">{m.area ?? '—'}</td>
+                    <td className="px-4 py-3 text-stone-500 text-sm hidden lg:table-cell">{m.department ?? '—'}</td>
                     <td className="px-4 py-3">
                       <StatusPill status={m.status} />
                     </td>
                     <td className="px-4 py-3 text-stone-500 text-xs hidden lg:table-cell">{fmtDate(m.date_joined)}</td>
                     <td className="px-4 py-3 text-stone-500 text-sm hidden xl:table-cell">{m.occupation ?? '—'}</td>
                     <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link
-                          href={`/admin/directory/${m.id}`}
-                          className="text-xs cursor-pointer text-stone-500 hover:text-stone-900 px-2 py-1 rounded hover:bg-stone-100 transition-colors"
-                        >
-                          View
-                        </Link>
-                        {canWrite && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
                           <button
-                            onClick={() => setModal({ mode: 'edit', member: m })}
-                            className="text-xs cursor-pointer text-stone-500 hover:text-stone-900 px-2 py-1 rounded hover:bg-stone-100 transition-colors"
+                            aria-label="Member actions"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-stone-400 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
                           >
-                            Edit
+                            <MoreHorizontal className="w-4 h-4" />
                           </button>
-                        )}
-                        {canDelete && (
-                          <button
-                            onClick={() => setDeleteTarget(m)}
-                            className="text-xs cursor-pointer text-stone-400 hover:text-red-600 px-2 py-1 rounded hover:bg-red-50 transition-colors"
-                          >
-                            Delete
-                          </button>
-                        )}
-                      </div>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" portal>
+                          <DropdownMenuItem onClick={() => router.push(`/admin/directory/${m.id}`)}>
+                            <Eye className="w-4 h-4 mr-2 text-stone-400" />
+                            View
+                          </DropdownMenuItem>
+                          {canWrite && (
+                            <DropdownMenuItem onClick={() => setModal({ mode: 'edit', member: m })}>
+                              <Pencil className="w-4 h-4 mr-2 text-stone-400" />
+                              Edit
+                            </DropdownMenuItem>
+                          )}
+                          {canDelete && (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => setDeleteTarget(m)}
+                                className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                   </tr>
                 ))}

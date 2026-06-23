@@ -70,6 +70,153 @@ export function exportMembersCSV(members: Member[]) {
   URL.revokeObjectURL(url);
 }
 
+// ── Attendance PDF export ────────────────────────────────────────────────────────
+
+export async function exportAttendancePDF(
+  session: { name: string; date: string },
+  rows: { member: Member; status: AttendanceStatus }[],
+) {
+  const { jsPDF } = await import('jspdf');
+  const autoTable = (await import('jspdf-autotable')).default;
+
+  const doc = new jsPDF({ orientation: 'landscape' });
+  const present = rows.filter(r => r.status === 'present').length;
+  const excused = rows.filter(r => r.status === 'excused').length;
+  const absent  = rows.filter(r => r.status === 'absent').length;
+  const pct     = rows.length ? Math.round((present / rows.length) * 100) : 0;
+
+  // Header
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(28, 25, 23); // stone-900
+  doc.text('Authentic Men — Attendance', 14, 18);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(120, 113, 108); // stone-500
+  doc.text(session.name, 14, 25);
+  doc.text(fmtDate(session.date), 14, 31);
+
+  doc.setFontSize(10);
+  doc.text(
+    `Present: ${present}    Excused: ${excused}    Absent: ${absent}    Attendance: ${pct}%`,
+    14, 38,
+  );
+
+  autoTable(doc, {
+    startY: 44,
+    head: [['#', 'Member', 'Email', 'Area', 'Status', 'Joined', 'Attendance']],
+    body: rows.map((r, i) => [
+      String(i + 1),
+      r.member.full_name,
+      r.member.email ?? '—',
+      r.member.area ?? '—',
+      r.member.status,
+      fmtDate(r.member.date_joined),
+      ATTENDANCE_STATUS_CFG[r.status].label,
+    ]),
+    styles: { fontSize: 9, cellPadding: 2.5 },
+    headStyles: { fillColor: [28, 25, 23], textColor: [255, 255, 255] },
+    alternateRowStyles: { fillColor: [250, 250, 249] }, // stone-50
+    columnStyles: { 0: { cellWidth: 10 } },
+    margin: { left: 14, right: 14 },
+  });
+
+  doc.save(`attendance-${session.date}.pdf`);
+}
+
+// ── Contributions PDF export ───────────────────────────────────────────────────
+// jsPDF's built-in Helvetica font can't render the ₦ glyph, so PDFs use "NGN".
+
+const pdfNaira = (n: number) => 'NGN ' + n.toLocaleString('en-NG');
+
+const PDF_TABLE_STYLE = {
+  styles: { fontSize: 9, cellPadding: 2.5 },
+  headStyles: { fillColor: [28, 25, 23] as [number, number, number], textColor: [255, 255, 255] as [number, number, number] },
+  alternateRowStyles: { fillColor: [250, 250, 249] as [number, number, number] }, // stone-50
+  columnStyles: { 0: { cellWidth: 10 } },
+  margin: { left: 14, right: 14 },
+};
+
+export async function exportEventContributionsPDF(
+  event: { name: string; type: ContributionEventType; date: string; total: number },
+  rows: { member: Member; amount: number; created_at: string }[],
+) {
+  const { jsPDF } = await import('jspdf');
+  const autoTable = (await import('jspdf-autotable')).default;
+
+  const doc = new jsPDF();
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(28, 25, 23);
+  doc.text('Authentic Men — Event Contributions', 14, 18);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(120, 113, 108);
+  doc.text(`${event.name}  ·  ${EVENT_TYPE_LABELS[event.type]}`, 14, 25);
+  doc.text(fmtDate(event.date), 14, 31);
+  doc.setFontSize(10);
+  doc.text(`Contributors: ${rows.length}    Total raised: ${pdfNaira(event.total)}`, 14, 38);
+
+  autoTable(doc, {
+    startY: 44,
+    head: [['#', 'Member', 'Phone', 'Occupation', 'Amount', 'Date']],
+    body: rows.map((c, i) => [
+      String(i + 1),
+      c.member.full_name,
+      c.member.phone,
+      c.member.occupation ?? '—',
+      pdfNaira(c.amount),
+      fmtDate(c.created_at),
+    ]),
+    ...PDF_TABLE_STYLE,
+  });
+
+  doc.save(`event-contributions-${event.date}.pdf`);
+}
+
+export async function exportMonthlyContributionsPDF(
+  month: string,
+  monthlyAmount: number,
+  rows: { member: Member; paid: boolean; contribution: { amount: number; created_at: string } | null }[],
+) {
+  const { jsPDF } = await import('jspdf');
+  const autoTable = (await import('jspdf-autotable')).default;
+
+  const paid = rows.filter(r => r.paid);
+  const collected = paid.reduce((sum, r) => sum + (r.contribution?.amount ?? 0), 0);
+
+  const doc = new jsPDF();
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(28, 25, 23);
+  doc.text('Authentic Men — Monthly Levy', 14, 18);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(120, 113, 108);
+  doc.text(`${fmtMonth(month)}  ·  Levy: ${pdfNaira(monthlyAmount)}`, 14, 25);
+  doc.setFontSize(10);
+  doc.text(`Paid: ${paid.length} of ${rows.length}    Collected: ${pdfNaira(collected)}`, 14, 32);
+
+  autoTable(doc, {
+    startY: 38,
+    head: [['#', 'Member', 'Area', 'Status', 'Amount', 'Date paid']],
+    body: rows.map((r, i) => [
+      String(i + 1),
+      r.member.full_name,
+      r.member.area ?? '—',
+      r.paid ? 'Paid' : 'Unpaid',
+      r.contribution ? pdfNaira(r.contribution.amount) : '—',
+      r.contribution ? fmtDate(r.contribution.created_at) : '—',
+    ]),
+    ...PDF_TABLE_STYLE,
+  });
+
+  doc.save(`monthly-levy-${month}.pdf`);
+}
+
 // ── Celebrations (birthdays & anniversaries) ────────────────────────────────────
 
 export type Celebration = {
