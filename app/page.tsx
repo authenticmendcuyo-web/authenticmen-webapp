@@ -139,7 +139,7 @@ export default function LandingPage() {
       <main className="flex-1">
 
         {/* ── Hero ─────────────────────────────────────────────── */}
-        <section className="relative min-h-screen flex items-center overflow-hidden">
+        <section className="relative min-h-[75vh] md:min-h-screen flex items-center overflow-hidden">
           <HeroSlideshow
             images={HERO_IMAGES}
             alt="Authentic Men in worship and fellowship together at Dominion City Church Uyo"
@@ -153,7 +153,7 @@ export default function LandingPage() {
           <div className="absolute -top-32 -left-32 w-175 h-175 bg-dc/6 blur-[140px] rounded-full pointer-events-none" />
 
           {/* Content — left aligned */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-14 lg:px-20 py-36">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-14 lg:px-20 py-20 md:py-36">
             <div className="max-w-lg">
 
               {/* Eyebrow */}
