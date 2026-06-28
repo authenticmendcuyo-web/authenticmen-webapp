@@ -254,6 +254,8 @@ export const mockDataLayer: DataLayer = {
       business_name:      input.business_name ?? null,
       business_services:  input.business_services ?? null,
       department:     input.department ?? null,
+      genotype:       input.genotype ?? null,
+      blood_group:    input.blood_group ?? null,
       status:         input.status ?? 'New',
       date_joined:    input.date_joined ?? today,
       notes:          input.notes ?? null,
