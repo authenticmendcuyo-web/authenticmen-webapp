@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { dataLayer, type FellowshipEvent } from '@/lib/data';
 import Reveal from './Reveal';
@@ -19,19 +19,27 @@ export default function UpcomingEvents() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Measure container width for accurate px-based sliding
+  // Measure synchronously before paint to avoid layout flash
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    setContainerW(el.offsetWidth);
+  }, []);
+
+  // Keep updated on resize
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       setContainerW(entry.contentRect.width);
-      setSlideIdx(0); // reset on resize
+      setSlideIdx(0);
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  const visible   = containerW > 0 ? (containerW < 640 ? 1 : 3) : 3;
+  // Default visible=1 (mobile-first) so the carousel is always correct before measurement
+  const visible   = containerW < 640 ? 1 : 3;
   const cardWidth = containerW > 0 ? containerW / visible : 0;
   const maxIdx    = Math.max(0, events.length - visible);
   const canPrev   = slideIdx > 0;
@@ -125,7 +133,7 @@ export default function UpcomingEvents() {
                   <div
                     key={ev.id}
                     className="flex-none px-2.5"
-                    style={{ width: cardWidth ? `${cardWidth}px` : `${100 / visible}%` }}
+                    style={{ width: cardWidth ? `${cardWidth}px` : '100%' }}
                   >
                     <button
                       onClick={() => setLightbox(ev)}
