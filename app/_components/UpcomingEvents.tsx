@@ -41,6 +41,15 @@ export default function UpcomingEvents() {
     setSlideIdx(prev => Math.max(0, Math.min(maxIdx, prev + dir)));
   }
 
+  // Auto-advance: loops back to start when it reaches the end; pauses when lightbox is open
+  useEffect(() => {
+    if (events.length <= visible || lightbox) return;
+    const timer = setInterval(() => {
+      setSlideIdx(prev => (prev >= maxIdx ? 0 : prev + 1));
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [events.length, visible, maxIdx, lightbox]);
+
   // Lightbox
   const close = useCallback(() => setLightbox(null), []);
   const lbIdx = lightbox ? events.findIndex(e => e.id === lightbox.id) : -1;
@@ -63,7 +72,7 @@ export default function UpcomingEvents() {
           {/* Header */}
           <Reveal className="flex items-end justify-between mb-10">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-dc mb-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-3">
                 Mark your calendar
               </p>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white leading-tight">
