@@ -58,7 +58,7 @@ export default function UpcomingEvents() {
     return () => clearInterval(timer);
   }, [events.length, visible, maxIdx, lightbox]);
 
-  // Lightbox
+
   const close = useCallback(() => setLightbox(null), []);
   const lbIdx = lightbox ? events.findIndex(e => e.id === lightbox.id) : -1;
 
