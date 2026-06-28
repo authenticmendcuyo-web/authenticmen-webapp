@@ -126,8 +126,8 @@ let projects: Project[] = [
   },
   {
     id: 'pr2',
-    name: 'Men’s Skills & Trade Directory',
-    description: 'Building an internal directory of every brother’s trade, business, or profession so the fellowship can recommend and support one another’s work first.',
+    name: 'Men"s Skills & Trade Directory',
+    description: 'Building an internal directory of every brother"s trade, business, or profession so the fellowship can recommend and support one another"s work first.',
     status: 'planning',
     target_date: null,
     image_url: null,
@@ -139,26 +139,22 @@ let projects: Project[] = [
 
 let fellowshipEvents: FellowshipEvent[] = [
   {
-    id: 'fe1',
-    name: 'Men’s Sunday',
-    description: 'Our flagship monthly gathering — worship, the Word, and brotherhood in one room.',
-    date: `${thisMonth}-28`,
-    time: '8:00 AM',
-    location: 'Dominion City Church Uyo, Akwa Ibom State',
-    image_url: '/authenticmen10.jpeg',
-    created_at: '2026-06-01T09:00:00Z',
+    id: "fe1",
+    name: "Men\"s Sunday",
+    image_url: "/authenticmen10.jpeg",
+    created_at: "2026-06-01T09:00:00Z",
   },
 ];
 
 // ── Feedback forms ─────────────────────────────────────────────────────────────
 
 let feedbackForms: FeedbackForm[] = [
-  { id: 'ff1', title: 'Men’s Sunday', meeting_date: '2026-05-31', created_at: '2026-05-01T09:00:00Z' },
-  { id: 'ff2', title: 'Men’s Sport', meeting_date: '2026-06-06', created_at: '2026-06-01T09:00:00Z' },
+  { id: 'ff1', title: 'Men"s Sunday', meeting_date: '2026-05-31', created_at: '2026-05-01T09:00:00Z' },
+  { id: 'ff2', title: 'Men"s Sport', meeting_date: '2026-06-06', created_at: '2026-06-01T09:00:00Z' },
 ];
 
 let feedbackResponses: FeedbackResponse[] = [
-  { id: 'fr1', form_id: 'ff1', name: 'Daniel Nwachukwu', rating: 5, message: 'Men’s Sunday last month really blessed me — the teaching on purpose hit home. Keep it up.', created_at: '2026-06-18T10:00:00Z' },
+  { id: 'fr1', form_id: 'ff1', name: 'Daniel Nwachukwu', rating: 5, message: 'Men"s Sunday last month really blessed me — the teaching on purpose hit home. Keep it up.', created_at: '2026-06-18T10:00:00Z' },
   { id: 'fr2', form_id: 'ff1', name: 'Kingsley Eze', rating: 3, message: 'Sound was a bit low at the back during the last gathering — might be worth checking the speakers.', created_at: '2026-06-13T10:00:00Z' },
   { id: 'fr3', form_id: 'ff2', name: 'Obinna Okafor', rating: 5, message: 'Loved the brotherhood at the last football tournament. Looking forward to more outdoor fellowship.', created_at: '2026-06-06T10:00:00Z' },
 ];
@@ -546,7 +542,7 @@ export const mockDataLayer: DataLayer = {
   // ── Upcoming events ──────────────────────────────────────────────────────────
 
   async listFellowshipEvents() {
-    return [...fellowshipEvents].sort((a, b) => a.date.localeCompare(b.date));
+    return [...fellowshipEvents].sort((a, b) => a.created_at.localeCompare(b.created_at));
   },
 
   async getFellowshipEvent(id) {

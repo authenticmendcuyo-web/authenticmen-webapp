@@ -20,6 +20,7 @@ export default function PhotoGallerySection() {
 
   const preview = photos.slice(0, PREVIEW_COUNT).map((p) => ({ src: p.url, alt: p.alt }));
 
+  
   return (
     <section className="px-6 py-24 max-w-6xl mx-auto">
       <Reveal className="text-center mb-14">

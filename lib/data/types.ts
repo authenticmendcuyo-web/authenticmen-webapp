@@ -121,16 +121,12 @@ export type ProjectInput = Pick<Project, 'name' | 'description' | 'status' | 'ta
 
 export type FellowshipEvent = {
   id: string;
-  name: string;
-  description: string | null;
-  date: string;          // ISO date
-  time: string | null;   // e.g. "8:00 AM"
-  location: string | null;
+  name: string;         // admin label only — not shown publicly
   image_url: string | null;
   created_at: string;
 };
 
-export type FellowshipEventInput = Pick<FellowshipEvent, 'name' | 'description' | 'date' | 'time' | 'location' | 'image_url'>;
+export type FellowshipEventInput = Pick<FellowshipEvent, 'name' | 'image_url'>;
 
 // ── Feedback forms ─────────────────────────────────────────────────────────────────
 // An admin creates a titled form (e.g. "Men's Sunday", "Men's Sport") and shares its

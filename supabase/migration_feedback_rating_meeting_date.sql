@@ -20,6 +20,14 @@ begin
     select 1 from pg_constraint where conname = 'feedback_responses_rating_check'
   ) then
     alter table public.feedback_responses
+
+
+
+
+
+
+
+    
       add constraint feedback_responses_rating_check check (rating between 1 and 5);
   end if;
 end $$;

@@ -336,7 +336,7 @@ export const supabaseDataLayer: DataLayer = {
 
   // ── Upcoming events — public (anon) select, coordinator+ write ─────────────────
   async listFellowshipEvents() {
-    const { data, error } = await supabase.from('fellowship_events').select('*').order('date');
+    const { data, error } = await supabase.from('fellowship_events').select('*').order('created_at', { ascending: true });
     if (error) throw error;
     return data as FellowshipEvent[];
   },

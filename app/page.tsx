@@ -139,69 +139,85 @@ export default function LandingPage() {
       <main className="flex-1">
 
         {/* ── Hero ─────────────────────────────────────────────── */}
-        <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
+        <section className="relative min-h-screen flex items-center overflow-hidden">
           <HeroSlideshow
             images={HERO_IMAGES}
             alt="Authentic Men in worship and fellowship together at Dominion City Church Uyo"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-950/70 via-stone-950/50 to-stone-950/80" />
-          <div className="absolute inset-0 bg-gradient-to-r from-stone-950/30 via-transparent to-stone-950/30" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_55%_at_50%_45%,rgba(12,10,9,0.55),transparent_70%)]" />
-          <div className="absolute top-0 left-0 w-96 h-96 bg-dc/10 blur-3xl rounded-full pointer-events-none" />
 
-          <div className="relative z-10 text-center px-6 max-w-4xl mx-auto w-full">
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-3 mb-8">
-              <span className="w-8 h-px bg-white/30" />
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-stone-300 drop-shadow-[0_1px_6px_rgba(0,0,0,0.7)]">
-                Men&rsquo;s Fellowship &middot; Dominion City Church Uyo
+          {/* Left-heavy overlay — content side reads clearly, image breathes on the right */}
+          <div className="absolute inset-0 bg-linear-to-r from-stone-950 via-stone-950/80 to-stone-950/25" />
+          <div className="absolute inset-0 bg-linear-to-t from-stone-950/70 via-transparent to-stone-950/30" />
+
+          {/* Subtle dc ambient glow */}
+          <div className="absolute -top-32 -left-32 w-175 h-175 bg-dc/6 blur-[140px] rounded-full pointer-events-none" />
+
+          {/* Content — left aligned */}
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-14 lg:px-20 py-36">
+            <div className="max-w-lg">
+
+              {/* Eyebrow */}
+              <div className="flex items-center gap-3 mb-10">
+                <span className="w-10 h-px bg-dc" />
+                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">
+                  Men&rsquo;s Fellowship &middot; Dominion City Church Uyo
+                </p>
+              </div>
+
+              {/* Heading */}
+              <h1 className="font-serif font-bold text-white leading-[0.9] tracking-tight mb-8">
+                <span className="block text-[clamp(2.8rem,7.5vw,6.5rem)]">Authentic</span>
+                <span className="block text-[clamp(2.8rem,7.5vw,6.5rem)]">
+                  Men Fellowship<span className="text-dc">.</span>
+                </span>
+              </h1>
+
+              {/* Tagline */}
+              <p className="text-white/55 text-[1rem] leading-[1.75] mb-10 max-w-xs">
+                A brotherhood of men rooted in faith, building one another up in
+                character, purpose, and the call of Christ on our lives.
               </p>
-              <span className="w-8 h-px bg-white/30" />
-            </div>
 
-            {/* Display type — reduced from 18vw, tighter */}
-            <h1 className="font-serif font-bold text-white leading-[0.92] tracking-tight mb-5 drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]">
-              <span className="block text-[clamp(3rem,10vw,7.5rem)]">Authentic</span>
-              <span className="block text-[clamp(3rem,10vw,7.5rem)]">Men</span>
-            </h1>
+              {/* CTAs */}
+              <div className="flex flex-col sm:flex-row items-start gap-3 mb-16">
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2.5 bg-dc hover:bg-dc-dark text-white font-semibold px-7 py-4 rounded-lg text-sm transition-colors focus-visible:ring-2 focus-visible:ring-dc focus-visible:ring-offset-2"
+                >
+                  Join Authentic Men
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                    <path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" />
+                  </svg>
+                </Link>
+                <a
+                  href="#about"
+                  className="inline-flex items-center gap-2 text-white/40 hover:text-white/75 font-medium text-sm transition-colors py-4"
+                >
+                  Learn more
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
+                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
+                  </svg>
+                </a>
+              </div>
 
-            {/* Subheading — vision */}
-            <p className="text-white/90 text-base md:text-lg max-w-xl mx-auto leading-relaxed mb-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
-              A brotherhood of men rooted in faith, building one another up in
-              character, purpose, and the call of Christ on our lives.
-            </p>
-
-            {/* Scripture */}
-            <p className="text-base text-white/70 italic mb-3 max-w-sm mx-auto leading-relaxed drop-shadow-[0_1px_8px_rgba(0,0,0,0.7)]">
-              &ldquo;Iron sharpens iron, and one man sharpens another.&rdquo;
-            </p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-12">
-              Proverbs 27:17
-            </p>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-              <Link
-                href="/register"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dc hover:bg-dc-dark text-white font-semibold px-8 py-4 rounded-lg text-sm transition-colors focus-visible:ring-2 focus-visible:ring-dc focus-visible:ring-offset-2"
-              >
-                Join Authentic Men
-                <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                  <path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" />
-                </svg>
-              </Link>
-              <a
-                href="#about"
-                className="w-full sm:w-auto inline-flex items-center justify-center border border-white/20 hover:border-white/40 text-white/80 hover:text-white font-medium px-8 py-4 rounded-lg text-sm transition-colors"
-              >
-                Learn more
-              </a>
+              {/* Scripture — vertical accent bar quote */}
+              <div className="flex items-start gap-3.5">
+                <span className="w-px h-9 bg-dc/40 mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-white/25 text-xs italic leading-relaxed">
+                    &ldquo;Iron sharpens iron, and one man sharpens another.&rdquo;
+                  </p>
+                  <p className="text-white/15 text-[10px] font-bold uppercase tracking-[0.2em] mt-1.5">
+                    Proverbs 27:17
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Scroll line */}
-          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 animate-bounce">
-            <div className="w-px h-10 bg-gradient-to-b from-white/40 to-transparent mx-auto" />
+          {/* Scroll indicator — bottom left */}
+          <div className="absolute bottom-10 left-6 md:left-14 lg:left-20 z-10">
+            <div className="w-px h-12 bg-linear-to-b from-white/20 to-transparent" />
           </div>
         </section>
 
