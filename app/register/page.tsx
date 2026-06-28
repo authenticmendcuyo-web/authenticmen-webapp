@@ -8,8 +8,12 @@ import { MONTH_OPTIONS, daysInMonth, buildDob } from '@/lib/dob';
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
+const REQUIRED_CODE = 'authenticmendcuyo2026';
+
 const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
 const DEPT_OPTIONS = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Intercessory', 'Greeters', 'Other'];
+const GENOTYPE_OPTIONS = ['AA', 'AS', 'SS', 'AC', 'SC', 'CC'];
+const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const TRAINING_OPTIONS: { value: Training; label: string }[] = [
   { value: 'DCA', label: 'DCA' },
   { value: 'DLI', label: 'DLI' },
@@ -129,7 +133,7 @@ function SuccessView({ name, onReset }: { name: string; onReset: () => void }) {
         priority
         className="object-cover object-center opacity-50"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-950/70 to-stone-950" />
+      <div className="absolute inset-0 bg-linear-to-b from-stone-950/75 via-stone-950/70 to-stone-950" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_38%,rgba(245,158,11,0.10),transparent_70%)]" />
 
       <div className="relative z-10 max-w-md w-full text-center px-6 py-20">
@@ -183,6 +187,7 @@ function SuccessView({ name, onReset }: { name: string; onReset: () => void }) {
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function RegisterPage() {
+  const [accessCode, setAccessCode]   = useState('');
   const [formState, setFormState]     = useState<FormState>('idle');
   const [error, setError]             = useState('');
   const [maritalStatus, setMarital]   = useState('');
@@ -191,8 +196,11 @@ export default function RegisterPage() {
   const [trainings, setTrainings]     = useState<Training[]>([]);
   const [registeredName, setRegName]  = useState('');
 
+  const codeValid = accessCode === REQUIRED_CODE;
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!codeValid) return;
     setFormState('submitting');
     setError('');
 
@@ -209,6 +217,8 @@ export default function RegisterPage() {
       department:       (data.get('department') as string)       || undefined,
       businessName:     (data.get('businessName') as string)     || undefined,
       businessServices: (data.get('businessServices') as string) || undefined,
+      genotype:         (data.get('genotype') as string)         || undefined,
+      bloodGroup:       (data.get('bloodGroup') as string)       || undefined,
       trainings,
       website:          (data.get('website') as string)          || undefined,
     };
@@ -225,6 +235,7 @@ export default function RegisterPage() {
   }
 
   function handleReset() {
+    setAccessCode('');
     setFormState('idle');
     setError('');
     setMarital('');
@@ -424,6 +435,21 @@ export default function RegisterPage() {
                   <Input name="anniversary" type="date" disabled={isSubmitting} />
                 </div>
               )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <FieldLabel>Genotype</FieldLabel>
+                  <Select name="genotype" placeholder="Select…" disabled={isSubmitting}>
+                    {GENOTYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                  </Select>
+                </div>
+                <div>
+                  <FieldLabel>Blood group</FieldLabel>
+                  <Select name="bloodGroup" placeholder="Select…" disabled={isSubmitting}>
+                    {BLOOD_GROUP_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                  </Select>
+                </div>
+              </div>
             </FormSection>
 
             {/* ── Trainings ──────────────── */}
@@ -459,12 +485,49 @@ export default function RegisterPage() {
               </div>
             </FormSection>
 
+            {/* ── Access code gate ─────────────────────────────────── */}
+            <div className="pt-2">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-stone-400">Access code</span>
+                <div className="flex-1 h-px bg-stone-100" />
+              </div>
+              <div className={`rounded-xl border p-4 transition-colors ${codeValid ? 'border-emerald-200 bg-emerald-50/60' : 'border-stone-200 bg-stone-50'}`}>
+                <div className="flex items-center gap-2 mb-2.5">
+                  {codeValid ? (
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-emerald-500 shrink-0">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-stone-400 shrink-0">
+                      <path fillRule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clipRule="evenodd" />
+                    </svg>
+                  )}
+                  <span className={`text-xs font-semibold ${codeValid ? 'text-emerald-600' : 'text-stone-500'}`}>
+                    {codeValid ? 'Access granted — you\'re good to go' : 'Enter the access code shared by your coordinator'}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={accessCode}
+                  onChange={e => setAccessCode(e.target.value)}
+                  placeholder="Access code"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className={`w-full rounded-lg border px-4 py-3 text-stone-900 placeholder:text-stone-300 text-base font-mono transition-all focus:outline-none focus:ring-2 ${
+                    codeValid
+                      ? 'border-emerald-300 bg-white focus:border-emerald-400 focus:ring-emerald-200/50'
+                      : 'border-stone-200 bg-white focus:border-dc focus:ring-dc/15'
+                  }`}
+                />
+              </div>
+            </div>
+
             {/* Submit */}
-            <div className="pt-2 space-y-3">
+            <div className="pt-1">
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-dc cursor-pointer text-white font-semibold py-4 rounded-lg text-sm tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled={isSubmitting || !codeValid}
+                className="w-full bg-dc cursor-pointer text-white font-semibold py-4 rounded-lg text-sm tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>

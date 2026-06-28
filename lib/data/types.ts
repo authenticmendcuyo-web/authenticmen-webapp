@@ -16,6 +16,8 @@ export type Member = {
   business_name: string | null;
   business_services: string | null;
   department: string | null;
+  genotype: string | null;
+  blood_group: string | null;
   status: 'New' | 'Active' | 'Visitor' | 'Inactive';
   date_joined: string;
   notes: string | null;
@@ -51,6 +53,8 @@ export type RegisterInput = {
   businessName?: string;
   businessServices?: string;
   department?: string;
+  genotype?: string;
+  bloodGroup?: string;
   trainings?: Training[];
   website?: string; // honeypot
 };
