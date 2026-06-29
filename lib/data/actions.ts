@@ -25,6 +25,8 @@ export async function registerMemberAction(
     business_name: input.businessName?.trim() || null,
     business_services: input.businessServices?.trim() || null,
     department: input.department || null,
+    genotype: input.genotype?.trim() || null,
+    blood_group: input.bloodGroup?.trim() || null,
     photo_url: input.photoUrl || null,
     status: 'New',
     source: 'self',

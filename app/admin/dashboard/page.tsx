@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import {
     Users, UserCheck, CalendarPlus, Clock,
-    TrendingUp, TrendingDown, Wallet, PartyPopper, Cake, Heart,
+    TrendingUp, TrendingDown, Wallet, PartyPopper, Cake, Heart, Eye,
 } from 'lucide-react';
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -11,6 +13,7 @@ import {
 } from 'recharts';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { Cell } = require('recharts') as typeof import('recharts');
+import Link from 'next/link';
 import { dataLayer, type Member } from '@/lib/data';
 import { fmt, fmtDate, fmtMonth, getCelebrations, initials, type Celebration, THIS_MONTH, TODAY } from '../_lib';
 import { MessageButton } from '../_components/shared';
@@ -68,6 +71,7 @@ function KpiCard({
 }
 
 export default function AdminDashboardPage() {
+    const router = useRouter();
     const [members, setMembers] = useState<Member[]>([]);
     const [monthlyAmount, setMonthlyAmount] = useState(0);
     const [dues, setDues] = useState<DuesSummary | null>(null);
@@ -324,36 +328,65 @@ export default function AdminDashboardPage() {
                         <thead>
                             <tr className="text-left text-xs uppercase tracking-wide text-stone-400 border-b border-stone-100">
                                 <th className="font-medium px-5 py-3">Name</th>
-                                <th className="font-medium px-5 py-3 hidden sm:table-cell">Email</th>
-                                <th className="font-medium px-5 py-3 hidden md:table-cell">Phone</th>
+                                <th className="font-medium px-5 py-3 hidden sm:table-cell">Phone</th>
+                                <th className="font-medium px-5 py-3 hidden md:table-cell">Area</th>
                                 <th className="font-medium px-5 py-3">Status</th>
                                 <th className="font-medium px-5 py-3 hidden lg:table-cell">Joined</th>
+                                <th className="px-5 py-3" />
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-stone-100">
                             {loading ? (
-                                <tr><td colSpan={5} className="px-5 py-10 text-center text-stone-400">Loading…</td></tr>
+                                <tr><td colSpan={6} className="px-5 py-10 text-center text-stone-400">Loading…</td></tr>
                             ) : recentMembers.length === 0 ? (
-                                <tr><td colSpan={5} className="px-5 py-10 text-center text-stone-400">No members yet.</td></tr>
+                                <tr><td colSpan={6} className="px-5 py-10 text-center text-stone-400">No members yet.</td></tr>
                             ) : (
                                 recentMembers.map(m => (
-                                    <tr key={m.id} className="hover:bg-stone-50 transition-colors">
+                                    <tr
+                                        key={m.id}
+                                        className="hover:bg-stone-50 transition-colors cursor-pointer"
+                                        onClick={() => router.push(`/admin/directory/${m.id}`)}
+                                    >
                                         <td className="px-5 py-3">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-stone-800 flex items-center justify-center shrink-0">
-                                                    <span className="text-stone-50 text-[10px] font-bold">{initials(m.full_name)}</span>
+                                                {m.photo_url ? (
+                                                    <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-stone-200">
+                                                        <Image src={m.photo_url} alt={m.full_name} fill className="object-cover" unoptimized />
+                                                    </div>
+                                                ) : (
+                                                    <div className="w-8 h-8 rounded-full bg-dc flex items-center justify-center shrink-0">
+                                                        <span className="text-stone-50 text-[10px] font-bold">{initials(m.full_name)}</span>
+                                                    </div>
+                                                )}
+                                                <div>
+                                                    <Link
+                                                        href={`/admin/directory/${m.id}`}
+                                                        onClick={e => e.stopPropagation()}
+                                                        className="font-medium text-stone-900 hover:text-dc hover:underline transition-colors"
+                                                    >
+                                                        {m.full_name}
+                                                    </Link>
+                                                    <p className="text-xs text-stone-400 sm:hidden">{m.phone}</p>
                                                 </div>
-                                                <span className="font-medium text-stone-900">{m.full_name}</span>
                                             </div>
                                         </td>
-                                        <td className="px-5 py-3 text-stone-500 hidden sm:table-cell">{m.email ?? '—'}</td>
-                                        <td className="px-5 py-3 text-stone-500 hidden md:table-cell">{m.phone}</td>
+                                        <td className="px-5 py-3 text-stone-500 hidden sm:table-cell">{m.phone}</td>
+                                        <td className="px-5 py-3 text-stone-500 hidden md:table-cell">{m.area ?? '—'}</td>
                                         <td className="px-5 py-3">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ring-1 ${statusBadge(m.status)}`}>
                                                 {m.status}
                                             </span>
                                         </td>
                                         <td className="px-5 py-3 text-stone-500 hidden lg:table-cell">{fmtDate(m.date_joined)}</td>
+                                        <td className="px-5 py-3 text-right" onClick={e => e.stopPropagation()}>
+                                            <Link
+                                                href={`/admin/directory/${m.id}`}
+                                                aria-label={`View ${m.full_name}`}
+                                                className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-stone-400 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+                                            >
+                                                <Eye className="w-4 h-4" />
+                                            </Link>
+                                        </td>
                                     </tr>
                                 ))
                             )}
