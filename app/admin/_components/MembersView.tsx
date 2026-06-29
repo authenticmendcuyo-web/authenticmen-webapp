@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MoreHorizontal, Eye, Pencil, Trash2 } from 'lucide-react';
@@ -188,9 +189,15 @@ export function MembersView({ role }: { role: Role }) {
                   <tr key={m.id} className="hover:bg-stone-50 transition-colors group">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        {/* <div className="w-8 h-8 rounded-full bg-dc flex items-center justify-center shrink-0">
-                          <span className="text-stone-50 text-[10px] font-bold">{initials(m.full_name)}</span>
-                        </div> */}
+                        {m.photo_url ? (
+                          <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-stone-200">
+                            <Image src={m.photo_url} alt={m.full_name} fill className="object-cover" unoptimized />
+                          </div>
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-dc flex items-center justify-center shrink-0">
+                            <span className="text-stone-50 text-[10px] font-bold">{initials(m.full_name)}</span>
+                          </div>
+                        )}
                         <div>
                           <Link href={`/admin/directory/${m.id}`} className="font-medium text-stone-900 hover:text-dc hover:underline transition-colors">
                             {m.full_name}

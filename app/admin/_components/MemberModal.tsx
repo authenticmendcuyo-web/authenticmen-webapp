@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { dataLayer, type Member, type Training } from '@/lib/data';
 import { FieldRow, inputCls } from './shared';
-import { STATUSES, MARITAL_OPTIONS, DEPT_OPTIONS } from '../_lib';
+import { STATUSES, MARITAL_OPTIONS, DEPT_OPTIONS, GENOTYPE_OPTIONS, BLOOD_GROUP_OPTIONS } from '../_lib';
 import { MONTH_OPTIONS, daysInMonth, parseDob, buildDob } from '@/lib/dob';
 
 const TRAINING_OPTIONS: Training[] = ['DCA', 'DLI', 'Encounter'];
@@ -62,6 +62,8 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
   const [businessName,     setBusinessName]     = useState(member?.business_name     ?? '');
   const [businessServices, setBusinessServices] = useState(member?.business_services ?? '');
   const [trainings,   setTrainings]   = useState<Training[]>(member?.trainings ?? []);
+  const [genotype,    setGenotype]    = useState(member?.genotype        ?? '');
+  const [bloodGroup,  setBloodGroup]  = useState(member?.blood_group     ?? '');
   const [notes,       setNotes]       = useState(member?.notes          ?? '');
   const [saving,      setSaving]      = useState(false);
   const [error,       setError]       = useState('');
@@ -87,6 +89,8 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
         business_name:      businessName.trim()     || null,
         business_services:  businessServices.trim() || null,
         trainings,
+        genotype:       genotype   || null,
+        blood_group:    bloodGroup || null,
         notes:          notes.trim()      || null,
       };
       const saved = mode === 'edit' && member
@@ -225,6 +229,18 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
                 <TrainingsToggle value={trainings} onChange={setTrainings} />
               </FieldRow>
             </div>
+            <FieldRow label="Genotype">
+              <select value={genotype} onChange={e => setGenotype(e.target.value)} className={inputCls}>
+                <option value="">None</option>
+                {GENOTYPE_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </FieldRow>
+            <FieldRow label="Blood group">
+              <select value={bloodGroup} onChange={e => setBloodGroup(e.target.value)} className={inputCls}>
+                <option value="">None</option>
+                {BLOOD_GROUP_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            </FieldRow>
             <div className="col-span-2">
               <FieldRow label="Notes (internal)">
                 <textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Visible to leaders only" className={`${inputCls} resize-none`} />

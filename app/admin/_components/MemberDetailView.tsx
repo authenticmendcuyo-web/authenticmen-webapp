@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
     ArrowLeft, Phone, Mail, MapPin, Cake, Heart, Briefcase, Building2, Package,
-    Users as UsersIcon, FileText, Wallet, CalendarCheck, GraduationCap,
+    Users as UsersIcon, FileText, Wallet, CalendarCheck, GraduationCap, Dna, Droplets,
 } from 'lucide-react';
 import { dataLayer, type Role, type Member, type MemberContributions } from '@/lib/data';
 import { MemberModal } from './MemberModal';
@@ -66,9 +67,15 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
             {/* Header */}
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-full bg-dc flex items-center justify-center shrink-0">
-                        <span className="text-white text-base font-bold">{initials(member.full_name)}</span>
-                    </div>
+                    {member.photo_url ? (
+                        <div className="relative w-16 h-16 rounded-full overflow-hidden ring-2 ring-amber-300/60 ring-offset-2 shrink-0">
+                            <Image src={member.photo_url} alt={member.full_name} fill className="object-cover" unoptimized />
+                        </div>
+                    ) : (
+                        <div className="w-16 h-16 rounded-full bg-dc flex items-center justify-center shrink-0">
+                            <span className="text-white text-lg font-bold">{initials(member.full_name)}</span>
+                        </div>
+                    )}
                     <div>
                         <div className="flex items-center gap-2 flex-wrap">
                             <h1 className="text-xl font-serif font-bold text-stone-900">{member.full_name}</h1>
@@ -136,6 +143,22 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                                     {member.marital_status}
                                     {member.marital_status === 'Married' && member.anniversary && ` · Anniversary ${fmtDate(member.anniversary)}`}
                                 </span>
+                            </div>
+                            <div className="flex items-start gap-2.5">
+                                <Dna className="w-4 h-4 text-stone-400 shrink-0 mt-0.5" />
+                                <div className="flex gap-5">
+                                    <div>
+                                        <p className="text-[10px] text-stone-400 uppercase tracking-wide mb-0.5">Genotype</p>
+                                        <p className="text-sm text-stone-700 font-medium">{member.genotype ?? '—'}</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-[10px] text-stone-400 uppercase tracking-wide mb-0.5">Blood group</p>
+                                        <p className="text-sm text-stone-700 font-medium flex items-center gap-1">
+                                            <Droplets className="w-3 h-3 text-red-400 inline" />
+                                            {member.blood_group ?? '—'}
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                             <div className="flex items-center gap-2.5">
                                 <Briefcase className="w-4 h-4 text-stone-400 shrink-0" />

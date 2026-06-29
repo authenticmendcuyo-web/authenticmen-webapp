@@ -50,13 +50,16 @@ export function monthOptions() {
 export function exportMembersCSV(members: Member[]) {
   const headers = [
     'Full Name', 'Phone', 'Email', 'Area', 'Status', 'Date Joined',
-    'Marital Status', 'Date of Birth', 'Occupation', 'Business/Company',
-    'Services/Products', 'Department', 'Trainings', 'Source', 'Notes',
+    'Marital Status', 'Date of Birth', 'Genotype', 'Blood Group',
+    'Occupation', 'Business/Company', 'Services/Products',
+    'Department', 'Trainings', 'Source', 'Notes',
   ];
   const rows = members.map(m => [
     m.full_name, m.phone, m.email ?? '', m.area ?? '', m.status,
-    m.date_joined, m.marital_status, m.dob ? fmtDobMonthDay(m.dob) : '', m.occupation ?? '',
-    m.business_name ?? '', m.business_services ?? '', m.department ?? '', m.trainings.join('; '), m.source, m.notes ?? '',
+    m.date_joined, m.marital_status, m.dob ? fmtDobMonthDay(m.dob) : '',
+    m.genotype ?? '', m.blood_group ?? '',
+    m.occupation ?? '', m.business_name ?? '', m.business_services ?? '',
+    m.department ?? '', m.trainings.join('; '), m.source, m.notes ?? '',
   ]);
   const csv = [headers, ...rows]
     .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
@@ -358,8 +361,10 @@ export const EVENT_TYPE_COLORS: Record<ContributionEventType, string> = {
   other:   'bg-sky-50 text-sky-700',
 };
 
-export const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
-export const DEPT_OPTIONS    = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Greeters', 'Other'];
+export const MARITAL_OPTIONS    = ['Single', 'Married', 'Divorced', 'Widowed'];
+export const DEPT_OPTIONS       = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Greeters', 'Other'];
+export const GENOTYPE_OPTIONS: string[]    = ['AA', 'AS', 'SS', 'AC', 'SC', 'CC'];
+export const BLOOD_GROUP_OPTIONS: string[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 export const ATTENDANCE_STATUS_CFG: Record<AttendanceStatus, { label: string; pill: string; ring: string }> = {
   present: { label: 'Present', pill: 'bg-emerald-50 text-emerald-700', ring: 'ring-emerald-200' },
