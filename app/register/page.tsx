@@ -6,11 +6,11 @@ import Link from 'next/link';
 import { dataLayer, type Training } from '@/lib/data';
 import { MONTH_OPTIONS, daysInMonth, buildDob } from '@/lib/dob';
 
-type FormState = 'idle' | 'uploading' | 'submitting' | 'success' | 'error';
+type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
 const REQUIRED_CODE = 'authenticmendcuyo2026';
 const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
-const DEPT_OPTIONS = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Intercessory', 'Greeters', 'Other'];
+const DEPT_OPTIONS = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Sound/Tech', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Intercessory', 'Greeters', 'Other'];
 const GENOTYPE_OPTIONS = ['AA', 'AS', 'SS', 'AC', 'SC', 'CC'];
 const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const TRAINING_OPTIONS: { value: Training; label: string }[] = [
@@ -117,12 +117,16 @@ function SectionCard({ title, children }: { title: string; children: React.React
 
 function PhotoUpload({
   preview,
+  uploading,
   photoError,
+  uploaded,
   disabled,
   onFile,
 }: {
   preview: string | null;
+  uploading: boolean;
   photoError: string;
+  uploaded: boolean;
   disabled: boolean;
   onFile: (file: File) => void;
 }) {
@@ -144,6 +148,7 @@ function PhotoUpload({
   }, []);
 
   const hasError = !!photoError && !preview;
+  const clickable = !disabled && !uploading;
 
   return (
     <div className="rounded-2xl border border-stone-100 overflow-hidden">
@@ -155,14 +160,14 @@ function PhotoUpload({
       <div className="bg-white p-6 flex flex-col items-center gap-4">
         <div
           role="button"
-          tabIndex={disabled ? -1 : 0}
+          tabIndex={clickable ? 0 : -1}
           aria-label="Upload your photo"
-          onClick={() => !disabled && inputRef.current?.click()}
-          onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !disabled) inputRef.current?.click(); }}
-          onDragOver={e => { e.preventDefault(); if (!disabled) setIsDragging(true); }}
+          onClick={() => clickable && inputRef.current?.click()}
+          onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && clickable) inputRef.current?.click(); }}
+          onDragOver={e => { e.preventDefault(); if (clickable) setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
-          onDrop={disabled ? undefined : onDrop}
-          className={`relative w-32 h-32 rounded-full cursor-pointer group outline-none focus-visible:ring-2 focus-visible:ring-dc focus-visible:ring-offset-2 transition-transform ${isDragging ? 'scale-105' : ''} ${disabled ? 'pointer-events-none' : ''}`}
+          onDrop={clickable ? onDrop : undefined}
+          className={`relative w-32 h-32 rounded-full group outline-none focus-visible:ring-2 focus-visible:ring-dc focus-visible:ring-offset-2 transition-transform ${isDragging ? 'scale-105' : ''} ${clickable ? 'cursor-pointer' : 'cursor-default'}`}
         >
           {preview ? (
             <>
@@ -173,13 +178,26 @@ function PhotoUpload({
                 className="rounded-full object-cover"
                 unoptimized
               />
-              <div className="absolute inset-0 rounded-full ring-4 ring-amber-400 ring-offset-2 ring-offset-white" />
-              <div className="absolute inset-0 rounded-full bg-stone-900/0 group-hover:bg-stone-900/35 transition-colors flex items-center justify-center">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="w-7 h-7 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
-                </svg>
-              </div>
+              {/* Ring — amber when fully uploaded, muted while uploading */}
+              <div className={`absolute inset-0 rounded-full ring-4 ring-offset-2 ring-offset-white transition-colors ${uploaded ? 'ring-amber-400' : 'ring-stone-300'}`} />
+              {/* Upload spinner overlay */}
+              {uploading && (
+                <div className="absolute inset-0 rounded-full bg-stone-900/50 flex items-center justify-center">
+                  <svg className="animate-spin w-7 h-7 text-white" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4Z" />
+                  </svg>
+                </div>
+              )}
+              {/* Hover-to-change overlay (only when not uploading) */}
+              {!uploading && (
+                <div className="absolute inset-0 rounded-full bg-stone-900/0 group-hover:bg-stone-900/35 transition-colors flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="w-7 h-7 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
+                  </svg>
+                </div>
+              )}
             </>
           ) : (
             <div className={`w-full h-full rounded-full border-2 border-dashed flex flex-col items-center justify-center gap-1.5 transition-all ${
@@ -189,7 +207,7 @@ function PhotoUpload({
                 ? 'border-dc bg-dc/5 scale-105'
                 : 'border-stone-200 bg-stone-50 group-hover:border-stone-300 group-hover:bg-stone-100'
             }`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.25} className={`w-9 h-9 transition-colors ${hasError ? 'text-red-300' : 'text-stone-250 group-hover:text-stone-350'}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.25} className={`w-9 h-9 transition-colors ${hasError ? 'text-red-300' : 'text-stone-300 group-hover:text-stone-400'}`}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
               </svg>
             </div>
@@ -199,14 +217,14 @@ function PhotoUpload({
         <div className="text-center">
           <button
             type="button"
-            disabled={disabled}
-            onClick={() => inputRef.current?.click()}
+            disabled={!clickable}
+            onClick={() => clickable && inputRef.current?.click()}
             className="text-sm font-semibold text-dc hover:text-dc-dark transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:underline"
           >
-            {preview ? 'Change photo' : 'Upload your photo'}
+            {uploading ? 'Uploading…' : preview ? 'Change photo' : 'Upload your photo'}
           </button>
           <p className={`text-xs mt-0.5 ${hasError ? 'text-red-500 font-medium' : 'text-stone-400'}`}>
-            {hasError ? photoError : 'JPEG, PNG or WebP · max 5 MB · required'}
+            {hasError ? photoError : uploading ? 'Saving your photo…' : uploaded ? 'Photo saved ✓' : 'JPEG, PNG or WebP · max 5 MB · required'}
           </p>
         </div>
 
@@ -319,46 +337,53 @@ export default function RegisterPage() {
   const [dobMonth, setDobMonth]     = useState('');
   const [dobDay, setDobDay]         = useState('');
   const [trainings, setTrainings]   = useState<Training[]>([]);
-  const [registeredName, setRegName]= useState('');
-  const [photoFile, setPhotoFile]   = useState<File | null>(null);
+  const [registeredName, setRegName]    = useState('');
+  const [photoFile, setPhotoFile]       = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [photoError, setPhotoError] = useState('');
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoUrl, setPhotoUrl]         = useState<string | null>(null);
+  const [photoError, setPhotoError]     = useState('');
 
   const codeValid = accessCode === REQUIRED_CODE;
-  const busy = formState === 'uploading' || formState === 'submitting';
+  const busy = formState === 'submitting';
 
-  function handlePhotoFile(file: File) {
+  async function handlePhotoFile(file: File) {
     if (photoPreview) URL.revokeObjectURL(photoPreview);
-    const url = URL.createObjectURL(file);
+    const localUrl = URL.createObjectURL(file);
     setPhotoFile(file);
-    setPhotoPreview(url);
+    setPhotoPreview(localUrl);
     setPhotoError('');
+    setPhotoUrl(null);
+    setPhotoUploading(true);
+    try {
+      const url = await dataLayer.uploadMemberPhoto(file);
+      setPhotoUrl(url);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Photo upload failed. Please try again.';
+      setPhotoError(msg);
+      setPhotoPreview(null);
+      setPhotoFile(null);
+      URL.revokeObjectURL(localUrl);
+    } finally {
+      setPhotoUploading(false);
+    }
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!codeValid) return;
 
-    if (!photoFile) {
+    if (photoUploading) {
+      setError('Please wait for your photo to finish uploading.');
+      return;
+    }
+    if (!photoUrl) {
       setPhotoError('Please upload a clear photo of yourself.');
       return;
     }
 
     setError('');
     setPhotoError('');
-
-    // Upload photo first
-    setFormState('uploading');
-    let photoUrl: string | undefined;
-    try {
-      photoUrl = await dataLayer.uploadMemberPhoto(photoFile);
-    } catch {
-      setError('Photo upload failed. Please try again.');
-      setFormState('error');
-      return;
-    }
-
-    // Submit registration
     setFormState('submitting');
     const data = new FormData(e.currentTarget);
     const input = {
@@ -403,6 +428,8 @@ export default function RegisterPage() {
     setRegName('');
     setPhotoFile(null);
     setPhotoPreview(null);
+    setPhotoUploading(false);
+    setPhotoUrl(null);
     setPhotoError('');
   }
 
@@ -410,7 +437,7 @@ export default function RegisterPage() {
     return <SuccessView name={registeredName} photoPreview={photoPreview} onReset={handleReset} />;
   }
 
-  const statusLabel = formState === 'uploading' ? 'Uploading photo…' : formState === 'submitting' ? 'Submitting…' : 'Join Authentic Men';
+  const statusLabel = formState === 'submitting' ? 'Submitting…' : 'Join Authentic Men';
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
@@ -521,6 +548,8 @@ export default function RegisterPage() {
             {/* ── Photo ── */}
             <PhotoUpload
               preview={photoPreview}
+              uploading={photoUploading}
+              uploaded={!!photoUrl}
               photoError={photoError}
               disabled={busy}
               onFile={handlePhotoFile}
@@ -669,7 +698,7 @@ export default function RegisterPage() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={busy || !codeValid}
+              disabled={busy || photoUploading || !codeValid}
               className="w-full bg-dc hover:bg-dc-dark cursor-pointer text-white font-semibold py-4 rounded-xl text-[14px] tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-dc focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md shadow-dc/15"
             >
               {busy ? (

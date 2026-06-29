@@ -362,7 +362,7 @@ export const EVENT_TYPE_COLORS: Record<ContributionEventType, string> = {
 };
 
 export const MARITAL_OPTIONS    = ['Single', 'Married', 'Divorced', 'Widowed'];
-export const DEPT_OPTIONS       = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Greeters', 'Other'];
+export const DEPT_OPTIONS       = ['Ushering', 'Media', 'Sound/Tech', 'Finance', 'Sanctuary', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Intercessory', 'Greeters', 'Other'];
 export const GENOTYPE_OPTIONS: string[]    = ['AA', 'AS', 'SS', 'AC', 'SC', 'CC'];
 export const BLOOD_GROUP_OPTIONS: string[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
