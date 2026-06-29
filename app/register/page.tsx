@@ -614,7 +614,7 @@ export default function RegisterPage() {
                       name="anniversary"
                       type="date"
                       disabled={busy}
-                      className="flex-1 min-w-0 rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
+                      className="flex-1 min-w-0 h-[50px] rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
                     />
                   </div>
                 </div>
