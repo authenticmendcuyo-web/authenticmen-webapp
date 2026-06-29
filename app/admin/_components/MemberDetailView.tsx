@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
     ArrowLeft, Phone, Mail, MapPin, Cake, Heart, Briefcase, Building2, Package,
-    Users as UsersIcon, FileText, Wallet, CalendarCheck, GraduationCap, Dna, Droplets,
+    Users as UsersIcon, FileText, Wallet, CalendarCheck, GraduationCap, Dna, Droplets, ExternalLink,
 } from 'lucide-react';
 import { dataLayer, type Role, type Member, type MemberContributions } from '@/lib/data';
 import { MemberModal } from './MemberModal';
@@ -112,6 +112,41 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
             <div className="grid lg:grid-cols-3 gap-6">
                 {/* Left column — profile */}
                 <div className="space-y-4 lg:col-span-1">
+                    {/* Full photo — for birthday wishes etc. */}
+                    {member.photo_url && (
+                        <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+                            <div className="relative w-full aspect-square">
+                                <Image
+                                    src={member.photo_url}
+                                    alt={member.full_name}
+                                    fill
+                                    className="object-cover"
+                                    unoptimized
+                                />
+                            </div>
+                            <div className="px-4 py-3 flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-semibold text-stone-900">{member.full_name}</p>
+                                    {member.dob && (
+                                        <p className="text-[11px] text-stone-400 mt-0.5 flex items-center gap-1">
+                                            <Cake className="w-3 h-3" />
+                                            {fmtDobMonthDay(member.dob)}
+                                        </p>
+                                    )}
+                                </div>
+                                <a
+                                    href={member.photo_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-1.5 text-[11px] text-dc hover:text-dc-dark font-medium transition-colors"
+                                >
+                                    Open full photo
+                                    <ExternalLink className="w-3 h-3" />
+                                </a>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="bg-white rounded-xl border border-stone-100 p-5">
                         <h2 className="text-sm font-semibold text-stone-900 mb-4">Contact</h2>
                         <dl className="space-y-3 text-sm">
