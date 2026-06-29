@@ -58,7 +58,7 @@ export async function uploadMemberPhotoAction(
 
   if (upErr) {
     console.error('uploadMemberPhotoAction failed:', upErr.message);
-    return { error: 'Photo upload failed. Please try again.' };
+    return { error: upErr.message };
   }
 
   const { data } = supabaseAdmin.storage.from('member-photos').getPublicUrl(path);
