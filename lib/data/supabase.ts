@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase/client';
-import { registerMemberAction, createAdminAction, deleteAdminAction } from './actions';
+import { registerMemberAction, createAdminAction, deleteAdminAction, uploadMemberPhotoAction } from './actions';
 import type {
   AttendanceRecord, AttendanceSession, Contribution, ContributionEvent, DataLayer, Member, Profile,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
@@ -7,6 +7,14 @@ import type {
 
 export const supabaseDataLayer: DataLayer = {
   // ── Public registration — server action, service-role, bypasses RLS ────────────
+  async uploadMemberPhoto(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const result = await uploadMemberPhotoAction(formData);
+    if (!result.url) throw new Error(result.error || 'Upload failed.');
+    return result.url;
+  },
+
   async registerMember(input) {
     return registerMemberAction(input);
   },

@@ -25,6 +25,7 @@ export async function registerMemberAction(
     business_name: input.businessName?.trim() || null,
     business_services: input.businessServices?.trim() || null,
     department: input.department || null,
+    photo_url: input.photoUrl || null,
     status: 'New',
     source: 'self',
     trainings: input.trainings ?? [],
@@ -35,6 +36,33 @@ export async function registerMemberAction(
     return { ok: false, error: 'Something went wrong. Please try again.' };
   }
   return { ok: true };
+}
+
+// ── Member photo upload — service-role, public users are not authenticated ────────
+
+export async function uploadMemberPhotoAction(
+  formData: FormData
+): Promise<{ url?: string; error?: string }> {
+  const file = formData.get('file') as File | null;
+  if (!file?.size) return { error: 'No file provided.' };
+  if (file.size > 5 * 1024 * 1024) return { error: 'Photo must be under 5 MB.' };
+  if (!file.type.startsWith('image/')) return { error: 'File must be an image.' };
+
+  const ext = (file.name.split('.').pop() ?? 'jpg').toLowerCase();
+  const path = `${crypto.randomUUID()}.${ext}`;
+
+  const bytes = await file.arrayBuffer();
+  const { error: upErr } = await supabaseAdmin.storage
+    .from('member-photos')
+    .upload(path, bytes, { contentType: file.type, upsert: false });
+
+  if (upErr) {
+    console.error('uploadMemberPhotoAction failed:', upErr.message);
+    return { error: 'Photo upload failed. Please try again.' };
+  }
+
+  const { data } = supabaseAdmin.storage.from('member-photos').getPublicUrl(path);
+  return { url: data.publicUrl };
 }
 
 // ── Admin management — service-role admin API, server-only ──────────────────────

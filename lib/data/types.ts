@@ -18,6 +18,7 @@ export type Member = {
   department: string | null;
   genotype: string | null;
   blood_group: string | null;
+  photo_url: string | null;
   status: 'New' | 'Active' | 'Visitor' | 'Inactive';
   date_joined: string;
   notes: string | null;
@@ -56,6 +57,7 @@ export type RegisterInput = {
   genotype?: string;
   bloodGroup?: string;
   trainings?: Training[];
+  photoUrl?: string;
   website?: string; // honeypot
 };
 
@@ -200,6 +202,7 @@ export type SessionWithStats = AttendanceSession & {
 export interface DataLayer {
   // Public (no auth)
   registerMember(input: RegisterInput): Promise<{ ok: boolean; error?: string }>;
+  uploadMemberPhoto(file: File): Promise<string>;
 
   // Members (admin)
   listMembers(): Promise<Member[]>;
