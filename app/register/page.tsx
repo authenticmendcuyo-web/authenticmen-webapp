@@ -606,9 +606,14 @@ export default function RegisterPage() {
               </div>
 
               {maritalStatus === 'Married' && (
-                <div className="animate-in fade-in slide-in-from-top-1 duration-200">
+                <div className="col-span-full animate-in fade-in slide-in-from-top-1 duration-200">
                   <FieldLabel>Wedding anniversary</FieldLabel>
-                  <Input name="anniversary" type="date" disabled={busy} />
+                  <input
+                    name="anniversary"
+                    type="date"
+                    disabled={busy}
+                    className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
+                  />
                 </div>
               )}
 
