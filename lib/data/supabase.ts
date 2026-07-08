@@ -3,6 +3,7 @@ import { registerMemberAction, createAdminAction, deleteAdminAction, uploadMembe
 import type {
   AttendanceRecord, AttendanceSession, Contribution, ContributionEvent, DataLayer, Member, Profile,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
+  Teaching,
 } from './types';
 
 export const supabaseDataLayer: DataLayer = {
@@ -475,5 +476,35 @@ export const supabaseDataLayer: DataLayer = {
     if (error) throw error;
     const { data } = supabase.storage.from('gallery').getPublicUrl(path);
     return data.publicUrl;
+  },
+
+  // ── Teachings — public (anon) select, coordinator+ write ───────────────────────
+  async listTeachings() {
+    const { data, error } = await supabase.from('teachings').select('*').order('teaching_date', { ascending: false });
+    if (error) throw error;
+    return data as Teaching[];
+  },
+
+  async getTeaching(id) {
+    const { data, error } = await supabase.from('teachings').select('*').eq('id', id).single();
+    if (error) return null;
+    return data as Teaching;
+  },
+
+  async createTeaching(input) {
+    const { data, error } = await supabase.from('teachings').insert(input).select().single();
+    if (error) throw error;
+    return data as Teaching;
+  },
+
+  async updateTeaching(id, patch) {
+    const { data, error } = await supabase.from('teachings').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data as Teaching;
+  },
+
+  async deleteTeaching(id) {
+    const { error } = await supabase.from('teachings').delete().eq('id', id);
+    if (error) throw error;
   },
 };

@@ -296,7 +296,7 @@ function SuccessView({ name, photoPreview, onReset }: {
           <p className="text-white/50 text-[14px] leading-relaxed max-w-65 mx-auto mb-3">
             You&rsquo;re now on the Authentic Men register. Your leaders will be in touch.
           </p>
-          <p className="text-white/22 italic text-[13px] mb-10">
+          <p className="text-white/45 italic text-[13px] mb-10">
             &ldquo;Iron sharpens iron, and one man sharpens another.&rdquo;
           </p>
         </div>
@@ -614,7 +614,7 @@ export default function RegisterPage() {
                       name="anniversary"
                       type="date"
                       disabled={busy}
-                      className="flex-1 min-w-0 h-[50px] rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
+                      className="flex-1 min-w-0 h-12.5 rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
                     />
                   </div>
                 </div>

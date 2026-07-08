@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { DM_Sans, Open_Sans } from "next/font/google";
+import { Sora, Poppins } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const sora = Sora({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const openSans = Open_Sans({
+const poppins = Poppins({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${openSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${sora.variable} ${poppins.variable} h-full antialiased`}>
       <body className="min-h-full bg-stone-50 text-stone-900">{children}</body>
     </html>
   );

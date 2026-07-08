@@ -62,7 +62,7 @@ export default function EventDetailPage() {
             </div>
           ) : (
             <div className="w-full aspect-video bg-stone-900 rounded-2xl flex items-center justify-center">
-              <p className="text-white/20 text-sm">No image</p>
+              <p className="text-white/40 text-sm">No image</p>
             </div>
           )}
 

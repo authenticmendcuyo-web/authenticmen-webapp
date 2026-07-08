@@ -57,7 +57,7 @@ function FeatureCard({ project: p }: { project: Project }) {
               <div className="absolute inset-0 bg-linear-to-br from-stone-800 to-stone-950 flex items-center justify-center">
                 <div className="text-center">
                   <div className={`w-0.5 h-16 mx-auto mb-6 rounded-full ${STATUS_ACCENT[p.status]}`} />
-                  <p className="text-white/15 text-[10px] uppercase tracking-[0.25em] font-bold">
+                  <p className="text-white/35 text-[10px] uppercase tracking-[0.25em] font-bold">
                     {STATUS_LABELS[p.status]}
                   </p>
                 </div>

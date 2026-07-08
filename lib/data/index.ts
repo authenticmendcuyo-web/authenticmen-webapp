@@ -7,6 +7,7 @@ export type {
   ProjectStatus, Project, ProjectInput, FellowshipEvent, FellowshipEventInput,
   FeedbackForm, FeedbackFormWithCount, FeedbackResponse,
   GalleryPhoto,
+  Teaching, TeachingInput,
 } from './types';
 
 export { dataLayer } from './active';

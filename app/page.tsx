@@ -7,6 +7,7 @@ import SiteFooter from "./_components/SiteFooter";
 import OngoingProjects from "./_components/OngoingProjects";
 import UpcomingEvents from "./_components/UpcomingEvents";
 import PhotoGallerySection from "./_components/PhotoGallerySection";
+import TeachingsPreview from "./_components/TeachingsPreview";
 
 // ── Images — Authentic Men fellowship photos (local) ────────────────────────
 // Hero: rotates through a few brotherhood/worship moments
@@ -146,8 +147,10 @@ export default function LandingPage() {
           />
 
           {/* Left-heavy overlay — content side reads clearly, image breathes on the right */}
-          <div className="absolute inset-0 bg-linear-to-r from-stone-950 via-stone-950/80 to-stone-950/25" />
-          <div className="absolute inset-0 bg-linear-to-t from-stone-950/70 via-transparent to-stone-950/30" />
+          <div className="absolute inset-0 bg-linear-to-r from-stone-950 via-stone-950/90 to-stone-950/40" />
+          <div className="absolute inset-0 bg-linear-to-t from-stone-950/80 via-stone-950/15 to-stone-950/35" />
+          {/* Flat wash — guarantees a readable floor under the text regardless of the photo behind it */}
+          <div className="absolute inset-0 bg-stone-950/20" />
 
           {/* Subtle dc ambient glow */}
           <div className="absolute -top-32 -left-32 w-175 h-175 bg-dc/6 blur-[140px] rounded-full pointer-events-none" />
@@ -159,7 +162,7 @@ export default function LandingPage() {
               {/* Eyebrow */}
               <div className="flex items-center gap-3 mb-10">
                 <span className="w-10 h-px bg-dc" />
-                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">
+                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/60">
                   Men&rsquo;s Fellowship &middot; Dominion City Church Uyo
                 </p>
               </div>
@@ -173,7 +176,7 @@ export default function LandingPage() {
               </h1>
 
               {/* Tagline */}
-              <p className="text-white/55 text-[1rem] leading-[1.75] mb-10 max-w-xs">
+              <p className="text-white/80 text-[1rem] leading-[1.75] mb-10 max-w-xs">
                 A brotherhood of men rooted in faith, building one another up in
                 character, purpose, and the call of Christ on our lives.
               </p>
@@ -191,7 +194,7 @@ export default function LandingPage() {
                 </Link>
                 <a
                   href="#about"
-                  className="inline-flex items-center gap-2 text-white/40 hover:text-white/75 font-medium text-sm transition-colors py-4"
+                  className="inline-flex items-center gap-2 text-white/55 hover:text-white/85 font-medium text-sm transition-colors py-4"
                 >
                   Learn more
                   <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
@@ -204,10 +207,10 @@ export default function LandingPage() {
               <div className="flex items-start gap-3.5">
                 <span className="w-px h-9 bg-dc/40 mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-white/25 text-xs italic leading-relaxed">
+                  <p className="text-white/50 text-xs italic leading-relaxed">
                     &ldquo;Iron sharpens iron, and one man sharpens another.&rdquo;
                   </p>
-                  <p className="text-white/15 text-[10px] font-bold uppercase tracking-[0.2em] mt-1.5">
+                  <p className="text-white/35 text-[10px] font-bold uppercase tracking-[0.2em] mt-1.5">
                     Proverbs 27:17
                   </p>
                 </div>
@@ -265,7 +268,7 @@ export default function LandingPage() {
         <section className="bg-stone-950 px-6 py-24">
           <div className="max-w-5xl mx-auto">
             <Reveal className="text-center mb-16">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 mb-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50 mb-3">
                 What we stand for
               </p>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white leading-tight">
@@ -278,13 +281,13 @@ export default function LandingPage() {
                   <div className="absolute top-0 left-6 w-8 h-px bg-dc/60 group-hover:w-14 transition-all duration-300" />
                   <div className="bg-white/[0.03] border border-white/[0.06] hover:border-white/10 rounded-2xl p-7 transition-colors h-full">
                     <div className="flex items-center justify-between mb-5">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/20">0{i + 1}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">0{i + 1}</span>
                       <div className="w-9 h-9 rounded-xl bg-dc/10 border border-dc/20 flex items-center justify-center text-dc-light">
                         {p.icon}
                       </div>
                     </div>
                     <h3 className="text-xl font-serif font-bold text-white mb-3">{p.title}</h3>
-                    <p className="text-white/40 text-sm leading-relaxed">{p.body}</p>
+                    <p className="text-white/65 text-sm leading-relaxed">{p.body}</p>
                   </div>
                 </Reveal>
               ))}
@@ -294,6 +297,9 @@ export default function LandingPage() {
 
         {/* ── Ongoing projects ───────────────────────────────── */}
         <OngoingProjects />
+
+        {/* ── Teaching recaps ───────────────────────────────── */}
+        <TeachingsPreview />
 
         {/* ── What to expect ────────────────────────────────── */}
         <section className="px-6 py-24 max-w-6xl mx-auto">

@@ -177,7 +177,7 @@ export default function ProjectDetailPage() {
                 {project.name}
               </h1>
               {project.target_date && (
-                <p className="text-sm text-white/30 mt-3">Target: {formatTargetDate(project.target_date)}</p>
+                <p className="text-sm text-white/50 mt-3">Target: {formatTargetDate(project.target_date)}</p>
               )}
             </div>
           </div>
@@ -222,18 +222,18 @@ export default function ProjectDetailPage() {
                 <div className="rounded-xl border border-white/10 bg-white/3 p-5 sm:p-6">
                   <div className="grid grid-cols-2 gap-x-6 gap-y-5">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-1.5">Bank</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/50 mb-1.5">Bank</p>
                       <p className="text-white font-semibold text-[15px]">{PROJECT_ACCOUNT.bank}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-1.5">Account name</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/50 mb-1.5">Account name</p>
                       <p className="text-white font-semibold text-[15px] leading-snug">{PROJECT_ACCOUNT.name}</p>
                     </div>
                   </div>
 
                   <div className="mt-5 pt-5 border-t border-white/10 flex items-end justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/30 mb-1.5">Account number</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/50 mb-1.5">Account number</p>
                       <p className="font-mono text-2xl sm:text-3xl tracking-[0.15em] text-white tabular-nums">
                         {PROJECT_ACCOUNT.number}
                       </p>
@@ -267,7 +267,7 @@ export default function ProjectDetailPage() {
                   </div>
                 </div>
 
-                <p className="text-white/25 text-xs mt-4">
+                <p className="text-white/45 text-xs mt-4">
                   Kindly use your name as the transfer reference so we can acknowledge your gift.
                 </p>
               </div>

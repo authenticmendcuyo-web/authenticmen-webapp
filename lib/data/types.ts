@@ -167,6 +167,21 @@ export type GalleryPhoto = {
   created_at: string;
 };
 
+// ── Teachings ────────────────────────────────────────────────────────────────────
+// Public written recaps of the daily Zoom teaching. Public read, coordinator+ write.
+
+export type Teaching = {
+  id: string;
+  title: string;
+  teaching_date: string; // ISO date of the session
+  speaker: string | null;
+  summary: string;       // written recap, may be multiple paragraphs
+  recording_url: string | null;
+  created_at: string;
+};
+
+export type TeachingInput = Pick<Teaching, 'title' | 'teaching_date' | 'speaker' | 'summary' | 'recording_url'>;
+
 // ── Attendance ───────────────────────────────────────────────────────────────────
 
 export type AttendanceStatus = 'present' | 'absent' | 'excused';
@@ -276,4 +291,11 @@ export interface DataLayer {
   listGalleryPhotos(): Promise<GalleryPhoto[]>;
   uploadGalleryPhoto(file: File, alt?: string): Promise<GalleryPhoto>;
   deleteGalleryPhoto(id: string): Promise<void>;
+
+  // Teachings — public read, coordinator+ write
+  listTeachings(): Promise<Teaching[]>;
+  getTeaching(id: string): Promise<Teaching | null>;
+  createTeaching(input: TeachingInput): Promise<Teaching>;
+  updateTeaching(id: string, patch: Partial<TeachingInput>): Promise<Teaching>;
+  deleteTeaching(id: string): Promise<void>;
 }

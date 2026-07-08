@@ -2,6 +2,7 @@ import type {
   DataLayer, Member, Profile, RegisterInput,
   Contribution, ContributionEvent, AttendanceSession, AttendanceRecord,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
+  Teaching,
 } from './types';
 
 const today = new Date().toISOString().split('T')[0];
@@ -175,6 +176,13 @@ let galleryPhotos: GalleryPhoto[] = [
   { id: 'gp11', url: '/authentic9.jpg', path: null, alt: 'Authentic Men gathered together in fellowship', created_at: '2025-01-01T09:00:10Z' },
   { id: 'gp12', url: '/authenticmen8.jpg', path: null, alt: 'A brother in fellowship', created_at: '2025-01-01T09:00:11Z' },
   { id: 'gp13', url: '/authenticmen15.jpg', path: null, alt: 'Brothers in fellowship together', created_at: '2025-01-01T09:00:12Z' },
+];
+
+// ── Teachings ────────────────────────────────────────────────────────────────────
+
+let teachings: Teaching[] = [
+  { id: 't1', title: 'Walking in Purpose', teaching_date: '2026-07-06', speaker: 'Pastor Tochukwu Nnaji', summary: 'We looked at what it means to walk in purpose as men — that purpose isn\'t a destination you arrive at, but a direction you walk in daily. Three things mark a purposeful man: he knows his assignment, he\'s consistent even when no one is watching, and he finishes what he starts. We closed by challenging every brother to write down one thing God has put in his heart to do this year, and to take one concrete step toward it this week.', recording_url: null, created_at: '2026-07-06T04:30:00Z' },
+  { id: 't2', title: 'The Discipline of Daily Prayer', teaching_date: '2026-07-07', speaker: 'Pastor Tochukwu Nnaji', summary: 'Today\'s teaching centered on why prayer has to be a discipline, not a mood. Many of us pray when we feel like it or when there\'s a crisis — but the men who last are the ones who\'ve built prayer into their day the way they\'ve built in eating or sleeping. We looked at Daniel\'s example of praying three times a day regardless of circumstance, and closed in a short time of prayer together as a brotherhood.', recording_url: null, created_at: '2026-07-07T04:30:00Z' },
 ];
 
 // ── Subscriptions ──────────────────────────────────────────────────────────────
@@ -658,6 +666,37 @@ export const mockDataLayer: DataLayer = {
 
   async uploadImage(file) {
     return URL.createObjectURL(file);
+  },
+
+  // ── Teachings ──────────────────────────────────────────────────────────────────
+
+  async listTeachings() {
+    return [...teachings].sort((a, b) => b.teaching_date.localeCompare(a.teaching_date));
+  },
+
+  async getTeaching(id) {
+    return teachings.find((t) => t.id === id) ?? null;
+  },
+
+  async createTeaching(input) {
+    const teaching: Teaching = {
+      id: String(Date.now()),
+      ...input,
+      created_at: new Date().toISOString(),
+    };
+    teachings = [...teachings, teaching];
+    return teaching;
+  },
+
+  async updateTeaching(id, patch) {
+    const idx = teachings.findIndex((t) => t.id === id);
+    if (idx === -1) throw new Error('Teaching not found');
+    teachings = teachings.map((t) => (t.id === id ? { ...t, ...patch } : t));
+    return teachings.find((t) => t.id === id)!;
+  },
+
+  async deleteTeaching(id) {
+    teachings = teachings.filter((t) => t.id !== id);
   },
 };
 

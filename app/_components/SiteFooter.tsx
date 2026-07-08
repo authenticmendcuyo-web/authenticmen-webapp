@@ -28,15 +28,15 @@ export default function SiteFooter() {
               />
             </div>
             <div className="leading-none">
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/25 mb-0.5">
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/45 mb-0.5">
                 Dominion City Uyo
               </p>
-              <span className="font-serif text-base font-bold text-white/70">
+              <span className="font-serif text-base font-bold text-white/80">
                 Authentic Men
               </span>
             </div>
           </div>
-          <p className="text-white/30 text-sm leading-relaxed max-w-xs">
+          <p className="text-white/50 text-sm leading-relaxed max-w-xs">
             A fellowship of men committed to faith, brotherhood, and purpose —
             rooted in Dominion City Church Uyo.
           </p>
@@ -44,7 +44,7 @@ export default function SiteFooter() {
 
         {/* Nav column */}
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/20 mb-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-5">
             Quick links
           </p>
           <ul className="space-y-3">
@@ -52,7 +52,7 @@ export default function SiteFooter() {
               <li key={label}>
                 <Link
                   href={href}
-                  className="text-sm text-white/40 hover:text-white/70 transition-colors"
+                  className="text-sm text-white/55 hover:text-white/85 transition-colors"
                 >
                   {label}
                 </Link>
@@ -63,26 +63,26 @@ export default function SiteFooter() {
 
         {/* Scripture + gathering info */}
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/20 mb-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 mb-5">
             We gather
           </p>
           <div className="space-y-3 mb-8">
             <div>
-              <p className="text-sm font-medium text-white/50">Men&rsquo;s Sunday</p>
-              <p className="text-xs text-white/25 mt-0.5">Monthly — Dominion City Church Uyo</p>
+              <p className="text-sm font-medium text-white/65">Men&rsquo;s Sunday</p>
+              <p className="text-xs text-white/45 mt-0.5">Monthly — Dominion City Church Uyo</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-white/50">Brotherhood sessions</p>
-              <p className="text-xs text-white/25 mt-0.5">Last Saturday of every month</p>
+              <p className="text-sm font-medium text-white/65">Brotherhood sessions</p>
+              <p className="text-xs text-white/45 mt-0.5">Last Saturday of every month</p>
             </div>
           </div>
 
           {/* Scripture pull-quote */}
           <div className="border-l-2 border-white/[0.08] pl-4">
-            <p className="text-white/25 text-xs italic leading-relaxed">
+            <p className="text-white/45 text-xs italic leading-relaxed">
               &ldquo;Iron sharpens iron, and one man sharpens another.&rdquo;
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/15 mt-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/35 mt-1.5">
               Proverbs 27:17
             </p>
           </div>
@@ -92,10 +92,10 @@ export default function SiteFooter() {
       {/* ── Bottom bar ───────────────────────────────── */}
       <div className="border-t border-white/[0.04]">
         <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-white/20">
+          <p className="text-xs text-white/40">
             &copy; {new Date().getFullYear()} Authentic Men &middot; Dominion City Church Uyo
           </p>
-          <p className="text-xs text-white/15">
+          <p className="text-xs text-white/35">
             Akwa Ibom State, Nigeria
           </p>
         </div>
