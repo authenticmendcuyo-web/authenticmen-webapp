@@ -5,6 +5,7 @@ import { dataLayer, type Member, type Training } from '@/lib/data';
 import { FieldRow, inputCls } from './shared';
 import { STATUSES, MARITAL_OPTIONS, DEPT_OPTIONS, GENOTYPE_OPTIONS, BLOOD_GROUP_OPTIONS } from '../_lib';
 import { MONTH_OPTIONS, daysInMonth, parseDob, buildDob } from '@/lib/dob';
+import { PhotoUpload } from '../../_components/PhotoUpload';
 
 const TRAINING_OPTIONS: Training[] = ['DCA', 'DLI', 'Encounter'];
 
@@ -64,15 +65,44 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
   const [trainings,   setTrainings]   = useState<Training[]>(member?.trainings ?? []);
   const [genotype,    setGenotype]    = useState(member?.genotype        ?? '');
   const [bloodGroup,  setBloodGroup]  = useState(member?.blood_group     ?? '');
-  const [notes,       setNotes]       = useState(member?.notes          ?? '');
   const [saving,      setSaving]      = useState(false);
   const [error,       setError]       = useState('');
+
+  const [photoPreview,   setPhotoPreview]   = useState<string | null>(member?.photo_url ?? null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoUrl,       setPhotoUrl]       = useState<string | null>(member?.photo_url ?? null);
+  const [photoError,     setPhotoError]     = useState('');
+
+  async function handlePhotoFile(file: File) {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    const localUrl = URL.createObjectURL(file);
+    setPhotoPreview(localUrl);
+    setPhotoError('');
+    setPhotoUrl(null);
+    setPhotoUploading(true);
+    try {
+      const url = await dataLayer.uploadMemberPhoto(file);
+      setPhotoUrl(url);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Photo upload failed. Please try again.';
+      setPhotoError(msg);
+      setPhotoPreview(member?.photo_url ?? null);
+      URL.revokeObjectURL(localUrl);
+    } finally {
+      setPhotoUploading(false);
+    }
+  }
+
+  function handleInvalidPhoto(message: string) {
+    setPhotoError(message);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!fullName.trim()) { setError('Full name is required.'); return; }
     if (!phone.trim())    { setError('Phone number is required.'); return; }
     if (!email.trim())    { setError('Email address is required.'); return; }
+    if (photoUploading)   { setError('Please wait for the photo to finish uploading.'); return; }
     setSaving(true);
     try {
       const data = {
@@ -91,7 +121,7 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
         trainings,
         genotype:       genotype   || null,
         blood_group:    bloodGroup || null,
-        notes:          notes.trim()      || null,
+        photo_url:      photoUrl   || null,
       };
       const saved = mode === 'edit' && member
         ? await dataLayer.updateMember(member.id, data)
@@ -133,6 +163,18 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
               {error}
             </div>
           )}
+
+          <PhotoUpload
+            preview={photoPreview}
+            uploading={photoUploading}
+            uploaded={!!photoUrl}
+            photoError={photoError}
+            disabled={saving}
+            onFile={handlePhotoFile}
+            onInvalidFile={handleInvalidPhoto}
+            label="Photo"
+            required={false}
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
@@ -241,11 +283,6 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
                 {BLOOD_GROUP_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </FieldRow>
-            <div className="col-span-2">
-              <FieldRow label="Notes (internal)">
-                <textarea rows={2} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Visible to leaders only" className={`${inputCls} resize-none`} />
-              </FieldRow>
-            </div>
           </div>
         </div>
 

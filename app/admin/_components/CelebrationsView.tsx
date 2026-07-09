@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Cake, Heart, Search } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Cake, Heart, Search, Eye } from 'lucide-react';
 import { dataLayer, type Member } from '@/lib/data';
 import { getCelebrations, type Celebration } from '../_lib';
 import { StatCard, MessageButton, Pagination } from './shared';
@@ -22,18 +24,31 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
 }
 
 function CelebrationRow({ c, onMessage }: { c: Celebration; onMessage: (c: Celebration) => void }) {
+    const router = useRouter();
     return (
-        <li className="flex items-center justify-between gap-3 px-5 py-3.5">
+        <li
+            role="button"
+            tabIndex={0}
+            onClick={() => router.push(`/admin/directory/${c.member.id}`)}
+            onKeyDown={e => { if (e.key === 'Enter') router.push(`/admin/directory/${c.member.id}`); }}
+            className="flex items-center justify-between gap-3 px-5 py-3.5 cursor-pointer hover:bg-stone-50 transition-colors outline-none focus-visible:bg-stone-50"
+        >
             <div className="flex items-center gap-3 min-w-0">
                 <CelebrationIcon type={c.type} />
                 <div className="min-w-0">
-                    <p className="text-sm font-medium text-stone-900 truncate">{c.member.full_name}</p>
+                    <Link
+                        href={`/admin/directory/${c.member.id}`}
+                        onClick={e => e.stopPropagation()}
+                        className="text-sm font-medium text-stone-900 truncate hover:text-dc hover:underline transition-colors"
+                    >
+                        {c.member.full_name}
+                    </Link>
                     <p className="text-xs text-stone-400 truncate">
                         {c.type === 'birthday' ? 'Birthday' : 'Anniversary'} · {c.label} · {c.member.phone}
                     </p>
                 </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
                 {c.daysAway > 0 && (
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${
                         c.daysAway <= 7 ? 'bg-sky-50 text-sky-700' : 'bg-stone-100 text-stone-500'
@@ -41,7 +56,14 @@ function CelebrationRow({ c, onMessage }: { c: Celebration; onMessage: (c: Celeb
                         {c.daysAway === 1 ? 'Tomorrow' : `In ${c.daysAway} days`}
                     </span>
                 )}
-                <MessageButton onClick={() => onMessage(c)} />
+                <Link
+                    href={`/admin/directory/${c.member.id}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors bg-stone-100 text-stone-600 hover:bg-stone-200"
+                >
+                    <Eye className="w-3.5 h-3.5" />
+                    View details
+                </Link>
+                {/* <MessageButton onClick={() => onMessage(c)} /> */}
             </div>
         </li>
     );
