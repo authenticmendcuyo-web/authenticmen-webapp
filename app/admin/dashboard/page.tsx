@@ -186,7 +186,14 @@ export default function AdminDashboardPage() {
                 ) : (
                     <ul className="divide-y divide-stone-100">
                         {celebrations.map(c => (
-                            <li key={`${c.type}-${c.member.id}`} className="flex items-center justify-between gap-3 py-2.5">
+                            <li
+                                key={`${c.type}-${c.member.id}`}
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => router.push(`/admin/directory/${c.member.id}`)}
+                                onKeyDown={e => { if (e.key === 'Enter') router.push(`/admin/directory/${c.member.id}`); }}
+                                className="flex items-center justify-between gap-3 py-2.5 -mx-2 px-2 rounded-lg cursor-pointer hover:bg-stone-50 transition-colors outline-none focus-visible:bg-stone-50"
+                            >
                                 <div className="flex items-center gap-3 min-w-0">
                                     <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                                         c.type === 'birthday' ? 'bg-amber-50' : 'bg-rose-50'
@@ -196,19 +203,31 @@ export default function AdminDashboardPage() {
                                             : <Heart className="w-4 h-4 text-rose-600" />}
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="text-sm font-medium text-stone-900 truncate">{c.member.full_name}</p>
+                                        <Link
+                                            href={`/admin/directory/${c.member.id}`}
+                                            onClick={e => e.stopPropagation()}
+                                            className="text-sm font-medium text-stone-900 truncate hover:text-dc hover:underline transition-colors"
+                                        >
+                                            {c.member.full_name}
+                                        </Link>
                                         <p className="text-xs text-stone-400 truncate">
                                             {c.type === 'birthday' ? 'Birthday' : 'Anniversary'} · {c.label}
                                         </p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2 shrink-0">
+                                <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
                                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${
                                         c.daysAway === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-500'
                                     }`}>
                                         {c.daysAway === 0 ? 'Today' : c.daysAway === 1 ? 'Tomorrow' : `In ${c.daysAway} days`}
                                     </span>
-                                    <MessageButton onClick={() => setActiveCelebration(c)} />
+                                    <Link
+                                        href={`/admin/directory/${c.member.id}`}
+                                        className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors bg-stone-100 text-stone-600 hover:bg-stone-200"
+                                    >
+                                        <Eye className="w-3.5 h-3.5" />
+                                        View details
+                                    </Link>
                                 </div>
                             </li>
                         ))}
