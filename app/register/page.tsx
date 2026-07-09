@@ -122,6 +122,7 @@ function PhotoUpload({
   uploaded,
   disabled,
   onFile,
+  onInvalidFile,
 }: {
   preview: string | null;
   uploading: boolean;
@@ -129,13 +130,20 @@ function PhotoUpload({
   uploaded: boolean;
   disabled: boolean;
   onFile: (file: File) => void;
+  onInvalidFile: (message: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   function handleFile(file: File) {
-    if (!file.type.startsWith('image/')) return;
-    if (file.size > 5 * 1024 * 1024) return;
+    if (!file.type.startsWith('image/')) {
+      onInvalidFile('Please choose a JPEG, PNG or WebP image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onInvalidFile('That photo is too large — please choose one under 5 MB.');
+      return;
+    }
     onFile(file);
   }
 
@@ -224,7 +232,13 @@ function PhotoUpload({
             {uploading ? 'Uploading…' : preview ? 'Change photo' : 'Upload your photo'}
           </button>
           <p className={`text-xs mt-0.5 ${hasError ? 'text-red-500 font-medium' : 'text-stone-400'}`}>
-            {hasError ? photoError : uploading ? 'Saving your photo…' : uploaded ? 'Photo saved ✓' : 'JPEG, PNG or WebP · max 5 MB · required'}
+            {hasError
+              ? photoError
+              : uploading
+              ? 'Saving your photo…'
+              : uploaded
+              ? 'Photo saved ✓'
+              : <>JPEG, PNG or WebP · <span className="font-semibold text-stone-500">max 5 MB</span> · required</>}
           </p>
         </div>
 
@@ -367,6 +381,14 @@ export default function RegisterPage() {
     } finally {
       setPhotoUploading(false);
     }
+  }
+
+  function handleInvalidPhoto(message: string) {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    setPhotoUrl(null);
+    setPhotoError(message);
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -553,6 +575,7 @@ export default function RegisterPage() {
               photoError={photoError}
               disabled={busy}
               onFile={handlePhotoFile}
+              onInvalidFile={handleInvalidPhoto}
             />
 
             {/* ── Contact ── */}
