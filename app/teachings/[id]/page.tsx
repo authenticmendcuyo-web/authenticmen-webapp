@@ -77,7 +77,7 @@ export default function TeachingDetailPage() {
         {/* Dark header band */}
         <div className="relative bg-stone-950 px-6 pt-20 pb-14 overflow-hidden">
           <div className="pointer-events-none absolute top-0 right-0 w-80 h-80 rounded-full bg-amber-500/6 blur-3xl" />
-          <div className="relative max-w-2xl mx-auto">
+          <div className="relative max-w-3xl mx-auto">
             <Link
               href="/teachings"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/40 hover:text-white/70 transition-colors mb-8"
@@ -104,7 +104,7 @@ export default function TeachingDetailPage() {
         </div>
 
         {/* Article body */}
-        <article className="px-6 py-14 max-w-2xl mx-auto">
+        <article className="px-6 py-14 max-w-3xl mx-auto">
           <div className="prose prose-stone prose-sm md:prose-base max-w-none prose-p:text-stone-600 prose-p:leading-relaxed prose-headings:font-serif prose-strong:text-stone-800">
             <ReactMarkdown>{teaching.summary}</ReactMarkdown>
           </div>
