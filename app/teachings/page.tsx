@@ -16,17 +16,18 @@ export default function TeachingsPage() {
     dataLayer.listTeachings().then(setTeachings).finally(() => setLoading(false));
   }, []);
 
-  const [featured, ...rest] = teachings;
+  const featured = teachings[0];
 
-  // Group the remaining teachings by series (part order ascending within each
-  // group), leaving series-less teachings as standalone "more recaps" cards.
+  // Group ALL teachings by series (including the featured one, so a series
+  // section always shows its full part count) — series-less teachings other
+  // than the featured one become standalone "more recaps" cards.
   const seriesMap = new Map<string, Teaching[]>();
   const standalone: Teaching[] = [];
-  for (const t of rest) {
+  for (const t of teachings) {
     if (t.series) {
       if (!seriesMap.has(t.series)) seriesMap.set(t.series, []);
       seriesMap.get(t.series)!.push(t);
-    } else {
+    } else if (t.id !== featured.id) {
       standalone.push(t);
     }
   }
@@ -85,9 +86,12 @@ export default function TeachingsPage() {
 
               {seriesGroups.map((group) => (
                 <div key={group.series} className="pt-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 mb-4 px-1">
-                    {group.series} &middot; {group.items.length} part{group.items.length !== 1 ? 's' : ''}
-                  </p>
+                  <div className="flex items-baseline gap-2 mb-4 px-1">
+                    <p className="text-sm font-bold text-stone-700">{group.series}</p>
+                    <span className="text-xs font-semibold text-stone-400 shrink-0">
+                      {group.items.length} part{group.items.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                     {group.items.map((t, i) => (
                       <Reveal key={t.id} delay={i * 60} className="h-full">
