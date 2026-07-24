@@ -35,7 +35,7 @@ export default function TeachingsPage() {
     .map(([series, items]) => ({
       series,
       items: [...items].sort(
-        (a, b) => (a.series_order ?? 0) - (b.series_order ?? 0) || a.teaching_date.localeCompare(b.teaching_date)
+        (a, b) => (b.series_order ?? 0) - (a.series_order ?? 0) || b.teaching_date.localeCompare(a.teaching_date)
       ),
     }))
     .sort((a, b) => {
