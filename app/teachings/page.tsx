@@ -18,6 +18,30 @@ export default function TeachingsPage() {
 
   const [featured, ...rest] = teachings;
 
+  // Group the remaining teachings by series (part order ascending within each
+  // group), leaving series-less teachings as standalone "more recaps" cards.
+  const seriesMap = new Map<string, Teaching[]>();
+  const standalone: Teaching[] = [];
+  for (const t of rest) {
+    if (t.series) {
+      if (!seriesMap.has(t.series)) seriesMap.set(t.series, []);
+      seriesMap.get(t.series)!.push(t);
+    } else {
+      standalone.push(t);
+    }
+  }
+  const seriesGroups = [...seriesMap.entries()]
+    .map(([series, items]) => ({
+      series,
+      items: [...items].sort(
+        (a, b) => (a.series_order ?? 0) - (b.series_order ?? 0) || a.teaching_date.localeCompare(b.teaching_date)
+      ),
+    }))
+    .sort((a, b) => {
+      const latest = (items: Teaching[]) => items.reduce((m, t) => (t.teaching_date > m ? t.teaching_date : m), items[0].teaching_date);
+      return latest(b.items).localeCompare(latest(a.items));
+    });
+
   return (
     <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 antialiased">
       <SiteHeader />
@@ -43,7 +67,7 @@ export default function TeachingsPage() {
           </Reveal>
         </div>
 
-        <section className="px-6 py-16 md:py-20 max-w-4xl mx-auto">
+        <section className="px-6 py-16 md:py-20 max-w-6xl mx-auto">
           {loading ? (
             <div className="space-y-4">
               <div className="h-56 rounded-2xl bg-white border border-stone-100 animate-pulse" />
@@ -55,17 +79,32 @@ export default function TeachingsPage() {
             <p className="text-center text-stone-400 text-sm py-10">No teachings posted yet — check back soon.</p>
           ) : (
             <div className="space-y-4">
-              <Reveal>
+              <Reveal className="max-w-3xl mx-auto">
                 <TeachingCard teaching={featured} featured />
               </Reveal>
 
-              {rest.length > 0 && (
+              {seriesGroups.map((group) => (
+                <div key={group.series} className="pt-2">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 mb-4 px-1">
+                    {group.series} &middot; {group.items.length} part{group.items.length !== 1 ? 's' : ''}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                    {group.items.map((t, i) => (
+                      <Reveal key={t.id} delay={i * 60} className="h-full">
+                        <TeachingCard teaching={t} />
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {standalone.length > 0 && (
                 <div className="pt-2">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 mb-4 px-1">
                     More recaps
                   </p>
-                  <div className="grid sm:grid-cols-2 gap-4 items-stretch">
-                    {rest.map((t, i) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                    {standalone.map((t, i) => (
                       <Reveal key={t.id} delay={i * 60} className="h-full">
                         <TeachingCard teaching={t} />
                       </Reveal>

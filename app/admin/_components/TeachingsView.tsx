@@ -28,6 +28,8 @@ export function TeachingsView({ role }: { role: Role }) {
   const [speaker, setSpeaker] = useState('');
   const [summary, setSummary] = useState('');
   const [recordingUrl, setRecordingUrl] = useState('');
+  const [series, setSeries] = useState('');
+  const [seriesOrder, setSeriesOrder] = useState('');
   const [saving, setSaving] = useState(false);
   const [summaryTab, setSummaryTab] = useState<'write' | 'preview'>('write');
   const summaryRef = useRef<HTMLTextAreaElement>(null);
@@ -58,6 +60,7 @@ export function TeachingsView({ role }: { role: Role }) {
     setEditing(null);
     setTitle(''); setTeachingDate(new Date().toISOString().split('T')[0]);
     setSpeaker(''); setSummary(''); setRecordingUrl(''); setSummaryTab('write');
+    setSeries(''); setSeriesOrder('');
     setShowForm(true);
   }
 
@@ -65,6 +68,7 @@ export function TeachingsView({ role }: { role: Role }) {
     setEditing(t);
     setTitle(t.title); setTeachingDate(t.teaching_date);
     setSpeaker(t.speaker ?? ''); setSummary(t.summary); setRecordingUrl(t.recording_url ?? ''); setSummaryTab('write');
+    setSeries(t.series ?? ''); setSeriesOrder(t.series_order != null ? String(t.series_order) : '');
     setShowForm(true);
   }
 
@@ -78,6 +82,8 @@ export function TeachingsView({ role }: { role: Role }) {
       speaker: speaker.trim() || null,
       summary: summary.trim(),
       recording_url: recordingUrl.trim() || null,
+      series: series.trim() || null,
+      series_order: series.trim() && seriesOrder.trim() ? Number(seriesOrder) : null,
     };
     if (editing) {
       await dataLayer.updateTeaching(editing.id, input);
@@ -144,6 +150,11 @@ export function TeachingsView({ role }: { role: Role }) {
                     View
                   </Link>
                 </div>
+                {t.series && (
+                  <span className="inline-flex items-center self-start text-[10px] font-semibold uppercase tracking-wide text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full mb-1.5">
+                    {t.series}{t.series_order != null ? ` · Part ${t.series_order}` : ''}
+                  </span>
+                )}
                 <p className="font-semibold text-stone-900 text-sm leading-snug mb-2">{t.title}</p>
                 <p className="text-xs text-stone-400 leading-relaxed mb-4 line-clamp-3 flex-1">{stripMarkdown(t.summary)}</p>
                 {canWrite && (
@@ -245,6 +256,33 @@ export function TeachingsView({ role }: { role: Role }) {
                   placeholder="Zoom cloud recording share link"
                 />
               </FieldRow>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-2">
+                  <FieldRow label="Series (optional)">
+                    <input
+                      type="text"
+                      value={series}
+                      onChange={(e) => setSeries(e.target.value)}
+                      className={inputCls}
+                      placeholder="e.g. Men of Purpose"
+                    />
+                  </FieldRow>
+                </div>
+                <FieldRow label="Part #">
+                  <input
+                    type="number"
+                    min={1}
+                    value={seriesOrder}
+                    onChange={(e) => setSeriesOrder(e.target.value)}
+                    disabled={!series.trim()}
+                    className={`${inputCls} disabled:opacity-50 disabled:cursor-not-allowed`}
+                    placeholder="1"
+                  />
+                </FieldRow>
+              </div>
+              <p className="text-xs text-stone-400 -mt-2.5">
+                Give multi-part teachings the same series name to group them together on /teachings.
+              </p>
               <div className="flex gap-3 pt-2">
                 <button type="submit" disabled={saving} className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
                   {saving ? 'Saving…' : 'Save'}

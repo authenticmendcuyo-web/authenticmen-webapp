@@ -25,7 +25,7 @@ export default function TeachingDetailPage() {
       setLoadState(t ? 'found' : 'not-found');
     });
     dataLayer.listTeachings().then((all) => {
-      setMore(all.filter((t) => t.id !== params.id).slice(0, 2));
+      setMore(all.filter((t) => t.id !== params.id).slice(0, 3));
     });
   }, [params.id]);
 
@@ -128,11 +128,11 @@ export default function TeachingDetailPage() {
 
         {/* More teachings */}
         {more.length > 0 && (
-          <section className="px-6 pb-20 max-w-2xl mx-auto">
+          <section className="px-6 pb-20 max-w-6xl mx-auto">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 mb-4 px-1">
               More recaps
             </p>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {more.map((t) => (
                 <TeachingCard key={t.id} teaching={t} />
               ))}

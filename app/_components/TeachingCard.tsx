@@ -24,6 +24,12 @@ export function TeachingCard({ teaching: t, featured = false }: { teaching: Teac
         </div>
       </div>
 
+      {t.series && (
+        <span className="inline-flex items-center self-start text-[10px] font-semibold uppercase tracking-wide text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full mb-2">
+          {t.series}{t.series_order != null ? ` · Part ${t.series_order}` : ''}
+        </span>
+      )}
+
       <h3 className={`font-serif font-bold text-stone-900 group-hover:text-dc transition-colors leading-snug mb-2.5 ${featured ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>
         {t.title}
       </h3>

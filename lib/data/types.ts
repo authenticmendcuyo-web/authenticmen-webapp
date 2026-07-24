@@ -177,10 +177,12 @@ export type Teaching = {
   speaker: string | null;
   summary: string;       // written recap, may be multiple paragraphs
   recording_url: string | null;
+  series: string | null;       // e.g. "Men of Purpose" — groups multi-part teachings together
+  series_order: number | null; // part number within the series, for ordering
   created_at: string;
 };
 
-export type TeachingInput = Pick<Teaching, 'title' | 'teaching_date' | 'speaker' | 'summary' | 'recording_url'>;
+export type TeachingInput = Pick<Teaching, 'title' | 'teaching_date' | 'speaker' | 'summary' | 'recording_url' | 'series' | 'series_order'>;
 
 // ── Attendance ───────────────────────────────────────────────────────────────────
 
