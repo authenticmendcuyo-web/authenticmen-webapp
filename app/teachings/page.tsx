@@ -89,7 +89,7 @@ export default function TeachingsPage() {
                   <div className="flex items-baseline gap-2 mb-4 px-1">
                     <p className="text-sm font-bold text-stone-700">{group.series}</p>
                     <span className="text-xs font-semibold text-stone-400 shrink-0">
-                      {group.items.length} part{group.items.length !== 1 ? 's' : ''}
+                      ({group.items.length} part{group.items.length !== 1 ? 's' : ''})
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
