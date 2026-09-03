@@ -20,11 +20,38 @@ const TRAINING_OPTIONS: { value: Training; label: string }[] = [
   { value: 'Encounter', label: 'Encounter' },
 ];
 
+const TRUST_SIGNALS = [
+  {
+    text: 'Takes less than 2 minutes',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-3.5 h-3.5">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+      </svg>
+    ),
+  },
+  {
+    text: 'Accessible only to Authentic Men leadership',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-3.5 h-3.5">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+      </svg>
+    ),
+  },
+  {
+    text: 'Your leaders will be able to follow up with you',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-3.5 h-3.5">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+      </svg>
+    ),
+  },
+];
+
 // ─── Primitive components ─────────────────────────────────────────────────────
 
 function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
   return (
-    <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+    <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
       {children}
       {required && <span className="text-red-400 ml-1">*</span>}
     </label>
@@ -35,7 +62,7 @@ function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 placeholder:text-stone-300 text-[15px] transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
+      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-gray-900 placeholder:text-stone-300 text-[15px] transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
     />
   );
 }
@@ -46,7 +73,7 @@ function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { placeho
     <div className="relative">
       <select
         {...rest}
-        className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 text-[15px] transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 appearance-none"
+        className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-gray-900 text-[15px] transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 appearance-none"
       >
         {placeholder && <option value="">{placeholder}</option>}
         {children}
@@ -65,7 +92,7 @@ function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       rows={3}
       {...props}
-      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 placeholder:text-stone-300 text-[15px] transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 resize-none"
+      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-gray-900 placeholder:text-stone-300 text-[15px] transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 resize-none"
     />
   );
 }
@@ -91,8 +118,8 @@ function TrainingsField({ value, onChange, disabled }: {
             aria-pressed={on}
             className={`rounded-xl border py-3 text-sm font-semibold text-center transition-all disabled:opacity-40 ${
               on
-                ? 'border-dc bg-dc text-white shadow-sm shadow-dc/20'
-                : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                ? 'border-gold bg-gold text-stone-950 shadow-sm shadow-gold/25'
+                : 'border-stone-200 bg-white text-gray-600 hover:border-stone-300'
             }`}
           >
             {label}
@@ -103,13 +130,14 @@ function TrainingsField({ value, onChange, disabled }: {
   );
 }
 
-function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
+// A flat section label + rule, not a nested card-in-a-card
+function SectionGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-stone-100 overflow-hidden">
-      <div className="bg-stone-50 px-5 py-3 border-b border-stone-100">
-        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">{title}</span>
-      </div>
-      <div className="bg-white p-5 space-y-4">{children}</div>
+    <div>
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-4 pb-3 border-b border-stone-100">
+        {title}
+      </p>
+      <div className="space-y-4">{children}</div>
     </div>
   );
 }
@@ -123,32 +151,34 @@ function SuccessView({ name, photoPreview, onReset }: {
 }) {
   const firstName = name.split(' ')[0];
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-stone-950">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#0a0f2e]">
 
       {/* Background */}
-      <Image
-        src="/authentic2.jpg"
-        alt=""
-        fill
-        priority
-        className="object-cover object-center opacity-25"
+      <div
+        className="absolute inset-0 opacity-[0.3] pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
+          backgroundSize: '44px 44px',
+          maskImage: 'radial-gradient(ellipse 55% 55% at 50% 40%, black 30%, transparent 85%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 55% 55% at 50% 40%, black 30%, transparent 85%)',
+        }}
       />
-      <div className="absolute inset-0 bg-linear-to-b from-stone-950/70 via-stone-950/60 to-stone-950" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_38%,rgba(245,158,11,0.16),transparent_68%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_38%,rgba(227,168,58,0.14),transparent_68%)]" />
 
       {/* Content */}
       <div className="relative z-10 w-full max-w-sm px-6 py-20 flex flex-col items-center text-center">
 
         {/* Photo ring */}
         <div className="relative mb-8 motion-safe:animate-[scaleIn_0.55s_cubic-bezier(0.34,1.56,0.64,1)]">
-          <div className="absolute -inset-2 rounded-full border border-amber-400/20 motion-safe:animate-ping [animation-duration:2.8s]" />
+          <div className="absolute -inset-2 rounded-full border border-gold/25 motion-safe:animate-ping [animation-duration:2.8s]" />
           {photoPreview ? (
-            <div className="relative w-28 h-28 rounded-full overflow-hidden ring-4 ring-amber-400/70 ring-offset-4 ring-offset-stone-950 shadow-xl shadow-black/40">
+            <div className="relative w-28 h-28 rounded-full overflow-hidden ring-4 ring-gold/70 ring-offset-4 ring-offset-[#0a0f2e] shadow-xl shadow-black/40">
               <Image src={photoPreview} alt={name} fill className="object-cover" unoptimized />
             </div>
           ) : (
-            <div className="w-28 h-28 rounded-full ring-4 ring-amber-400/50 ring-offset-4 ring-offset-stone-950 bg-amber-500/10 flex items-center justify-center">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-10 h-10 text-amber-400">
+            <div className="w-28 h-28 rounded-full ring-4 ring-gold/50 ring-offset-4 ring-offset-[#0a0f2e] bg-gold/10 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-10 h-10 text-gold">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
               </svg>
             </div>
@@ -157,7 +187,7 @@ function SuccessView({ name, photoPreview, onReset }: {
 
         {/* Text */}
         <div className="motion-safe:animate-[fadeUp_0.55s_ease-out_0.2s_backwards]">
-          <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-amber-400/80 mb-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-gold/80 mb-5">
             Welcome to the brotherhood
           </p>
           <h1 className="text-[3.25rem] sm:text-6xl font-serif font-bold text-white leading-none mb-5">
@@ -175,13 +205,13 @@ function SuccessView({ name, photoPreview, onReset }: {
         <div className="w-full flex flex-col gap-3 motion-safe:animate-[fadeUp_0.55s_ease-out_0.38s_backwards]">
           <button
             onClick={onReset}
-            className="w-full bg-white text-stone-900 font-semibold py-3.5 rounded-xl text-sm tracking-wide transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
+            className="w-full bg-gold hover:bg-gold-dark text-stone-950 font-semibold py-3.5 rounded-full text-sm tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0f2e]"
           >
             Register another brother
           </button>
           <Link
             href="/"
-            className="w-full border border-white/12 hover:border-white/25 text-white/60 hover:text-white/90 font-medium py-3.5 rounded-xl text-sm transition-colors text-center"
+            className="w-full border border-white/12 hover:border-white/25 text-white/60 hover:text-white/90 font-medium py-3.5 rounded-full text-sm transition-colors text-center"
           >
             Back to home
           </Link>
@@ -321,15 +351,21 @@ export default function RegisterPage() {
     <div className="min-h-screen flex flex-col lg:flex-row">
 
       {/* ── Left panel — branding ─────────────────────────────────────────── */}
-      <aside className="hidden lg:flex lg:w-[42%] xl:w-[38%] bg-stone-950 flex-col justify-between p-12 xl:p-14 sticky top-0 h-screen overflow-hidden">
+      <aside className="hidden lg:flex lg:w-[42%] xl:w-[38%] bg-[#0a0f2e] flex-col justify-between p-12 xl:p-14 sticky top-0 h-screen overflow-hidden">
 
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <Image src="/authentic2.jpg" alt="" fill className="object-cover opacity-[0.07]" />
-          <div className="absolute inset-0 bg-linear-to-b from-stone-950/80 via-stone-950/70 to-stone-950" />
-        </div>
-        <div className="absolute inset-y-0 right-0 w-px bg-linear-to-b from-transparent via-amber-500/20 to-transparent" />
-        <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-amber-500/5 blur-3xl" />
-        <div className="absolute -bottom-20 -right-12 w-52 h-52 rounded-full bg-dc/6 blur-3xl" />
+        <div
+          className="absolute inset-0 opacity-[0.3] pointer-events-none"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+            maskImage: 'radial-gradient(ellipse 75% 65% at 30% 40%, black 30%, transparent 85%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 30% 40%, black 30%, transparent 85%)',
+          }}
+        />
+        <div className="absolute inset-y-0 right-0 w-px bg-linear-to-b from-transparent via-gold/20 to-transparent pointer-events-none" />
+        <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-dc/12 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -right-12 w-52 h-52 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
 
         {/* Logo */}
         <div className="relative">
@@ -338,7 +374,7 @@ export default function RegisterPage() {
               <Image src="/dclogo.png" alt="Dominion City" width={24} height={24} className="object-contain" />
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500 leading-none mb-0.5">Dominion City Uyo</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-white/40 leading-none mb-0.5">Dominion City Akwa Ibom</p>
               <span className="text-sm font-serif font-bold text-white leading-none">Authentic Men</span>
             </div>
           </Link>
@@ -346,17 +382,17 @@ export default function RegisterPage() {
 
         {/* Hero text */}
         <div className="relative flex-1 flex flex-col justify-center py-16">
-          <div className="font-serif text-[8.5rem] xl:text-[10rem] font-bold leading-none text-white/4 select-none mb-6 -ml-2">
+          <div className="font-serif text-[8.5rem] xl:text-[10rem] font-bold leading-none text-white/[0.04] select-none mb-6 -ml-2">
             27
           </div>
           <div className="-mt-20 relative">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-500/70 mb-5">Proverbs 27:17</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold mb-5">Proverbs 27:17</p>
             <h1 className="font-serif text-3xl xl:text-4xl font-bold text-white leading-[1.22] mb-6">
               Iron sharpens iron,<br />
               and one man<br />
               sharpens another.
             </h1>
-            <p className="text-stone-400 text-[13.5px] leading-relaxed max-w-xs">
+            <p className="text-white/50 text-[13.5px] leading-relaxed max-w-xs">
               Add your name to the official Authentic Men register. Your leaders want to know
               who you are and walk this journey with you.
             </p>
@@ -365,14 +401,12 @@ export default function RegisterPage() {
 
         {/* Trust signals */}
         <div className="relative space-y-3.5">
-          {[
-            { icon: '⏱', text: 'Takes less than 2 minutes' },
-            { icon: '🔒', text: 'Accessible only to Authentic Men leadership' },
-            { icon: '🤝', text: 'Your leaders will be able to follow up with you' },
-          ].map(({ icon, text }) => (
+          {TRUST_SIGNALS.map(({ icon, text }) => (
             <div key={text} className="flex items-center gap-3">
-              <span className="text-base select-none">{icon}</span>
-              <span className="text-stone-400 text-xs leading-relaxed">{text}</span>
+              <span className="shrink-0 w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gold">
+                {icon}
+              </span>
+              <span className="text-white/55 text-xs leading-relaxed">{text}</span>
             </div>
           ))}
         </div>
@@ -382,13 +416,13 @@ export default function RegisterPage() {
       <main className="flex-1 flex flex-col bg-[#fafaf9]">
 
         {/* Mobile header */}
-        <div className="lg:hidden bg-stone-950 px-5 py-4 flex items-center justify-between">
+        <div className="lg:hidden bg-[#0a0f2e] px-5 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center ring-1 ring-white/10">
               <Image src="/dclogo.png" alt="Dominion City" width={20} height={20} className="object-contain" />
             </div>
             <div>
-              <p className="text-[9px] uppercase tracking-widest text-stone-500 leading-none mb-0.5">Dominion City Uyo</p>
+              <p className="text-[9px] uppercase tracking-widest text-white/40 leading-none mb-0.5">Dominion City Akwa Ibom</p>
               <span className="text-xs font-serif font-bold text-white leading-none">Authentic Men</span>
             </div>
           </Link>
@@ -399,11 +433,11 @@ export default function RegisterPage() {
 
           {/* Page heading */}
           <div className="mb-7">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-dc mb-2">Member registration</p>
-            <h2 className="text-[1.85rem] font-serif font-bold text-stone-900 leading-tight">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gold mb-2">Member registration</p>
+            <h2 className="text-[1.85rem] font-serif font-bold text-gray-900 leading-tight">
               Your details
             </h2>
-            <p className="text-stone-400 text-[13px] mt-1">
+            <p className="text-gray-600 text-[13px] mt-1">
               Fields marked <span className="text-red-400 font-semibold">*</span> are required.
             </p>
           </div>
@@ -418,7 +452,7 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-7">
 
             {/* Honeypot */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
@@ -435,7 +469,7 @@ export default function RegisterPage() {
             />
 
             {/* ── Contact ── */}
-            <SectionCard title="Contact">
+            <SectionGroup title="Contact">
               <div>
                 <FieldLabel required>Full name</FieldLabel>
                 <Input name="fullName" type="text" placeholder="Chukwuemeka Obi" autoComplete="name" required disabled={busy} />
@@ -454,10 +488,10 @@ export default function RegisterPage() {
                 <FieldLabel>Area / Zone</FieldLabel>
                 <Input name="area" type="text" placeholder="e.g. Uyo Central, Ewet Housing…" disabled={busy} />
               </div>
-            </SectionCard>
+            </SectionGroup>
 
             {/* ── Personal ── */}
-            <SectionCard title="Personal">
+            <SectionGroup title="Personal">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <FieldLabel>Date of birth</FieldLabel>
@@ -493,7 +527,7 @@ export default function RegisterPage() {
                       name="anniversary"
                       type="date"
                       disabled={busy}
-                      className="flex-1 min-w-0 h-12.5 rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
+                      className="flex-1 min-w-0 h-12.5 rounded-xl border border-stone-200 bg-white px-4 py-3 text-gray-900 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10 disabled:opacity-50 disabled:bg-stone-50"
                     />
                   </div>
                 </div>
@@ -513,13 +547,13 @@ export default function RegisterPage() {
                   </Select>
                 </div>
               </div>
-            </SectionCard>
+            </SectionGroup>
 
             {/* ── Church ── */}
-            <SectionCard title="Church">
+            <SectionGroup title="Church">
               <div>
                 <FieldLabel>Dominion City trainings completed</FieldLabel>
-                <p className="text-stone-400 text-[12px] mb-3 -mt-1">Select any that apply — it&rsquo;s fine if you haven&rsquo;t done any yet.</p>
+                <p className="text-gray-600 text-[12px] mb-3 -mt-1">Select any that apply, it&rsquo;s fine if you haven&rsquo;t done any yet.</p>
                 <TrainingsField value={trainings} onChange={setTrainings} disabled={busy} />
               </div>
               <div>
@@ -528,10 +562,10 @@ export default function RegisterPage() {
                   {DEPT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                 </Select>
               </div>
-            </SectionCard>
+            </SectionGroup>
 
             {/* ── Work ── */}
-            <SectionCard title="Work & Business">
+            <SectionGroup title="Work & Business">
               <div>
                 <FieldLabel>Occupation</FieldLabel>
                 <Input name="occupation" type="text" placeholder="e.g. Engineer, Teacher, Businessman…" disabled={busy} />
@@ -544,26 +578,30 @@ export default function RegisterPage() {
                 <FieldLabel>Services or products offered</FieldLabel>
                 <Textarea name="businessServices" placeholder="e.g. Wedding cakes and pastries, Tax consulting, Phone repairs…" disabled={busy} />
               </div>
-            </SectionCard>
+            </SectionGroup>
 
             {/* ── Access code ── */}
-            <div className={`rounded-2xl border overflow-hidden transition-colors ${codeValid ? 'border-emerald-200' : 'border-stone-100'}`}>
-              <div className={`px-5 py-3 border-b transition-colors ${codeValid ? 'bg-emerald-50 border-emerald-100' : 'bg-stone-50 border-stone-100'}`}>
-                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">Access code</span>
-              </div>
-              <div className={`p-5 transition-colors ${codeValid ? 'bg-emerald-50/30' : 'bg-white'}`}>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-4 pb-3 border-b border-stone-100">
+                Access code
+              </p>
+              <div
+                className={`rounded-xl border p-4 transition-colors ${
+                  codeValid ? 'border-emerald-200 bg-emerald-50/40' : 'border-stone-200 bg-white'
+                }`}
+              >
                 <div className="flex items-center gap-2 mb-3">
                   {codeValid ? (
                     <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-emerald-500 shrink-0">
                       <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" />
                     </svg>
                   ) : (
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-stone-400 shrink-0">
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-gray-500 shrink-0">
                       <path fillRule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clipRule="evenodd" />
                     </svg>
                   )}
-                  <span className={`text-[12.5px] font-semibold ${codeValid ? 'text-emerald-700' : 'text-stone-500'}`}>
-                    {codeValid ? 'Access granted — you\'re good to go' : 'Enter the access code shared by your coordinator'}
+                  <span className={`text-[12.5px] font-semibold ${codeValid ? 'text-emerald-700' : 'text-gray-600'}`}>
+                    {codeValid ? 'Access granted, you\'re good to go' : 'Enter the access code shared by your coordinator'}
                   </span>
                 </div>
                 <input
@@ -573,7 +611,7 @@ export default function RegisterPage() {
                   placeholder="Access code"
                   autoComplete="off"
                   spellCheck={false}
-                  className={`w-full rounded-xl border px-4 py-3 text-stone-900 placeholder:text-stone-300 text-[15px] font-mono transition-all focus:outline-none focus:ring-2 ${
+                  className={`w-full rounded-xl border px-4 py-3 text-gray-900 placeholder:text-stone-300 text-[15px] font-mono transition-all focus:outline-none focus:ring-2 ${
                     codeValid
                       ? 'border-emerald-300 bg-white focus:border-emerald-400 focus:ring-emerald-200/50'
                       : 'border-stone-200 bg-white focus:border-dc focus:ring-dc/10'
@@ -586,7 +624,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={busy || photoUploading || !codeValid}
-              className="w-full bg-dc hover:bg-dc-dark cursor-pointer text-white font-semibold py-4 rounded-xl text-[14px] tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-dc focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md shadow-dc/15"
+              className="w-full bg-gold hover:bg-gold-dark cursor-pointer text-stone-950 font-semibold py-4 rounded-full text-[14px] tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md shadow-gold/20"
             >
               {busy ? (
                 <>

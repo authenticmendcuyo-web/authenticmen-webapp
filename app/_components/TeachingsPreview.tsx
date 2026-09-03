@@ -1,58 +1,102 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { dataLayer, type Teaching } from '@/lib/data';
 import Reveal from './Reveal';
 import { TeachingCard } from './TeachingCard';
 
-const PREVIEW_COUNT = 3;
+const PREVIEW_COUNT = 6;
+const STEP_MS = 5000;
 
 export default function TeachingsPreview() {
   const [teachings, setTeachings] = useState<Teaching[]>([]);
   const [loading, setLoading] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     dataLayer.listTeachings().then(setTeachings).finally(() => setLoading(false));
   }, []);
+
+  // Holds each card for STEP_MS, then scrolls smoothly to the next one —
+  // a deliberate step, not a continuous drift. Loops back to the start once
+  // it reaches the end.
+  useEffect(() => {
+    if (loading || paused || teachings.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const id = setInterval(() => {
+      const el = trackRef.current;
+      const card = el?.children[0] as HTMLElement | undefined;
+      if (!el || !card) return;
+
+      const step = card.getBoundingClientRect().width + 20; // + the track's gap
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: 'smooth' });
+    }, STEP_MS);
+    return () => clearInterval(id);
+  }, [loading, paused, teachings.length]);
 
   if (!loading && teachings.length === 0) return null;
 
   const preview = teachings.slice(0, PREVIEW_COUNT);
 
   return (
-    <section className="px-6 py-24 max-w-6xl mx-auto">
-      <Reveal className="text-center mb-14">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-dc mb-3">
-          Daily 4am teaching
-        </p>
-        <h2 className="text-3xl md:text-4xl font-serif font-bold text-stone-900 leading-tight">
+    <section className="relative overflow-hidden bg-[#0a0f2e] py-24">
+      {/* Same grid texture as the hero / pillars / footer, so the page
+          reads as one system, not a patchwork of sections */}
+      <div
+        className="absolute inset-0 opacity-[0.25] pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
+          backgroundSize: '44px 44px',
+          maskImage: 'radial-gradient(ellipse 70% 70% at 50% 30%, black 30%, transparent 85%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 70% at 50% 30%, black 30%, transparent 85%)',
+        }}
+      />
+
+      <Reveal className="relative px-6 max-w-6xl mx-auto mb-10">
+        <h2 className="text-3xl md:text-4xl font-serif font-bold text-white leading-tight">
           Teaching recaps
         </h2>
-        <p className="text-stone-400 mt-4 max-w-md mx-auto text-[15px]">
-          Missed the call? Read what was shared — no sign-in required.
+        <p className="text-white/50 mt-3 text-[15px] max-w-md">
+          Missed the call? Read what was shared. No sign-in required.
         </p>
       </Reveal>
 
       {loading ? (
-        <div className="grid sm:grid-cols-3 gap-5">
-          {Array.from({ length: PREVIEW_COUNT }).map((_, i) => (
-            <div key={i} className="h-48 rounded-2xl bg-stone-100 animate-pulse" />
+        <div className="relative px-6 grid sm:grid-cols-3 gap-5 max-w-6xl mx-auto">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-60 rounded-2xl bg-white/5 animate-pulse" />
           ))}
         </div>
       ) : (
         <>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {preview.map((t, i) => (
-              <Reveal key={t.id} delay={i * 80} className="h-full">
-                <TeachingCard teaching={t} />
-              </Reveal>
-            ))}
+          {/* Kept inside the same max-w-6xl column as the rest of the page —
+              it scrolls, it doesn't bleed past the site's reading width */}
+          <div
+            className="relative max-w-6xl mx-auto px-6"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
+            <div
+              ref={trackRef}
+              className="flex items-start gap-5 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {preview.map((t) => (
+                <div key={t.id} className="shrink-0 w-72 sm:w-80 snap-start">
+                  <TeachingCard teaching={t} dense />
+                </div>
+              ))}
+            </div>
           </div>
-          <Reveal delay={200} className="text-center mt-10">
+
+          <Reveal delay={150} className="relative px-6 max-w-6xl mx-auto mt-8 text-right">
             <Link
               href="/teachings"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-dc hover:text-dc-dark transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-dark transition-colors"
             >
               Read all teachings
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">

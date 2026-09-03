@@ -184,6 +184,23 @@ export type Teaching = {
 
 export type TeachingInput = Pick<Teaching, 'title' | 'teaching_date' | 'speaker' | 'summary' | 'recording_url' | 'series' | 'series_order'>;
 
+// ── Prayer & testimony ──────────────────────────────────────────────────────────
+// Public submissions to the pastoral team. Public insert only, no public read —
+// same shape as feedback_responses.
+
+export type PrayerRequestType = 'prayer' | 'testimony';
+
+export type PrayerRequestInput = {
+  type: PrayerRequestType;
+  fullName: string;
+  email?: string;
+  phone?: string;
+  branch?: string;      // one of the 8 DC Akwa Ibom assemblies, optional
+  message: string;
+  shareTestimony?: boolean; // only meaningful when type === 'testimony'
+  website?: string;     // honeypot
+};
+
 // ── Attendance ───────────────────────────────────────────────────────────────────
 
 export type AttendanceStatus = 'present' | 'absent' | 'excused';
@@ -288,6 +305,9 @@ export interface DataLayer {
   getFeedbackForm(id: string): Promise<FeedbackForm | null>;
   listFeedbackResponses(formId: string): Promise<FeedbackResponse[]>;
   submitFeedbackResponse(formId: string, input: { name?: string; message: string; rating?: number }): Promise<{ ok: boolean; error?: string }>;
+
+  // Prayer & testimony — public submit only, no public read
+  submitPrayerRequest(input: PrayerRequestInput): Promise<{ ok: boolean; error?: string }>;
 
   // Photo gallery — public read, coordinator+ upload/delete
   listGalleryPhotos(): Promise<GalleryPhoto[]>;

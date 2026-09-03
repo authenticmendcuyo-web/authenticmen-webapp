@@ -74,7 +74,7 @@ export default function UpcomingEvents() {
 
   return (
     <>
-      <section className="bg-stone-950 px-6 py-24">
+      <section className="bg-[#0a0f2e] px-6 py-24">
         <div className="max-w-6xl mx-auto">
 
           {/* Header */}

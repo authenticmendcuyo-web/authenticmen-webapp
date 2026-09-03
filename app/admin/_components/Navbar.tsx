@@ -64,7 +64,7 @@ const AdminNavbar = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
           <input
             type="text"
             placeholder="Search the register…"
-            className="pl-9 pr-4 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl w-48 lg:w-64 focus:outline-none focus:border-amber-400 text-stone-800 placeholder:text-stone-400"
+            className="pl-9 pr-4 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl w-48 lg:w-64 focus:outline-none focus:border-gold text-stone-800 placeholder:text-stone-400"
           />
         </div>
 
@@ -84,7 +84,7 @@ const AdminNavbar = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
                 {profile ? `${profile.firstName} ${profile.lastName}` : 'Loading…'}
               </p>
               <p className="text-xs text-stone-400 truncate mt-0.5">{profile?.email ?? ''}</p>
-              {role && <p className="text-[11px] text-amber-700 mt-1">{roleLabels[role]}</p>}
+              {role && <p className="text-[11px] text-gold-dark mt-1">{roleLabels[role]}</p>}
             </div>
 
             <DropdownMenuItem className="gap-2 mt-1" onClick={() => (window.location.href = '/admin/profile')}>

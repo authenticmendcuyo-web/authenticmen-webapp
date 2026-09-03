@@ -82,12 +82,12 @@ export default function ProjectDetailPage() {
         <div className="flex-1 flex items-center justify-center px-6">
           <div className="text-center max-w-sm">
             <div className="w-14 h-14 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-6 h-6 text-stone-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-6 h-6 text-gray-600">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
               </svg>
             </div>
-            <h1 className="text-xl font-serif font-bold text-stone-900 mb-2">Project not found</h1>
-            <p className="text-stone-400 text-sm mb-6">This project may have been removed or the link is incorrect.</p>
+            <h1 className="text-xl font-serif font-bold text-gray-900 mb-2">Project not found</h1>
+            <p className="text-gray-600 text-sm mb-6">This project may have been removed or the link is incorrect.</p>
             <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-dc hover:text-dc-dark transition-colors">
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                 <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
@@ -106,7 +106,7 @@ export default function ProjectDetailPage() {
   const hasImage = Boolean(project.image_url);
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 antialiased">
+    <div className="min-h-screen flex flex-col bg-stone-50 text-gray-900 antialiased">
       <SiteHeader />
 
       <main className="flex-1">
@@ -188,7 +188,7 @@ export default function ProjectDetailPage() {
 
           {/* Description */}
           <div className="prose prose-stone prose-sm md:prose-base max-w-none mb-12">
-            <p className="text-stone-600 leading-relaxed whitespace-pre-line text-[15px]">
+            <p className="text-gray-600 leading-relaxed whitespace-pre-line text-[15px]">
               {project.description}
             </p>
           </div>

@@ -68,8 +68,8 @@ export default function FeedbackFormPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50 px-6">
         <div className="text-center max-w-md">
-          <h1 className="text-xl font-serif font-bold text-stone-900 mb-2">Form not found</h1>
-          <p className="text-stone-400 text-sm mb-6">This feedback link is no longer active or doesn&rsquo;t exist.</p>
+          <h1 className="text-xl font-serif font-bold text-gray-900 mb-2">Form not found</h1>
+          <p className="text-gray-600 text-sm mb-6">This feedback link is no longer active or doesn&rsquo;t exist.</p>
           <Link href="/" className="text-sm font-semibold text-dc hover:text-dc-dark transition-colors">
             Back to home
           </Link>
@@ -86,10 +86,10 @@ export default function FeedbackFormPage() {
             <Image src="/dclogo.png" alt="Authentic Men" width={36} height={36} className="object-contain" />
           </div>
           <div className="text-center">
-            <p className="text-xs uppercase tracking-widest text-stone-400 leading-none mb-1">
+            <p className="text-xs uppercase tracking-widest text-gray-600 leading-none mb-1">
               Dominion City Uyo
             </p>
-            <p className="text-base font-bold text-stone-900 leading-none">Authentic Men</p>
+            <p className="text-base font-bold text-gray-900 leading-none">Authentic Men</p>
           </div>
         </div>
 
@@ -102,19 +102,19 @@ export default function FeedbackFormPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                 </svg>
               </div>
-              <h1 className="text-xl font-serif font-bold text-stone-900 mb-2">Thank you</h1>
-              <p className="text-stone-400 text-sm leading-relaxed">
+              <h1 className="text-xl font-serif font-bold text-gray-900 mb-2">Thank you</h1>
+              <p className="text-gray-600 text-sm leading-relaxed">
                 Your feedback on &ldquo;{form?.title}&rdquo; has been received.
               </p>
             </div>
           ) : (
             <>
               <p className="text-xs font-bold uppercase tracking-widest text-dc mb-2">Feedback</p>
-              <h1 className="text-xl font-bold text-stone-900 mb-1">{form?.title}</h1>
+              <h1 className="text-xl font-bold text-gray-900 mb-1">{form?.title}</h1>
               {form?.meeting_date && (
-                <p className="text-sm text-stone-500 mb-1">{formatMeetingDate(form.meeting_date)}</p>
+                <p className="text-sm text-gray-600 mb-1">{formatMeetingDate(form.meeting_date)}</p>
               )}
-              <p className="text-sm text-stone-400 mb-6">We&rsquo;d love to hear your thoughts.</p>
+              <p className="text-sm text-gray-600 mb-6">We&rsquo;d love to hear your thoughts.</p>
 
               {error && (
                 <div className="mb-5 px-3 py-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
@@ -124,7 +124,7 @@ export default function FeedbackFormPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                     How was the meeting? <span className="text-red-400">*</span>
                   </label>
                   <div className="flex items-center gap-1.5" onMouseLeave={() => setHoverRating(0)}>
@@ -152,12 +152,12 @@ export default function FeedbackFormPage() {
                       );
                     })}
                     {rating > 0 && (
-                      <span className="ml-2 text-sm font-semibold text-stone-500">{rating}/5</span>
+                      <span className="ml-2 text-sm font-semibold text-gray-600">{rating}/5</span>
                     )}
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
                     Your feedback <span className="text-red-400">*</span>
                   </label>
                   <textarea
@@ -167,11 +167,11 @@ export default function FeedbackFormPage() {
                     rows={4}
                     placeholder="Share your thoughts…"
                     disabled={formState === 'submitting'}
-                    className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-stone-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50 resize-none"
+                    className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-gray-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50 resize-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
                     Your name (optional)
                   </label>
                   <input
@@ -180,7 +180,7 @@ export default function FeedbackFormPage() {
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Chukwuemeka Obi"
                     disabled={formState === 'submitting'}
-                    className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-stone-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50"
+                    className="w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-gray-900 placeholder:text-stone-300 text-base transition-all focus:bg-white focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/15 disabled:opacity-50"
                   />
                 </div>
                 <button

@@ -23,14 +23,11 @@ export default function PhotoGallerySection() {
   
   return (
     <section className="px-6 py-24 max-w-6xl mx-auto">
-      <Reveal className="text-center mb-14">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-dc mb-3">
-          Moments together
-        </p>
-        <h2 className="text-3xl md:text-4xl font-serif font-bold text-stone-900 leading-tight">
+      <Reveal className="mb-14">
+        <h2 className="text-3xl md:text-4xl font-serif font-bold text-gray-900 leading-tight">
           Photo gallery
         </h2>
-        <p className="text-stone-400 mt-4 max-w-md mx-auto text-[15px]">
+        <p className="text-gray-600 mt-3 max-w-md text-[15px]">
           A look at Authentic Men in worship, fellowship, and life together.
         </p>
       </Reveal>
@@ -44,12 +41,12 @@ export default function PhotoGallerySection() {
       ) : (
         <>
           <Reveal delay={150}>
-            <PhotoGallery images={preview} />
+            <PhotoGallery images={preview} layout="bento8" />
           </Reveal>
-          <Reveal delay={200} className="text-center mt-10">
+          <Reveal delay={200} className="text-right mt-10">
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-dc hover:text-dc-dark transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-gold-dark transition-colors"
             >
               View the full gallery
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">

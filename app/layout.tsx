@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { Sora, Poppins } from "next/font/google";
+import { DM_Sans, Geist } from "next/font/google";
 import "./globals.css";
 
-const sora = Sora({
+const dmSans = DM_Sans({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
 });
 
-const poppins = Poppins({
+const geist = Geist({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -25,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${sora.variable} ${poppins.variable} h-full antialiased`}>
+    <html lang="en" className={`${dmSans.variable} ${geist.variable} h-full antialiased`}>
       <body className="min-h-full bg-stone-50 text-stone-900">{children}</body>
     </html>
   );

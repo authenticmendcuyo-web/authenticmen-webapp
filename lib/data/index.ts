@@ -8,6 +8,7 @@ export type {
   FeedbackForm, FeedbackFormWithCount, FeedbackResponse,
   GalleryPhoto,
   Teaching, TeachingInput,
+  PrayerRequestType, PrayerRequestInput,
 } from './types';
 
 export { dataLayer } from './active';

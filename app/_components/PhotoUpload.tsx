@@ -53,7 +53,7 @@ export function PhotoUpload({
   return (
     <div className="rounded-2xl border border-stone-100 overflow-hidden">
       <div className="bg-stone-50 px-5 py-3 border-b border-stone-100">
-        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">
+        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-600">
           {label} {required && <span className="text-red-400 ml-0.5">*</span>}
         </span>
       </div>
@@ -107,7 +107,7 @@ export function PhotoUpload({
                 ? 'border-dc bg-dc/5 scale-105'
                 : 'border-stone-200 bg-stone-50 group-hover:border-stone-300 group-hover:bg-stone-100'
             }`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.25} className={`w-9 h-9 transition-colors ${hasError ? 'text-red-300' : 'text-stone-300 group-hover:text-stone-400'}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.25} className={`w-9 h-9 transition-colors ${hasError ? 'text-red-300' : 'text-stone-300 group-hover:text-gray-600'}`}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
               </svg>
             </div>
@@ -123,14 +123,14 @@ export function PhotoUpload({
           >
             {uploading ? 'Uploading…' : preview ? 'Change photo' : `Upload ${label.toLowerCase()}`}
           </button>
-          <p className={`text-xs mt-0.5 ${hasError ? 'text-red-500 font-medium' : 'text-stone-400'}`}>
+          <p className={`text-xs mt-0.5 ${hasError ? 'text-red-500 font-medium' : 'text-gray-600'}`}>
             {hasError
               ? photoError
               : uploading
               ? 'Saving your photo…'
               : uploaded
               ? 'Photo saved ✓'
-              : <>JPEG, PNG or WebP · <span className="font-semibold text-stone-500">max 5 MB</span>{required ? ' · required' : ''}</>}
+              : <>JPEG, PNG or WebP · <span className="font-semibold text-gray-600">max 5 MB</span>{required ? ' · required' : ''}</>}
           </p>
         </div>
 

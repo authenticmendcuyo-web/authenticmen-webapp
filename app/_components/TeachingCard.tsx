@@ -1,40 +1,55 @@
 import Link from 'next/link';
-import { BookOpen } from 'lucide-react';
 import type { Teaching } from '@/lib/data';
 import { formatTeachingDate, teachingExcerpt, readMinutes } from '@/lib/teachings';
 
-export function TeachingCard({ teaching: t, featured = false }: { teaching: Teaching; featured?: boolean }) {
+export function TeachingCard({
+  teaching: t,
+  featured = false,
+  dense = false,
+}: {
+  teaching: Teaching;
+  featured?: boolean;
+  dense?: boolean;
+}) {
   return (
     <Link
       href={`/teachings/${t.id}`}
-      className={`group flex flex-col h-full bg-white rounded-2xl border border-stone-100 hover:border-stone-200 hover:shadow-lg hover:shadow-stone-200/40 transition-all duration-300 ${
-        featured ? 'p-8 sm:p-10' : 'p-6 sm:p-7'
+      className={`group relative flex flex-col overflow-hidden bg-white rounded-2xl border border-stone-100 hover:border-stone-200 hover:shadow-lg hover:shadow-stone-200/40 hover:-translate-y-0.5 transition-all duration-300 ${
+        featured ? 'h-full p-8 sm:p-10' : dense ? 'h-68 p-6' : 'h-full p-6 sm:p-7'
       }`}
     >
-      <div className="flex items-center gap-3 mb-4">
-        <div className={`shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center ${featured ? 'w-11 h-11' : 'w-9 h-9'}`}>
-          <BookOpen className={featured ? 'w-5 h-5' : 'w-4 h-4'} />
-        </div>
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-stone-500 truncate">
-            {formatTeachingDate(t.teaching_date, 'short')}
-            {t.speaker && <span className="text-stone-400"> &middot; {t.speaker}</span>}
-          </p>
-          <p className="text-[11px] text-stone-400">{readMinutes(t.summary)} min read</p>
-        </div>
+      {/* Top accent — same language as the core-values cards */}
+      <div className="absolute top-0 left-6 w-8 h-0.75 bg-gold/70 group-hover:w-14 transition-all duration-300" />
+
+      <div className="flex items-center gap-2.5 mb-3">
+        <span className="shrink-0 w-7 h-7 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center text-gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-3.5 h-3.5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+          </svg>
+        </span>
+        <p className="text-xs font-semibold text-gray-500">
+          {formatTeachingDate(t.teaching_date, 'short')}
+          {t.speaker && <span> &middot; {t.speaker}</span>}
+          {!dense && <span className="text-gray-400"> &middot; {readMinutes(t.summary)} min read</span>}
+        </p>
       </div>
 
-      {t.series && (
-        <span className="inline-flex items-center self-start text-[10px] font-semibold uppercase tracking-wide text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full mb-2">
-          {t.series}{t.series_order != null ? ` · Part ${t.series_order}` : ''}
-        </span>
+      {t.series && !dense && (
+        <p className="text-[12.5px] italic text-gray-400 mb-2">
+          {t.series}
+          {t.series_order != null ? ` · Part ${t.series_order}` : ''}
+        </p>
       )}
 
-      <h3 className={`font-serif font-bold text-stone-900 group-hover:text-dc transition-colors leading-snug mb-2.5 ${featured ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>
+      <h3
+        className={`font-serif font-bold text-gray-900 group-hover:text-dc transition-colors leading-snug mb-2.5 ${
+          featured ? 'text-2xl sm:text-3xl' : dense ? 'text-lg line-clamp-2' : 'text-lg'
+        }`}
+      >
         {t.title}
       </h3>
 
-      <p className={`text-stone-500 leading-relaxed ${featured ? 'text-[15px] line-clamp-4' : 'text-sm line-clamp-3'}`}>
+      <p className={`text-gray-600 leading-relaxed text-sm line-clamp-3 ${featured ? 'text-[15px] line-clamp-4' : ''}`}>
         {teachingExcerpt(t.summary, featured ? 320 : 140)}
       </p>
 

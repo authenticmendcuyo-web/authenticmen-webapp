@@ -34,8 +34,8 @@ export default function EventDetailPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50 px-6">
         <div className="text-center max-w-sm">
-          <h1 className="text-xl font-serif font-bold text-stone-900 mb-2">Event not found</h1>
-          <p className="text-stone-400 text-sm mb-6">This event may have been removed.</p>
+          <h1 className="text-xl font-serif font-bold text-gray-900 mb-2">Event not found</h1>
+          <p className="text-gray-600 text-sm mb-6">This event may have been removed.</p>
           <Link href="/" className="text-sm font-semibold text-dc hover:text-dc-dark transition-colors">
             Back to home
           </Link>

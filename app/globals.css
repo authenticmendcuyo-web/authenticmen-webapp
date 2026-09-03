@@ -11,6 +11,9 @@
   --color-dc-dark:  #152a9e;
   --color-dc-muted: #e8edfa;
   --color-dc-light: #5b7cfa; /* lifted lightness of --color-dc, for accents on dark surfaces */
+
+  --color-gold:      #e3a83a;
+  --color-gold-dark: #c48f2a; /* hover state */
 }
 
 @keyframes fadeIn {
@@ -26,4 +29,9 @@
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blink {
+  0%, 49%  { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }

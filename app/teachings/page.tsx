@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BookOpen } from 'lucide-react';
 import { dataLayer, type Teaching } from '@/lib/data';
 import SiteHeader from '../_components/SiteHeader';
 import SiteFooter from '../_components/SiteFooter';
+import PageHero from '../_components/PageHero';
 import Reveal from '../_components/Reveal';
 import { TeachingCard } from '../_components/TeachingCard';
 
@@ -44,29 +44,17 @@ export default function TeachingsPage() {
     });
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 antialiased">
+    <div className="min-h-screen flex flex-col bg-stone-50 text-gray-900 antialiased">
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Hero band */}
-        <div className="relative bg-stone-950 px-6 pt-20 pb-16 overflow-hidden">
-          <div className="pointer-events-none absolute top-0 right-0 w-80 h-80 rounded-full bg-amber-500/6 blur-3xl" />
-          <Reveal className="relative max-w-3xl mx-auto text-center">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/20 flex items-center justify-center mx-auto mb-6">
-              <BookOpen className="w-5 h-5 text-amber-400" />
-            </div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400/90 mb-3">
-              Daily 4am teaching
-            </p>
-            <h1 className="text-4xl md:text-5xl font-serif font-bold text-white leading-tight">
-              Teaching recaps
-            </h1>
-            <p className="text-white/60 mt-4 max-w-md mx-auto text-[15px] leading-relaxed">
-              Missed the call? Here&rsquo;s a written recap of what was shared —
-              for every brother, whether you joined or not.
-            </p>
-          </Reveal>
-        </div>
+        <PageHero
+          eyebrow="Daily 4am teaching"
+          title="Teaching recaps."
+          subtitle="Missed the call? Here's a written recap of what was shared, for every brother, whether you joined or not."
+          image="/authenticmen16.jpg"
+          imageAlt="Pastor Emeka teaching at the daily 4am call"
+        />
 
         <section className="px-6 py-16 md:py-20 max-w-6xl mx-auto">
           {loading ? (
@@ -77,19 +65,19 @@ export default function TeachingsPage() {
               ))}
             </div>
           ) : teachings.length === 0 ? (
-            <p className="text-center text-stone-400 text-sm py-10">No teachings posted yet — check back soon.</p>
+            <p className="text-center text-gray-600 text-sm py-10">No teachings posted yet — check back soon.</p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-12">
               <Reveal className="max-w-3xl mx-auto">
                 <TeachingCard teaching={featured} featured />
               </Reveal>
 
               {seriesGroups.map((group) => (
-                <div key={group.series} className="pt-2">
-                  <div className="flex items-baseline gap-2 mb-4 px-1">
-                    <p className="text-sm font-bold text-stone-700">{group.series}</p>
-                    <span className="text-xs font-semibold text-stone-400 shrink-0">
-                      ({group.items.length} part{group.items.length !== 1 ? 's' : ''})
+                <div key={group.series}>
+                  <div className="flex items-baseline gap-2 mb-5 px-1">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">{group.series}</p>
+                    <span className="text-xs font-semibold text-gray-400 shrink-0">
+                      {group.items.length} part{group.items.length !== 1 ? 's' : ''}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
@@ -103,8 +91,8 @@ export default function TeachingsPage() {
               ))}
 
               {standalone.length > 0 && (
-                <div className="pt-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 mb-4 px-1">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-5 px-1">
                     More recaps
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">

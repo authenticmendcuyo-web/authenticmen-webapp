@@ -2,7 +2,7 @@ import type {
   DataLayer, Member, Profile, RegisterInput,
   Contribution, ContributionEvent, AttendanceSession, AttendanceRecord,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
-  Teaching,
+  Teaching, PrayerRequestInput,
 } from './types';
 
 const today = new Date().toISOString().split('T')[0];
@@ -639,10 +639,17 @@ export const mockDataLayer: DataLayer = {
     return { ok: true };
   },
 
+  async submitPrayerRequest(input: PrayerRequestInput) {
+    if (input.website) return { ok: true };
+    if (!input.fullName?.trim()) return { ok: false, error: 'Full name is required.' };
+    if (!input.message?.trim()) return { ok: false, error: 'Please share what\'s on your heart.' };
+    return { ok: true };
+  },
+
   // ── Photo gallery ─────────────────────────────────────────────────────────────
 
   async listGalleryPhotos() {
-    return [...galleryPhotos].sort((a, b) => a.created_at.localeCompare(b.created_at));
+    return [...galleryPhotos].sort((a, b) => b.created_at.localeCompare(a.created_at));
   },
 
   async uploadGalleryPhoto(file, alt) {

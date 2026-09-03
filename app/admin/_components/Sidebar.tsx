@@ -83,7 +83,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) => {
   ].join(' ');
 
   const navIcon = (active: boolean) =>
-    `w-[18px] h-[18px] shrink-0 transition-colors ${active ? 'text-dc-light' : 'text-white/40'}`;
+    `w-[18px] h-[18px] shrink-0 transition-colors ${active ? 'text-gold' : 'text-white/40'}`;
 
   const navLabel = (active: boolean) =>
     `text-sm font-medium tracking-[-0.01em] ${active ? 'text-white' : 'text-white/60'}`;
@@ -105,24 +105,33 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) => {
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         isCollapsed ? 'lg:w-[72px]' : 'lg:w-[232px]',
         'w-72 h-screen flex flex-col',
-        // Stone-950 dark chrome — same as the register & sign-in left panels
-        'bg-stone-950',
+        // Same brand navy used across the whole public site
+        'bg-[#0a0f2e]',
         // Subtle right border so it doesn't float disconnected from content
         'border-r border-white/[0.06]',
         'transition-[transform,width] duration-300 ease-in-out',
       ].join(' ')}>
 
+        {/* Same faint grid texture as the hero / footer / dark sections site-wide */}
+        <div
+          className="absolute inset-0 opacity-[0.2] pointer-events-none"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
+          }}
+        />
         {/* Ambient light bleed — top left */}
-        <div className="pointer-events-none absolute top-0 left-0 w-40 h-40 rounded-br-full bg-amber-500/[0.04] blur-2xl" />
+        <div className="pointer-events-none absolute top-0 left-0 w-40 h-40 rounded-br-full bg-gold/[0.06] blur-2xl" />
         {/* Ambient light bleed — bottom */}
-        <div className="pointer-events-none absolute bottom-0 right-0 w-32 h-32 rounded-tl-full bg-dc/[0.05] blur-2xl" />
+        <div className="pointer-events-none absolute bottom-0 right-0 w-32 h-32 rounded-tl-full bg-dc/[0.08] blur-2xl" />
 
         {/* ── Wordmark ───────────────────────────────────── */}
         <div className="relative flex items-center justify-between px-5 pt-6 pb-5">
           {!isCollapsed ? (
             <Link href="/admin" onClick={onClose} className="leading-none min-w-0">
               <span className="block text-[9px] font-bold uppercase tracking-[0.22em] text-white/30 mb-0.5">
-                Dominion City
+                Dominion City Akwa Ibom
               </span>
               <span className="block font-serif text-[1.15rem] font-bold text-white leading-tight">
                 Authentic Men
@@ -187,7 +196,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) => {
                   )}
                   {/* Active pill — thin dc-blue left accent */}
                   {active && !isCollapsed && (
-                    <span className="ml-auto w-1 h-1 rounded-full bg-dc-light shrink-0" />
+                    <span className="ml-auto w-1 h-1 rounded-full bg-gold shrink-0" />
                   )}
                 </Link>
               );
@@ -216,7 +225,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) => {
                         <span className={navLabel(active)}>{item.name}</span>
                       )}
                       {active && !isCollapsed && (
-                        <span className="ml-auto w-1 h-1 rounded-full bg-dc-light shrink-0" />
+                        <span className="ml-auto w-1 h-1 rounded-full bg-gold shrink-0" />
                       )}
                     </Link>
                   );

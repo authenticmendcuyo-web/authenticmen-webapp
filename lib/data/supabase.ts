@@ -3,7 +3,7 @@ import { registerMemberAction, createAdminAction, deleteAdminAction, uploadMembe
 import type {
   AttendanceRecord, AttendanceSession, Contribution, ContributionEvent, DataLayer, Member, Profile,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
-  Teaching,
+  Teaching, PrayerRequestInput,
 } from './types';
 
 export const supabaseDataLayer: DataLayer = {
@@ -434,9 +434,31 @@ export const supabaseDataLayer: DataLayer = {
     return { ok: true };
   },
 
+  // ── Prayer & testimony — public insert only, no public read ────────────────────
+  async submitPrayerRequest(input: PrayerRequestInput) {
+    if (input.website) return { ok: true }; // honeypot — silently no-op
+    if (!input.fullName?.trim()) return { ok: false, error: 'Full name is required.' };
+    if (!input.message?.trim()) return { ok: false, error: 'Please share what\'s on your heart.' };
+
+    const { error } = await supabase.from('prayer_requests').insert({
+      type: input.type,
+      full_name: input.fullName.trim(),
+      email: input.email?.trim() || null,
+      phone: input.phone?.trim() || null,
+      branch: input.branch || null,
+      message: input.message.trim(),
+      share_testimony: input.type === 'testimony' ? !!input.shareTestimony : false,
+    });
+    if (error) {
+      console.error('submitPrayerRequest failed:', error);
+      return { ok: false, error: 'Something went wrong. Please try again.' };
+    }
+    return { ok: true };
+  },
+
   // ── Photo gallery — public read, coordinator+ upload/delete via Storage ────────
   async listGalleryPhotos() {
-    const { data, error } = await supabase.from('gallery_photos').select('*').order('created_at');
+    const { data, error } = await supabase.from('gallery_photos').select('*').order('created_at', { ascending: false });
     if (error) throw error;
     return data as GalleryPhoto[];
   },
