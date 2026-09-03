@@ -86,7 +86,7 @@ export function MonthlyView({ role }: { role: Role }) {
           <select
             value={month}
             onChange={e => setMonth(e.target.value)}
-            className="rounded-lg border border-stone-100 bg-stone-50 px-3 py-1.5 text-sm text-stone-800 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 transition-all"
+            className="rounded-lg border border-stone-100 bg-stone-50 px-3 py-1.5 text-sm text-stone-800 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 transition-all"
           >
             {monthOptions().map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -104,10 +104,10 @@ export function MonthlyView({ role }: { role: Role }) {
                 type="number"
                 value={newAmt}
                 onChange={e => setNewAmt(e.target.value)}
-                className="w-28 rounded-lg border border-stone-100 bg-stone-50 px-3 py-1.5 text-sm focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15"
+                className="w-28 rounded-lg border border-stone-100 bg-stone-50 px-3 py-1.5 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15"
                 autoFocus
               />
-              <button onClick={handleSaveAmt} className="text-sm font-semibold text-dc hover:text-dc-dark cursor-pointer transition-colors">Save</button>
+              <button onClick={handleSaveAmt} className="text-sm font-semibold text-gold-dark hover:text-gold cursor-pointer transition-colors">Save</button>
               <button onClick={() => setEditingAmt(false)} className="text-sm text-stone-400 hover:text-stone-600 cursor-pointer transition-colors">Cancel</button>
             </div>
           ) : (
@@ -148,7 +148,7 @@ export function MonthlyView({ role }: { role: Role }) {
       </div>
 
       {/* ── Progress bar ──────────────────────────────────── */}
-      <div className="bg-white rounded-xl border border-stone-100 px-5 py-4 mb-6">
+      <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 px-5 py-4 mb-6">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs text-stone-500">
             {paid.length} of {status.length} men paid for {fmtMonth(month)}
@@ -172,7 +172,7 @@ export function MonthlyView({ role }: { role: Role }) {
       {loading ? (
         <div className="text-sm text-stone-400 py-10 text-center">Loading…</div>
       ) : (
-        <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -241,7 +241,7 @@ export function MonthlyView({ role }: { role: Role }) {
                               setShowPayModal({ memberId: member.id, name: member.full_name });
                             }}
                             disabled={markingId === member.id}
-                            className="text-xs font-semibold bg-stone-700 hover:bg-stone-800 text-white px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                            className="text-xs font-semibold bg-gold hover:bg-gold-dark text-stone-950 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             Mark paid
                           </button>
@@ -296,7 +296,7 @@ export function MonthlyView({ role }: { role: Role }) {
             <div className="flex gap-3 mt-6">
               <button
                 onClick={handleMarkPaid}
-                className="flex-1 bg-dc hover:bg-dc-dark text-white font-semibold py-3 rounded-lg text-sm transition-colors cursor-pointer"
+                className="flex-1 bg-gold hover:bg-gold-dark text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors cursor-pointer"
               >
                 Confirm payment
               </button>

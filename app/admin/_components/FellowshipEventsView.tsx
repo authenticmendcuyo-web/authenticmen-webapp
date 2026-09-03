@@ -74,7 +74,7 @@ export function FellowshipEventsView({ role }: { role: Role }) {
         {canWrite && (
           <button
             onClick={openNew}
-            className="inline-flex items-center gap-2 text-sm font-semibold bg-dc text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold bg-gold text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -94,7 +94,7 @@ export function FellowshipEventsView({ role }: { role: Role }) {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((ev) => (
-            <div key={ev.id} className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+            <div key={ev.id} className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
               {ev.image_url ? (
                 <div className="relative w-full h-40 bg-stone-900">
                   <Image src={ev.image_url} alt={ev.name} fill className="object-contain" />
@@ -148,7 +148,7 @@ export function FellowshipEventsView({ role }: { role: Role }) {
                 <p className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-3">{saveError}</p>
               )}
               <div className="flex gap-3 pt-2">
-                <button type="submit" disabled={saving} className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm disabled:opacity-60 cursor-pointer">
+                <button type="submit" disabled={saving} className="flex-1 bg-gold text-stone-950 font-semibold py-3 rounded-lg text-sm disabled:opacity-60 cursor-pointer">
                   {saving ? 'Saving…' : 'Save'}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)} className="px-4 py-3 rounded-lg border border-stone-100 text-stone-600 text-sm hover:bg-stone-50 transition-colors">

@@ -30,15 +30,25 @@ export default function SignInPage() {
     <div className="min-h-screen flex flex-col lg:flex-row">
 
       {/* ── Left panel ───────────────────────────────────────────────────── */}
-      <aside className="hidden lg:flex lg:w-[44%] xl:w-[40%] bg-stone-950 flex-col justify-between p-12 xl:p-14 sticky top-0 h-screen overflow-hidden">
+      <aside className="hidden lg:flex lg:w-[44%] xl:w-[40%] bg-[#0a0f2e] flex-col justify-between p-12 xl:p-14 sticky top-0 h-screen overflow-hidden">
 
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <Image src="/authentic2.jpg" alt="" fill className="object-cover opacity-[0.07]" />
-          <div className="absolute inset-0 bg-linear-to-b from-stone-950/80 via-stone-950/70 to-stone-950" />
+          <div className="absolute inset-0 bg-linear-to-b from-[#0a0f2e]/80 via-[#0a0f2e]/70 to-[#0a0f2e]" />
         </div>
-        <div className="absolute inset-y-0 right-0 w-px bg-linear-to-b from-transparent via-amber-500/20 to-transparent" />
-        <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-amber-500/5 blur-3xl" />
-        <div className="absolute -bottom-20 -right-12 w-52 h-52 rounded-full bg-dc/6 blur-3xl" />
+        <div
+          className="absolute inset-0 opacity-[0.25] pointer-events-none"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+            maskImage: 'radial-gradient(ellipse 70% 70% at 30% 30%, black 30%, transparent 85%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 70% 70% at 30% 30%, black 30%, transparent 85%)',
+          }}
+        />
+        <div className="absolute inset-y-0 right-0 w-px bg-linear-to-b from-transparent via-gold/20 to-transparent" />
+        <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-gold/8 blur-3xl" />
+        <div className="absolute -bottom-20 -right-12 w-52 h-52 rounded-full bg-gold/6 blur-3xl" />
 
         {/* Logo */}
         <div className="relative">
@@ -47,7 +57,7 @@ export default function SignInPage() {
               <Image src="/dclogo.png" alt="Dominion City" width={24} height={24} className="object-contain" />
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500 leading-none mb-0.5">Dominion City Uyo</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-white/40 leading-none mb-0.5">Dominion City Uyo</p>
               <span className="text-sm font-serif font-bold text-white leading-none">Authentic Men</span>
             </div>
           </div>
@@ -59,13 +69,13 @@ export default function SignInPage() {
             AM
           </div>
           <div className="-mt-16 relative">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-500/70 mb-5">Leaders Portal</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold mb-5">Leaders Portal</p>
             <h1 className="font-serif text-3xl xl:text-4xl font-bold text-white leading-[1.22] mb-6">
               The brotherhood<br />
               stays strong<br />
               when led well.
             </h1>
-            <p className="text-stone-400 text-[13.5px] leading-relaxed max-w-xs">
+            <p className="text-white/50 text-[13.5px] leading-relaxed max-w-xs">
               Sign in to manage the Authentic Men register, track members, and coordinate the fellowship.
             </p>
           </div>
@@ -80,7 +90,7 @@ export default function SignInPage() {
           ].map(({ icon, text }) => (
             <div key={text} className="flex items-center gap-3">
               <span className="text-base select-none">{icon}</span>
-              <span className="text-stone-400 text-xs leading-relaxed">{text}</span>
+              <span className="text-white/40 text-xs leading-relaxed">{text}</span>
             </div>
           ))}
         </div>
@@ -90,12 +100,12 @@ export default function SignInPage() {
       <main className="flex-1 flex flex-col bg-[#fafaf9]">
 
         {/* Mobile header */}
-        <div className="lg:hidden bg-stone-950 px-5 py-4 flex items-center gap-2.5">
+        <div className="lg:hidden bg-[#0a0f2e] px-5 py-4 flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center ring-1 ring-white/10">
             <Image src="/dclogo.png" alt="Dominion City" width={20} height={20} className="object-contain" />
           </div>
           <div>
-            <p className="text-[9px] uppercase tracking-widest text-stone-500 leading-none mb-0.5">Dominion City Uyo</p>
+            <p className="text-[9px] uppercase tracking-widest text-white/40 leading-none mb-0.5">Dominion City Uyo</p>
             <span className="text-xs font-serif font-bold text-white leading-none">Authentic Men</span>
           </div>
         </div>
@@ -104,7 +114,7 @@ export default function SignInPage() {
           <div className="w-full max-w-sm">
 
             <div className="mb-8">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-dc mb-2">Admin sign in</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gold-dark mb-2">Admin sign in</p>
               <h2 className="text-[1.85rem] font-serif font-bold text-stone-900 leading-tight">
                 Welcome back.
               </h2>
@@ -121,8 +131,8 @@ export default function SignInPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="rounded-2xl border border-stone-100 overflow-hidden">
-                <div className="bg-stone-50 px-5 py-3 border-b border-stone-100">
+              <div className="rounded-2xl border border-stone-200/70 shadow-sm shadow-stone-200/50 overflow-hidden">
+                <div className="bg-stone-50 px-5 py-3 border-b border-stone-200/70">
                   <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">Credentials</span>
                 </div>
                 <div className="bg-white p-5 space-y-4">
@@ -138,7 +148,7 @@ export default function SignInPage() {
                       autoComplete="email"
                       autoFocus
                       placeholder="you@dominioncity.cc"
-                      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 placeholder:text-stone-300 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10"
+                      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 placeholder:text-stone-300 text-[15px] transition-all focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/15"
                     />
                   </div>
                   <div>
@@ -152,7 +162,7 @@ export default function SignInPage() {
                       required
                       autoComplete="current-password"
                       placeholder="••••••••"
-                      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 placeholder:text-stone-300 text-[15px] transition-all focus:border-dc focus:outline-none focus:ring-2 focus:ring-dc/10"
+                      className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-stone-900 placeholder:text-stone-300 text-[15px] transition-all focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/15"
                     />
                   </div>
                 </div>
@@ -161,7 +171,7 @@ export default function SignInPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-dc hover:bg-dc-dark text-white font-semibold py-4 rounded-xl text-[14px] tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-dc focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md shadow-dc/15 cursor-pointer"
+                className="w-full bg-gold hover:bg-gold-dark text-stone-950 font-semibold py-4 rounded-xl text-[14px] tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md shadow-gold/20 cursor-pointer"
               >
                 {loading ? (
                   <>

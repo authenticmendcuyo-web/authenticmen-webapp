@@ -137,7 +137,7 @@ export function EventsView({ role }: { role: Role }) {
         {detailLoading ? (
           <div className="text-sm text-stone-400 py-8 text-center">Loading…</div>
         ) : (
-          <div className="bg-white rounded-xl border border-stone-100 overflow-hidden mb-4">
+          <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden mb-4">
             {contributions.length === 0 ? (
               <div className="text-center py-10 text-stone-400 text-sm">
                 No contributions recorded yet.
@@ -203,7 +203,7 @@ export function EventsView({ role }: { role: Role }) {
           {canWrite && (
             <button
               onClick={() => setShowAddContrib(true)}
-              className="inline-flex items-center gap-2 text-sm font-semibold bg-dc text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 text-sm font-semibold bg-gold text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
             >
               <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                 <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -248,7 +248,7 @@ export function EventsView({ role }: { role: Role }) {
                   <input type="text" value={contribNotes} onChange={e => setContribNotes(e.target.value)} placeholder="e.g. On behalf of family" className={inputCls} />
                 </FieldRow>
                 <div className="flex gap-3 pt-2">
-                  <button type="submit" disabled={contribSaving} className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
+                  <button type="submit" disabled={contribSaving} className="flex-1 bg-gold text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
                     {contribSaving ? 'Saving…' : 'Save'}
                   </button>
                   <button type="button" onClick={() => setShowAddContrib(false)} className="px-4 py-3 rounded-lg border border-stone-100 text-stone-600 text-sm hover:bg-stone-50 transition-colors">
@@ -274,7 +274,7 @@ export function EventsView({ role }: { role: Role }) {
         {canWrite && (
           <button
             onClick={() => setShowNewEvent(true)}
-            className="inline-flex items-center gap-2 text-sm font-semibold bg-dc text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold bg-gold text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -297,7 +297,7 @@ export function EventsView({ role }: { role: Role }) {
             <button
               key={ev.id}
               onClick={() => setSelectedEventId(ev.id)}
-              className="bg-white rounded-xl border border-stone-100 p-5 text-left hover:border-amber-200 hover:shadow-sm transition-all group cursor-pointer"
+              className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5 text-left hover:border-amber-200 hover:shadow-sm transition-all group cursor-pointer"
             >
               <div className="flex items-start justify-between gap-2 mb-3">
                 <Pill className={EVENT_TYPE_COLORS[ev.type]}>{EVENT_TYPE_LABELS[ev.type]}</Pill>
@@ -352,7 +352,7 @@ export function EventsView({ role }: { role: Role }) {
                 <input type="text" value={evDesc} onChange={e => setEvDesc(e.target.value)} placeholder="Additional details" className={inputCls} />
               </FieldRow>
               <div className="flex gap-3 pt-2">
-                <button type="submit" disabled={evSaving} className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
+                <button type="submit" disabled={evSaving} className="flex-1 bg-gold text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
                   {evSaving ? 'Creating…' : 'Create event'}
                 </button>
                 <button type="button" onClick={() => setShowNewEvent(false)} className="px-4 py-3 rounded-lg border border-stone-100 text-stone-600 text-sm hover:bg-stone-50 transition-colors">

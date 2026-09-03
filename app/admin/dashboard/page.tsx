@@ -19,8 +19,8 @@ import { fmt, fmtDate, fmtMonth, getCelebrations, initials, type Celebration, TH
 import { MessageButton } from '../_components/shared';
 import { CelebrationMessageModal } from '../_components/CelebrationMessageModal';
 
-// Matches --color-dc in globals.css
-const DC = '#1a33c0';
+// Matches --color-gold-dark in globals.css
+const BRAND = '#c48f2a';
 const STATUS_COLORS: Record<string, string> = {
     Active: '#10b981',
     New: '#0ea5e9',
@@ -49,10 +49,10 @@ function KpiCard({
     trend?: number;
 }) {
     return (
-        <div className="bg-white rounded-xl border border-stone-100 p-5">
+        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 hover:shadow-md hover:shadow-stone-200/50 transition-shadow p-5">
             <div className="flex items-center justify-between mb-3">
-                <div className="w-9 h-9 rounded-lg bg-stone-100 flex items-center justify-center">
-                    <Icon className="w-4 h-4 text-stone-500" />
+                <div className="w-10 h-10 rounded-xl bg-gold/10 flex items-center justify-center">
+                    <Icon className="w-4.5 h-4.5 text-gold-dark" />
                 </div>
                 {trend != null && trend !== 0 && (
                     <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
@@ -63,7 +63,7 @@ function KpiCard({
                     </span>
                 )}
             </div>
-            <p className="text-2xl font-bold text-stone-900">{value}</p>
+            <p className="text-[1.65rem] font-bold text-stone-900 tracking-tight">{value}</p>
             <p className="text-sm text-stone-500 mt-1">{label}</p>
             {sub && <p className="text-xs text-stone-400 mt-0.5">{sub}</p>}
         </div>
@@ -165,15 +165,17 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Celebrations */}
-            <div className="bg-white rounded-xl border border-stone-100 p-5">
+            <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
                 <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                        <PartyPopper className="w-4 h-4 text-stone-400" />
+                    <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-gold/10 flex items-center justify-center">
+                            <PartyPopper className="w-3.5 h-3.5 text-gold-dark" />
+                        </span>
                         <h2 className="text-sm font-semibold text-stone-900">Celebrations</h2>
                     </div>
                     <a
                         href="/admin/celebrations"
-                        className="text-xs font-medium text-dc hover:text-dc-dark transition-colors"
+                        className="text-xs font-medium text-gold-dark hover:text-gold transition-colors"
                     >
                         See all →
                     </a>
@@ -206,7 +208,7 @@ export default function AdminDashboardPage() {
                                         <Link
                                             href={`/admin/directory/${c.member.id}`}
                                             onClick={e => e.stopPropagation()}
-                                            className="text-sm font-medium text-stone-900 truncate hover:text-dc hover:underline transition-colors"
+                                            className="text-sm font-medium text-stone-900 truncate hover:text-gold-dark hover:underline transition-colors"
                                         >
                                             {c.member.full_name}
                                         </Link>
@@ -217,7 +219,7 @@ export default function AdminDashboardPage() {
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
                                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${
-                                        c.daysAway === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-500'
+                                        c.daysAway === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-gold/10 text-gold-dark'
                                     }`}>
                                         {c.daysAway === 0 ? 'Today' : c.daysAway === 1 ? 'Tomorrow' : `In ${c.daysAway} days`}
                                     </span>
@@ -238,7 +240,7 @@ export default function AdminDashboardPage() {
             {/* Charts */}
             <div className="grid lg:grid-cols-3 gap-3">
                 {/* Registration trend */}
-                <div className="lg:col-span-2 bg-white rounded-xl border border-stone-100 p-5">
+                <div className="lg:col-span-2 bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-sm font-semibold text-stone-900">Registrations</h2>
                         <span className="text-xs text-stone-400">Last 6 months</span>
@@ -246,9 +248,9 @@ export default function AdminDashboardPage() {
                     <ResponsiveContainer width="100%" height={240}>
                         <AreaChart data={trendData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                             <defs>
-                                <linearGradient id="dcFill" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stopColor={DC} stopOpacity={0.18} />
-                                    <stop offset="100%" stopColor={DC} stopOpacity={0} />
+                                <linearGradient id="brandFill" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor={BRAND} stopOpacity={0.22} />
+                                    <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" stroke="#f5f5f4" vertical={false} />
@@ -258,13 +260,13 @@ export default function AdminDashboardPage() {
                                 contentStyle={{ borderRadius: 12, border: '1px solid #e7e5e4', fontSize: 12 }}
                                 labelStyle={{ color: '#1c1917', fontWeight: 600 }}
                             />
-                            <Area type="monotone" dataKey="count" name="New members" stroke={DC} strokeWidth={2} fill="url(#dcFill)" />
+                            <Area type="monotone" dataKey="count" name="New members" stroke={BRAND} strokeWidth={2} fill="url(#brandFill)" />
                         </AreaChart>
                     </ResponsiveContainer>
                 </div>
 
                 {/* Status breakdown */}
-                <div className="bg-white rounded-xl border border-stone-100 p-5">
+                <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
                     <h2 className="text-sm font-semibold text-stone-900 mb-4">By status</h2>
                     {loading || statusData.length === 0 ? (
                         <div className="h-[200px] grid place-items-center text-sm text-stone-400">
@@ -297,10 +299,12 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Dues this month */}
-            <div className="bg-white rounded-xl border border-stone-100 p-5">
+            <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
                 <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                        <Wallet className="w-4 h-4 text-stone-400" />
+                    <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-gold/10 flex items-center justify-center">
+                            <Wallet className="w-3.5 h-3.5 text-gold-dark" />
+                        </span>
                         <h2 className="text-sm font-semibold text-stone-900">Monthly dues — {fmtMonth(THIS_MONTH)}</h2>
                     </div>
                     <span className="text-xs text-stone-400">{fmt(monthlyAmount)} / member</span>
@@ -318,7 +322,7 @@ export default function AdminDashboardPage() {
                                 <span className="font-medium text-stone-700">{duesPct}%</span>
                             </div>
                             <div className="h-2.5 rounded-full bg-stone-100 overflow-hidden">
-                                <div className="h-full rounded-full bg-dc" style={{ width: `${duesPct}%` }} />
+                                <div className="h-full rounded-full bg-gold" style={{ width: `${duesPct}%` }} />
                             </div>
                             <p className="text-xs text-stone-400 mt-2">{dues.memberCount - dues.paidCount} outstanding</p>
                         </div>
@@ -331,12 +335,12 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Recent members */}
-            <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
                 <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-stone-900">Recent members</h2>
                     <a
                         href="/admin/directory"
-                        className="text-xs font-medium text-dc hover:text-dc-dark transition-colors"
+                        className="text-xs font-medium text-gold-dark hover:text-gold transition-colors"
                     >
                         See all →
                     </a>
@@ -345,7 +349,7 @@ export default function AdminDashboardPage() {
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="text-left text-xs uppercase tracking-wide text-stone-400 border-b border-stone-100">
+                            <tr className="text-left text-xs uppercase tracking-wide text-stone-400 border-b border-stone-100 bg-stone-50/60">
                                 <th className="font-medium px-5 py-3">Name</th>
                                 <th className="font-medium px-5 py-3 hidden sm:table-cell">Phone</th>
                                 <th className="font-medium px-5 py-3 hidden md:table-cell">Area</th>
@@ -373,15 +377,15 @@ export default function AdminDashboardPage() {
                                                         <Image src={m.photo_url} alt={m.full_name} fill className="object-cover" unoptimized />
                                                     </div>
                                                 ) : (
-                                                    <div className="w-8 h-8 rounded-full bg-dc flex items-center justify-center shrink-0">
-                                                        <span className="text-stone-50 text-[10px] font-bold">{initials(m.full_name)}</span>
+                                                    <div className="w-8 h-8 rounded-full bg-[#0a0f2e] flex items-center justify-center shrink-0">
+                                                        <span className="text-gold text-[10px] font-bold">{initials(m.full_name)}</span>
                                                     </div>
                                                 )}
                                                 <div>
                                                     <Link
                                                         href={`/admin/directory/${m.id}`}
                                                         onClick={e => e.stopPropagation()}
-                                                        className="font-medium text-stone-900 hover:text-dc hover:underline transition-colors"
+                                                        className="font-medium text-stone-900 hover:text-gold-dark hover:underline transition-colors"
                                                     >
                                                         {m.full_name}
                                                     </Link>

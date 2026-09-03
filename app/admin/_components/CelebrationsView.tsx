@@ -39,7 +39,7 @@ function CelebrationRow({ c, onMessage }: { c: Celebration; onMessage: (c: Celeb
                     <Link
                         href={`/admin/directory/${c.member.id}`}
                         onClick={e => e.stopPropagation()}
-                        className="text-sm font-medium text-stone-900 truncate hover:text-dc hover:underline transition-colors"
+                        className="text-sm font-medium text-stone-900 truncate hover:text-gold-dark hover:underline transition-colors"
                     >
                         {c.member.full_name}
                     </Link>
@@ -129,12 +129,12 @@ export function CelebrationsView() {
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder="Search by name…"
-                    className="w-full sm:w-80 rounded-lg border border-stone-200 pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-stone-200 bg-white"
+                    className="w-full sm:w-80 rounded-lg border border-stone-200 pl-9 pr-4 py-2.5 text-sm transition-colors focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 bg-white"
                 />
             </div>
 
             {/* Today */}
-            <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
                 <div className="px-5 py-4 border-b border-stone-100">
                     <h2 className="text-sm font-semibold text-stone-900">Today</h2>
                 </div>
@@ -154,7 +154,7 @@ export function CelebrationsView() {
             </div>
 
             {/* Upcoming */}
-            <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
                 <div className="px-5 py-4 border-b border-stone-100">
                     <h2 className="text-sm font-semibold text-stone-900">Upcoming</h2>
                 </div>

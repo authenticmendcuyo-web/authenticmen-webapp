@@ -91,7 +91,7 @@ export function MembersView({ role }: { role: Role }) {
         {canWrite && (
           <button
             onClick={() => setModal({ mode: 'add' })}
-            className="flex items-center justify-center cursor-pointer gap-2 text-sm font-semibold bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors shrink-0"
+            className="flex items-center justify-center cursor-pointer gap-2 text-sm font-semibold bg-gold hover:bg-gold-dark text-stone-950 px-4 py-2.5 rounded-lg transition-colors shrink-0"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -121,7 +121,7 @@ export function MembersView({ role }: { role: Role }) {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search name, phone, area, business…"
-            className="w-full rounded-lg border border-stone-100 bg-white pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/20"
+            className="w-full rounded-lg border border-stone-100 bg-white pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20"
           />
         </div>
 
@@ -129,7 +129,7 @@ export function MembersView({ role }: { role: Role }) {
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value as Member['status'] | 'All')}
-          className="rounded-lg border border-stone-100 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/20"
+          className="rounded-lg border border-stone-100 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20"
         >
           <option value="All">All statuses</option>
           {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
@@ -169,7 +169,7 @@ export function MembersView({ role }: { role: Role }) {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-160">
               <thead>
@@ -194,12 +194,12 @@ export function MembersView({ role }: { role: Role }) {
                             <Image src={m.photo_url} alt={m.full_name} fill className="object-cover" unoptimized />
                           </div>
                         ) : (
-                          <div className="w-8 h-8 rounded-full bg-dc flex items-center justify-center shrink-0">
-                            <span className="text-stone-50 text-[10px] font-bold">{initials(m.full_name)}</span>
+                          <div className="w-8 h-8 rounded-full bg-[#0a0f2e] flex items-center justify-center shrink-0">
+                            <span className="text-gold text-[10px] font-bold">{initials(m.full_name)}</span>
                           </div>
                         )}
                         <div>
-                          <Link href={`/admin/directory/${m.id}`} className="font-medium text-stone-900 hover:text-dc hover:underline transition-colors">
+                          <Link href={`/admin/directory/${m.id}`} className="font-medium text-stone-900 hover:text-gold-dark hover:underline transition-colors">
                             {m.full_name}
                           </Link>
                           <p className="text-xs text-stone-400">{m.phone}</p>

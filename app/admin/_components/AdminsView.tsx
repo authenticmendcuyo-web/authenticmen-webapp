@@ -106,7 +106,7 @@ function InviteModal({ onClose, onSave }: InviteModalProps) {
                 required
                 placeholder="Emeka"
                 autoFocus
-                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
+                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 focus:bg-white transition-all"
               />
             </div>
             <div>
@@ -118,7 +118,7 @@ function InviteModal({ onClose, onSave }: InviteModalProps) {
                 value={lastName}
                 onChange={e => setLastName(e.target.value)}
                 placeholder="Obi"
-                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
+                className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 focus:bg-white transition-all"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ function InviteModal({ onClose, onSave }: InviteModalProps) {
               onChange={e => setEmail(e.target.value)}
               required
               placeholder="emeka@example.com"
-              className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 focus:bg-white transition-all"
+              className="w-full rounded-lg border border-stone-100 bg-stone-50 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-300 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 focus:bg-white transition-all"
             />
           </div>
 
@@ -182,7 +182,7 @@ function InviteModal({ onClose, onSave }: InviteModalProps) {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer"
+              className="flex-1 bg-gold text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Creating…' : 'Create admin'}
             </button>
@@ -239,7 +239,7 @@ export function AdminsView({ currentRole }: { currentRole: Role }) {
       {/* ── Role reference cards ──────────────────────────── */}
       <div className="grid sm:grid-cols-3 gap-3">
         {ROLE_DEFS.map(({ role, label, desc, icon: Icon }) => (
-          <div key={role} className="bg-white rounded-xl border border-stone-100 p-4">
+          <div key={role} className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-4">
             <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-3 ${ROLE_ICON_BG[role]}`}>
               <Icon className="w-4 h-4" />
             </div>
@@ -250,7 +250,7 @@ export function AdminsView({ currentRole }: { currentRole: Role }) {
       </div>
 
       {/* ── Team table ────────────────────────────────────── */}
-      <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
         {/* Table header bar */}
         <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
           <div>
@@ -262,7 +262,7 @@ export function AdminsView({ currentRole }: { currentRole: Role }) {
           {isSuperAdmin && (
             <button
               onClick={() => setShowInvite(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-gold hover:bg-gold-dark text-stone-950 px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               Add admin
@@ -314,7 +314,7 @@ export function AdminsView({ currentRole }: { currentRole: Role }) {
                           value={admin.role}
                           onChange={e => handleRoleChange(admin.id, e.target.value as Role)}
                           disabled={savingId === admin.id}
-                          className="text-xs rounded-lg border border-stone-100 bg-stone-50 pl-3 pr-7 py-1.5 text-stone-700 font-medium focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/15 disabled:opacity-50 appearance-none cursor-pointer transition-all"
+                          className="text-xs rounded-lg border border-stone-100 bg-stone-50 pl-3 pr-7 py-1.5 text-stone-700 font-medium focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 disabled:opacity-50 appearance-none cursor-pointer transition-all"
                         >
                           <option value="viewer">Viewer</option>
                           <option value="coordinator">Coordinator</option>

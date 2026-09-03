@@ -48,7 +48,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
         return (
             <div className="text-center py-16">
                 <p className="text-stone-500 text-sm mb-3">Member not found.</p>
-                <Link href="/admin/directory" className="text-sm text-dc hover:underline">← Back to directory</Link>
+                <Link href="/admin/directory" className="text-sm text-gold-dark hover:underline">← Back to directory</Link>
             </div>
         );
     }
@@ -72,8 +72,8 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                             <Image src={member.photo_url} alt={member.full_name} fill className="object-cover" unoptimized />
                         </div>
                     ) : (
-                        <div className="w-16 h-16 rounded-full bg-dc flex items-center justify-center shrink-0">
-                            <span className="text-white text-lg font-bold">{initials(member.full_name)}</span>
+                        <div className="w-16 h-16 rounded-full bg-[#0a0f2e] flex items-center justify-center shrink-0">
+                            <span className="text-gold text-lg font-bold">{initials(member.full_name)}</span>
                         </div>
                     )}
                     <div>
@@ -114,7 +114,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                 <div className="space-y-4 lg:col-span-1">
                     {/* Full photo — for birthday wishes etc. */}
                     {member.photo_url && (
-                        <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+                        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
                             <div className="relative w-full aspect-square">
                                 <Image
                                     src={member.photo_url}
@@ -138,7 +138,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                                     href={member.photo_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-1.5 text-[11px] text-dc hover:text-dc-dark font-medium transition-colors"
+                                    className="flex items-center gap-1.5 text-[11px] text-gold-dark hover:text-gold font-medium transition-colors"
                                 >
                                     Open full photo
                                     <ExternalLink className="w-3 h-3" />
@@ -147,7 +147,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                         </div>
                     )}
 
-                    <div className="bg-white rounded-xl border border-stone-100 p-5">
+                    <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
                         <h2 className="text-sm font-semibold text-stone-900 mb-4">Contact</h2>
                         <dl className="space-y-3 text-sm">
                             <div className="flex items-center gap-2.5">
@@ -165,7 +165,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                         </dl>
                     </div>
 
-                    <div className="bg-white rounded-xl border border-stone-100 p-5">
+                    <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
                         <h2 className="text-sm font-semibold text-stone-900 mb-4">Personal details</h2>
                         <dl className="space-y-3 text-sm">
                             <div className="flex items-center gap-2.5">
@@ -216,7 +216,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                                 {member.trainings.length > 0 ? (
                                     <div className="flex flex-wrap gap-1.5">
                                         {member.trainings.map(t => (
-                                            <Pill key={t} className="bg-dc/8 text-dc">{t}</Pill>
+                                            <Pill key={t} className="bg-gold/10 text-gold-dark">{t}</Pill>
                                         ))}
                                     </div>
                                 ) : (
@@ -227,7 +227,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                     </div>
 
                     {member.notes && (
-                        <div className="bg-white rounded-xl border border-stone-100 p-5">
+                        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
                             <h2 className="text-sm font-semibold text-stone-900 mb-3 flex items-center gap-2">
                                 <FileText className="w-4 h-4 text-stone-400" />
                                 Notes
@@ -245,7 +245,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                         <StatCard label="Events supported" value={String(contrib?.events.length ?? 0)} />
                     </div>
 
-                    <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+                    <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
                         <div className="px-5 py-4 border-b border-stone-100 flex items-center gap-2">
                             <Wallet className="w-4 h-4 text-stone-400" />
                             <h2 className="text-sm font-semibold text-stone-900">Monthly levy history</h2>
@@ -265,7 +265,7 @@ export function MemberDetailView({ memberId, role }: { memberId: string; role: R
                         )}
                     </div>
 
-                    <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+                    <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
                         <div className="px-5 py-4 border-b border-stone-100 flex items-center gap-2">
                             <CalendarCheck className="w-4 h-4 text-stone-400" />
                             <h2 className="text-sm font-semibold text-stone-900">Event contributions</h2>

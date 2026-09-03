@@ -29,7 +29,7 @@ function TrainingsToggle({
             type="button"
             onClick={() => toggle(t)}
             className={`rounded-lg border px-3 py-2 text-sm font-medium text-center transition-all cursor-pointer ${
-              selected ? 'border-dc bg-dc/5 text-dc' : 'border-stone-200 text-stone-500 hover:border-stone-300'
+              selected ? 'border-gold bg-gold/8 text-gold-dark' : 'border-stone-200 text-stone-500 hover:border-stone-300'
             }`}
           >
             {t}
@@ -291,7 +291,7 @@ export function MemberModal({ mode, member, onClose, onSave }: Props) {
           <button
             type="submit"
             disabled={saving}
-            className="flex-1 bg-dc cursor-pointer hover:bg-dc-dark text-white font-semibold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60"
+            className="flex-1 bg-gold cursor-pointer hover:bg-gold-dark text-stone-950 font-semibold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60"
           >
             {saving ? 'Saving…' : mode === 'add' ? 'Add to register' : 'Save changes'}
           </button>

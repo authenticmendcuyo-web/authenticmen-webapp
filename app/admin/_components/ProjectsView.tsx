@@ -81,7 +81,7 @@ export function ProjectsView({ role }: { role: Role }) {
         {canWrite && (
           <button
             onClick={openNew}
-            className="inline-flex items-center gap-2 text-sm font-semibold bg-dc text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold bg-gold text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -101,7 +101,7 @@ export function ProjectsView({ role }: { role: Role }) {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
-            <div key={p.id} className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+            <div key={p.id} className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
               {p.image_url && (
                 <div className="relative w-full h-32 bg-stone-100">
                   <Image src={p.image_url} alt={p.name} fill className="object-cover" />
@@ -110,7 +110,7 @@ export function ProjectsView({ role }: { role: Role }) {
               <div className="p-5">
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <Pill className={PROJECT_STATUS_CFG[p.status].pill}>{PROJECT_STATUS_CFG[p.status].label}</Pill>
-                  <Link href={`/projects/${p.id}`} target="_blank" className="text-xs text-stone-400 hover:text-dc transition-colors">
+                  <Link href={`/projects/${p.id}`} target="_blank" className="text-xs text-stone-400 hover:text-gold-dark transition-colors">
                     View page
                   </Link>
                 </div>
@@ -165,7 +165,7 @@ export function ProjectsView({ role }: { role: Role }) {
                 <ImageUploadField value={imageUrl} onChange={setImageUrl} />
               </FieldRow>
               <div className="flex gap-3 pt-2">
-                <button type="submit" disabled={saving} className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
+                <button type="submit" disabled={saving} className="flex-1 bg-gold text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
                   {saving ? 'Saving…' : 'Save'}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)} className="px-4 py-3 rounded-lg border border-stone-100 text-stone-600 text-sm hover:bg-stone-50 transition-colors">

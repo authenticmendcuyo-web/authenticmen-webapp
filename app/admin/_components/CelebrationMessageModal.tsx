@@ -66,7 +66,7 @@ export function CelebrationMessageModal({
                         type="button"
                         onClick={handleCopy}
                         className={`flex-1 flex items-center justify-center gap-2 cursor-pointer font-semibold py-2.5 rounded-lg text-sm transition-colors ${
-                            copied ? 'bg-emerald-600 text-white' : 'bg-dc hover:bg-dc-dark text-white'
+                            copied ? 'bg-emerald-600 text-white' : 'bg-gold hover:bg-gold-dark text-stone-950'
                         }`}
                     >
                         {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}

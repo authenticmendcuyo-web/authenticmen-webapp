@@ -41,7 +41,7 @@ function CopyLinkRow({ id }: { id: string }) {
       <span className="text-xs text-stone-500 truncate flex-1">{formLink(id)}</span>
       <button
         onClick={handleCopy}
-        className="inline-flex items-center gap-1 text-xs font-medium text-dc hover:text-dc-dark transition-colors cursor-pointer shrink-0"
+        className="inline-flex items-center gap-1 text-xs font-medium text-gold-dark hover:text-gold transition-colors cursor-pointer shrink-0"
       >
         {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
         {copied ? 'Copied' : 'Copy'}
@@ -147,7 +147,7 @@ export function FeedbackView({ role }: { role: Role }) {
         {/* Summary */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
           <StatCard label="Responses" value={String(responses.length)} />
-          <div className="bg-white rounded-xl border border-stone-100 px-5 py-4">
+          <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 px-5 py-4">
             <p className="text-xs text-stone-400 mb-1">Average rating</p>
             <div className="flex items-center gap-2">
               <span className="text-2xl font-serif font-bold text-stone-900 leading-none">
@@ -156,7 +156,7 @@ export function FeedbackView({ role }: { role: Role }) {
               {rated.length > 0 && <Stars rating={Math.round(avg)} />}
             </div>
           </div>
-          <div className="bg-white rounded-xl border border-stone-100 px-5 py-4 col-span-2 sm:col-span-1">
+          <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 px-5 py-4 col-span-2 sm:col-span-1">
             <p className="text-xs text-stone-400 mb-2">Rating spread</p>
             {rated.length === 0 ? (
               <p className="text-sm text-stone-300">No ratings yet</p>
@@ -190,7 +190,7 @@ export function FeedbackView({ role }: { role: Role }) {
         ) : (
           <div className="space-y-3">
             {responses.map((r) => (
-              <div key={r.id} className="bg-white rounded-xl border border-stone-100 px-5 py-4">
+              <div key={r.id} className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 px-5 py-4">
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <p className="text-sm font-semibold text-stone-900 truncate">{r.name || 'Anonymous'}</p>
@@ -218,7 +218,7 @@ export function FeedbackView({ role }: { role: Role }) {
         {canWrite && (
           <button
             onClick={() => setShowNewForm(true)}
-            className="inline-flex items-center gap-2 text-sm font-semibold bg-dc text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold bg-gold text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -238,7 +238,7 @@ export function FeedbackView({ role }: { role: Role }) {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {forms.map((f) => (
-            <div key={f.id} className="bg-white rounded-xl border border-stone-100 p-5">
+            <div key={f.id} className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5">
               <button onClick={() => setSelectedFormId(f.id)} className="text-left w-full cursor-pointer">
                 <p className="font-semibold text-stone-900 text-sm leading-snug mb-1">{f.title}</p>
                 <p className="text-xs text-stone-400 mb-4">
@@ -289,7 +289,7 @@ export function FeedbackView({ role }: { role: Role }) {
                 />
               </FieldRow>
               <div className="flex gap-3 pt-2">
-                <button type="submit" disabled={saving} className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
+                <button type="submit" disabled={saving} className="flex-1 bg-gold text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
                   {saving ? 'Creating…' : 'Create form'}
                 </button>
                 <button type="button" onClick={() => setShowNewForm(false)} className="px-4 py-3 rounded-lg border border-stone-100 text-stone-600 text-sm hover:bg-stone-50 transition-colors">

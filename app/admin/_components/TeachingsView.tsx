@@ -119,7 +119,7 @@ export function TeachingsView({ role }: { role: Role }) {
         {canWrite && (
           <button
             onClick={openNew}
-            className="inline-flex items-center gap-2 text-sm font-semibold bg-dc text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold bg-gold text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
@@ -137,16 +137,16 @@ export function TeachingsView({ role }: { role: Role }) {
           {canWrite && <p className="text-xs mt-1">Add one to publish it at /teachings.</p>}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 p-4">
             {pageRows.map((t) => (
-              <div key={t.id} className="flex flex-col bg-white rounded-xl border border-stone-100 p-5 h-full">
+              <div key={t.id} className="flex flex-col bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5 h-full">
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <p className="text-xs text-stone-400 min-w-0">
                     {fmtDate(t.teaching_date)}
                     {t.speaker && <span> &middot; {t.speaker}</span>}
                   </p>
-                  <Link href={`/teachings/${t.id}`} target="_blank" className="shrink-0 text-xs text-stone-400 hover:text-dc transition-colors">
+                  <Link href={`/teachings/${t.id}`} target="_blank" className="shrink-0 text-xs text-stone-400 hover:text-gold-dark transition-colors">
                     View
                   </Link>
                 </div>
@@ -284,7 +284,7 @@ export function TeachingsView({ role }: { role: Role }) {
                 Give multi-part teachings the same series name to group them together on /teachings.
               </p>
               <div className="flex gap-3 pt-2">
-                <button type="submit" disabled={saving} className="flex-1 bg-dc text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
+                <button type="submit" disabled={saving} className="flex-1 bg-gold text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
                   {saving ? 'Saving…' : 'Save'}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)} className="px-4 py-3 rounded-lg border border-stone-100 text-stone-600 text-sm hover:bg-stone-50 transition-colors">

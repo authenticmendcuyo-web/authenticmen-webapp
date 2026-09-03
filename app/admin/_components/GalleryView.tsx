@@ -61,7 +61,7 @@ export function GalleryView({ role }: { role: Role }) {
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="inline-flex items-center gap-2 text-sm font-semibold bg-dc text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 text-sm font-semibold bg-gold text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60"
             >
               <ImagePlus className="w-4 h-4" />
               {uploading

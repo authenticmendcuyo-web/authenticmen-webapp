@@ -145,7 +145,7 @@ export function AttendanceView({ role }: { role: Role }) {
           <StatCard label="Attendance rate" value={`${attendancePct}%`} />
         </div>
 
-        <div className="bg-white rounded-xl border border-stone-100 px-5 py-4 mb-6">
+        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 px-5 py-4 mb-6">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-stone-500">{presentCount} of {statusList.length} men present</span>
             <span className="text-xs font-semibold text-stone-700">{attendancePct}%</span>
@@ -163,7 +163,7 @@ export function AttendanceView({ role }: { role: Role }) {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search name or phone…"
-              className="w-full rounded-lg border border-stone-100 bg-white pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-dc focus:ring-2 focus:ring-dc/20"
+              className="w-full rounded-lg border border-stone-100 bg-white pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20"
             />
           </div>
           <button
@@ -177,7 +177,7 @@ export function AttendanceView({ role }: { role: Role }) {
           {canWrite && (
             <button
               onClick={() => setShowWalkIn(true)}
-              className="inline-flex items-center gap-1.5 text-sm font-medium bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium bg-gold hover:bg-gold-dark text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               Add walk-in
@@ -192,7 +192,7 @@ export function AttendanceView({ role }: { role: Role }) {
             <p className="text-sm">{search ? 'No members match your search.' : 'No members on the register yet.'}</p>
           </div>
         ) : (
-          <div className="bg-white rounded-xl border border-stone-100 overflow-hidden">
+          <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -273,7 +273,7 @@ export function AttendanceView({ role }: { role: Role }) {
         {canWrite && (
           <button
             onClick={() => setShowNewSession(true)}
-            className="flex items-center gap-2 text-sm font-medium bg-dc hover:bg-dc-dark text-white px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="flex items-center gap-2 text-sm font-medium bg-gold hover:bg-gold-dark text-stone-950 px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             New session
@@ -296,11 +296,11 @@ export function AttendanceView({ role }: { role: Role }) {
               <button
                 key={s.id}
                 onClick={() => setSelectedSessionId(s.id)}
-                className="bg-white rounded-xl border border-stone-100 p-5 text-left hover:border-dc/30 hover:shadow-sm transition-all group cursor-pointer"
+                className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5 text-left hover:border-gold/30 hover:shadow-sm transition-all group cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <Pill className="bg-sky-50 text-sky-700">{fmtDate(s.date)}</Pill>
-                  <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-dc transition-colors shrink-0 mt-0.5" />
+                  <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-gold-dark transition-colors shrink-0 mt-0.5" />
                 </div>
                 <p className="font-semibold text-stone-900 text-sm leading-snug mb-4">{s.name}</p>
                 <div className="flex items-baseline gap-3">
@@ -334,7 +334,7 @@ export function AttendanceView({ role }: { role: Role }) {
                 <input type="date" value={sessDate} onChange={e => setSessDate(e.target.value)} required className={inputCls} />
               </FieldRow>
               <div className="flex gap-3 pt-2">
-                <button type="submit" disabled={sessSaving} className="flex-1 bg-dc hover:bg-dc-dark text-white font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
+                <button type="submit" disabled={sessSaving} className="flex-1 bg-gold hover:bg-gold-dark text-stone-950 font-semibold py-3 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer">
                   {sessSaving ? 'Creating…' : 'Create session'}
                 </button>
                 <button type="button" onClick={() => setShowNewSession(false)} className="px-4 py-3 rounded-lg border border-stone-200 text-stone-600 text-sm hover:bg-stone-50 transition-colors">

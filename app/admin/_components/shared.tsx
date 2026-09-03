@@ -9,7 +9,7 @@ import { STATUS_CFG, STATUSES, ROLE_CFG, pageNums } from '../_lib';
 // text-base (16px), not text-sm — iOS Safari auto-zooms on focus for any
 // input under 16px, which breaks the layout on mobile.
 export const inputCls =
-  'w-full rounded-lg border border-stone-200 px-4 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-stone-200 bg-white';
+  'w-full rounded-lg border border-stone-200 px-4 py-2.5 text-base transition-colors focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 bg-white';
 
 // ── Pill ───────────────────────────────────────────────────────────────────────
 
@@ -39,7 +39,7 @@ export function StatCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-white rounded-lg border border-stone-200 px-5 py-4">
+    <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 px-5 py-4">
       <p className="text-xs text-stone-500 uppercase tracking-widest mb-1">{label}</p>
       <p className="text-2xl font-serif font-bold text-stone-900">{value}</p>
       {sub && <p className="text-xs text-stone-400 mt-0.5">{sub}</p>}
@@ -147,7 +147,7 @@ export function Pagination({
               key={n}
               onClick={() => onPageChange(n as number)}
               className={`w-7 h-7 flex items-center justify-center rounded-lg text-xs transition-colors ${n === page
-                ? 'bg-dc text-white font-semibold'
+                ? 'bg-gold text-stone-950 font-semibold'
                 : 'border border-stone-100 text-stone-500 hover:bg-stone-50'
                 }`}
             >
