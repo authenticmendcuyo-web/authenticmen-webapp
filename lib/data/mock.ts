@@ -2,7 +2,7 @@ import type {
   DataLayer, Member, Profile, RegisterInput,
   Contribution, ContributionEvent, AttendanceSession, AttendanceRecord,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
-  Teaching, PrayerRequestInput,
+  Teaching, PrayerRequestInput, Sermon,
 } from './types';
 
 const today = new Date().toISOString().split('T')[0];
@@ -184,6 +184,20 @@ let teachings: Teaching[] = [
   { id: 't1', title: 'Walking in Purpose', teaching_date: '2026-07-06', speaker: 'Pastor Tochukwu Nnaji', summary: 'We looked at what it means to walk in purpose as men — that purpose isn\'t a destination you arrive at, but a direction you walk in daily. Three things mark a purposeful man: he knows his assignment, he\'s consistent even when no one is watching, and he finishes what he starts. We closed by challenging every brother to write down one thing God has put in his heart to do this year, and to take one concrete step toward it this week.', recording_url: null, series: 'Men of Purpose', series_order: 1, created_at: '2026-07-06T04:30:00Z' },
   { id: 't2', title: 'The Discipline of Daily Prayer', teaching_date: '2026-07-07', speaker: 'Pastor Tochukwu Nnaji', summary: 'Today\'s teaching centered on why prayer has to be a discipline, not a mood. Many of us pray when we feel like it or when there\'s a crisis — but the men who last are the ones who\'ve built prayer into their day the way they\'ve built in eating or sleeping. We looked at Daniel\'s example of praying three times a day regardless of circumstance, and closed in a short time of prayer together as a brotherhood.', recording_url: null, series: 'Men of Purpose', series_order: 2, created_at: '2026-07-07T04:30:00Z' },
 ];
+
+// ── Sermons ──────────────────────────────────────────────────────────────────────
+// Simulated pipeline: "transcription" completes immediately — enough to click
+// through the UI offline.
+
+let sermons: Sermon[] = [];
+
+function mockSermon(id: string, patch: Partial<Sermon>) {
+  const current = sermons.find((s) => s.id === id);
+  if (!current) throw new Error('Sermon not found');
+  const next = { ...current, ...patch };
+  sermons = sermons.map((s) => (s.id === id ? next : s));
+  return next;
+}
 
 // ── Subscriptions ──────────────────────────────────────────────────────────────
 
@@ -704,6 +718,68 @@ export const mockDataLayer: DataLayer = {
 
   async deleteTeaching(id) {
     teachings = teachings.filter((t) => t.id !== id);
+  },
+
+  // ── Sermons ────────────────────────────────────────────────────────────────────
+
+  async listSermons() {
+    return [...sermons].sort((a, b) => b.preached_on.localeCompare(a.preached_on));
+  },
+
+  async getSermon(id) {
+    return sermons.find((s) => s.id === id) ?? null;
+  },
+
+  async uploadSermon(file, input) {
+    const sermon: Sermon = {
+      id: String(Date.now()),
+      ...input,
+      audio_path: URL.createObjectURL(file),
+      audio_name: file.name,
+      audio_size: file.size,
+      status: 'uploaded',
+      transcript_job_id: null,
+      transcript: null,
+      duration_seconds: null,
+      error: null,
+      summary_draft: null,
+      suggested_title: null,
+      scriptures: [],
+      teaching_id: null,
+      created_at: new Date().toISOString(),
+    };
+    sermons = [...sermons, sermon];
+    return sermon;
+  },
+
+  async updateSermon(id, patch) {
+    return mockSermon(id, patch);
+  },
+
+  async deleteSermon(id) {
+    sermons = sermons.filter((s) => s.id !== id);
+  },
+
+  async getSermonAudioUrl(id) {
+    return sermons.find((s) => s.id === id)?.audio_path ?? null;
+  },
+
+  async startSermonTranscription(id) {
+    return mockSermon(id, {
+      status: 'transcribed',
+      duration_seconds: 2700,
+      transcript: 'Praise the Lord! Today I want us to look at the man God is looking for.\n\nTurn with me to Ezekiel 22:30 — "I sought for a man among them, that should make up the hedge, and stand in the gap."\n\nGod is not looking for a crowd. He is looking for one man who will stand.',
+    });
+  },
+
+  async refreshSermonTranscription(id) {
+    return sermons.find((s) => s.id === id)!;
+  },
+
+  async publishSermon(id, input) {
+    const teaching = await this.createTeaching(input);
+    mockSermon(id, { teaching_id: teaching.id, audio_path: null });
+    return teaching;
   },
 };
 

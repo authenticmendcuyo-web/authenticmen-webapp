@@ -3,8 +3,22 @@ import { registerMemberAction, createAdminAction, deleteAdminAction, uploadMembe
 import type {
   AttendanceRecord, AttendanceSession, Contribution, ContributionEvent, DataLayer, Member, Profile,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
-  Teaching, PrayerRequestInput,
+  Teaching, PrayerRequestInput, Sermon,
 } from './types';
+
+// Sermon steps that need server secrets (transcription) go through
+// app/api/sermons/[id]/[step], which re-checks the caller's role from their token.
+async function sermonStep(id: string, step: 'transcribe' | 'refresh'): Promise<Sermon> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not signed in.');
+  const res = await fetch(`/api/sermons/${id}/${step}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${session.access_token}` },
+  });
+  const body = await res.json().catch(() => ({ error: 'Something went wrong.' }));
+  if (!res.ok) throw new Error(body.error || 'Something went wrong.');
+  return body as Sermon;
+}
 
 export const supabaseDataLayer: DataLayer = {
   // ── Public registration — server action, service-role, bypasses RLS ────────────
@@ -528,5 +542,86 @@ export const supabaseDataLayer: DataLayer = {
   async deleteTeaching(id) {
     const { error } = await supabase.from('teachings').delete().eq('id', id);
     if (error) throw error;
+  },
+
+  // ── Sermons — admin-only; audio lives in the private 'sermon-audio' bucket ─────
+  async listSermons() {
+    const { data, error } = await supabase
+      .from('sermons')
+      .select('*')
+      .order('preached_on', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data as Sermon[];
+  },
+
+  async getSermon(id) {
+    const { data, error } = await supabase.from('sermons').select('*').eq('id', id).single();
+    if (error) return null;
+    return data as Sermon;
+  },
+
+  async uploadSermon(file, input) {
+    const ext = (file.name.split('.').pop() || 'mp3').toLowerCase();
+    const path = `${input.preached_on}-${crypto.randomUUID()}.${ext}`;
+    const { error: uploadErr } = await supabase.storage
+      .from('sermon-audio')
+      .upload(path, file, { contentType: file.type || 'audio/mpeg' });
+    if (uploadErr) throw uploadErr;
+
+    const { data, error } = await supabase
+      .from('sermons')
+      .insert({ ...input, audio_path: path, audio_name: file.name, audio_size: file.size })
+      .select()
+      .single();
+    if (error) {
+      await supabase.storage.from('sermon-audio').remove([path]);
+      throw error;
+    }
+    return data as Sermon;
+  },
+
+  async updateSermon(id, patch) {
+    const { data, error } = await supabase.from('sermons').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data as Sermon;
+  },
+
+  async deleteSermon(id) {
+    const { data: sermon } = await supabase.from('sermons').select('audio_path').eq('id', id).single();
+    const { error } = await supabase.from('sermons').delete().eq('id', id);
+    if (error) throw error;
+    if (sermon?.audio_path) await supabase.storage.from('sermon-audio').remove([sermon.audio_path]);
+  },
+
+  async getSermonAudioUrl(id) {
+    const { data: sermon } = await supabase.from('sermons').select('audio_path').eq('id', id).single();
+    if (!sermon?.audio_path) return null;
+    const { data } = await supabase.storage.from('sermon-audio').createSignedUrl(sermon.audio_path, 60 * 60);
+    return data?.signedUrl ?? null;
+  },
+
+  startSermonTranscription: (id) => sermonStep(id, 'transcribe'),
+  refreshSermonTranscription: (id) => sermonStep(id, 'refresh'),
+
+  async publishSermon(id, input) {
+    const { data: teaching, error } = await supabase.from('teachings').insert(input).select().single();
+    if (error) throw error;
+    const { data: sermon, error: linkErr } = await supabase
+      .from('sermons')
+      .update({ teaching_id: teaching.id })
+      .eq('id', id)
+      .select('audio_path')
+      .single();
+    if (linkErr) throw linkErr;
+
+    // Free up storage — the original stays in the church Telegram group. The
+    // teaching is already live, so a failed clean-up shouldn't fail the publish.
+    if (sermon.audio_path) {
+      const { error: removeErr } = await supabase.storage.from('sermon-audio').remove([sermon.audio_path]);
+      if (removeErr) console.error('publishSermon: audio clean-up failed:', removeErr.message);
+      else await supabase.from('sermons').update({ audio_path: null }).eq('id', id);
+    }
+    return teaching as Teaching;
   },
 };

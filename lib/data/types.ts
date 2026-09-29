@@ -184,6 +184,34 @@ export type Teaching = {
 
 export type TeachingInput = Pick<Teaching, 'title' | 'teaching_date' | 'speaker' | 'summary' | 'recording_url' | 'series' | 'series_order'>;
 
+// ── Sermons ─────────────────────────────────────────────────────────────────────
+// The pastor's audio message (from the church Telegram group) → transcript →
+// AI summary draft → published as a Teaching. Admin-only; audio is private.
+
+export type SermonStatus = 'uploaded' | 'transcribing' | 'transcribed' | 'failed';
+
+export type Sermon = {
+  id: string;
+  title: string;
+  preached_on: string;          // ISO date the message was preached
+  speaker: string | null;
+  audio_path: string | null;    // private 'sermon-audio' bucket path; null once deleted after publishing
+  audio_name: string | null;
+  audio_size: number | null;
+  status: SermonStatus;
+  transcript_job_id: string | null;
+  transcript: string | null;
+  duration_seconds: number | null;
+  error: string | null;
+  summary_draft: string | null; // markdown; edited by an admin before publishing
+  suggested_title: string | null;
+  scriptures: string[];
+  teaching_id: string | null;   // set once published to /teachings
+  created_at: string;
+};
+
+export type SermonInput = Pick<Sermon, 'title' | 'preached_on' | 'speaker'>;
+
 // ── Prayer & testimony ──────────────────────────────────────────────────────────
 // Public submissions to the pastoral team. Public insert only, no public read —
 // same shape as feedback_responses.
@@ -320,4 +348,16 @@ export interface DataLayer {
   createTeaching(input: TeachingInput): Promise<Teaching>;
   updateTeaching(id: string, patch: Partial<TeachingInput>): Promise<Teaching>;
   deleteTeaching(id: string): Promise<void>;
+
+  // Sermons — admin-only. Transcription runs server-side; the summary is
+  // drafted by hand in claude.ai (see lib/sermons/prompt.ts) and pasted back.
+  listSermons(): Promise<Sermon[]>;
+  getSermon(id: string): Promise<Sermon | null>;
+  uploadSermon(file: File, input: SermonInput): Promise<Sermon>;
+  updateSermon(id: string, patch: Partial<SermonInput> & { summary_draft?: string | null }): Promise<Sermon>;
+  deleteSermon(id: string): Promise<void>;
+  getSermonAudioUrl(id: string): Promise<string | null>;
+  startSermonTranscription(id: string): Promise<Sermon>;
+  refreshSermonTranscription(id: string): Promise<Sermon>; // polls the transcription service
+  publishSermon(id: string, input: TeachingInput): Promise<Teaching>;
 }
