@@ -2,7 +2,7 @@ import type {
   DataLayer, Member, Profile, RegisterInput,
   Contribution, ContributionEvent, AttendanceSession, AttendanceRecord,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
-  Teaching, PrayerRequestInput, Sermon,
+  Teaching, PrayerRequestInput, Sermon, Nugget, NuggetPhoto,
 } from './types';
 
 const today = new Date().toISOString().split('T')[0];
@@ -190,6 +190,8 @@ let teachings: Teaching[] = [
 // through the UI offline.
 
 let sermons: Sermon[] = [];
+let nuggets: Nugget[] = [];
+let nuggetPhotos: NuggetPhoto[] = [];
 
 function mockSermon(id: string, patch: Partial<Sermon>) {
   const current = sermons.find((s) => s.id === id);
@@ -780,6 +782,64 @@ export const mockDataLayer: DataLayer = {
     const teaching = await this.createTeaching(input);
     mockSermon(id, { teaching_id: teaching.id, audio_path: null });
     return teaching;
+  },
+
+  // ── Nuggets ────────────────────────────────────────────────────────────────────
+
+  async listNuggets(fromDate) {
+    return nuggets
+      .filter((n) => !fromDate || n.share_on >= fromDate)
+      .sort((a, b) => a.share_on.localeCompare(b.share_on));
+  },
+
+  async listSermonNuggets(sermonId) {
+    return nuggets.filter((n) => n.sermon_id === sermonId).sort((a, b) => a.share_on.localeCompare(b.share_on));
+  },
+
+  async createSermonNuggets(sermonId, items) {
+    const sermon = sermons.find((s) => s.id === sermonId);
+    const created = items.map((n, i): Nugget => ({
+      id: `${Date.now()}-${i}`,
+      sermon_id: sermonId,
+      ...n,
+      speaker: sermon?.speaker ?? null,
+      sermon_title: sermon?.title ?? null,
+      photo_url: n.photo_url ?? null,
+      shared_at: null,
+      created_at: new Date().toISOString(),
+    }));
+    nuggets = [...nuggets, ...created];
+    return created;
+  },
+
+  async updateNugget(id, patch) {
+    nuggets = nuggets.map((n) => (n.id === id ? { ...n, ...patch } : n));
+    return nuggets.find((n) => n.id === id)!;
+  },
+
+  async deleteNugget(id) {
+    nuggets = nuggets.filter((n) => n.id !== id);
+  },
+
+  async markNuggetShared(id) {
+    nuggets = nuggets.map((n) => (n.id === id ? { ...n, shared_at: new Date().toISOString() } : n));
+  },
+
+  async listNuggetPhotos() {
+    return nuggetPhotos;
+  },
+
+  async addNuggetPhoto(file, label) {
+    const photo: NuggetPhoto = {
+      id: String(Date.now()), url: URL.createObjectURL(file), label: label?.trim() || null,
+      width: 600, height: 800, created_at: new Date().toISOString(),
+    };
+    nuggetPhotos = [...nuggetPhotos, photo];
+    return photo;
+  },
+
+  async deleteNuggetPhoto(id) {
+    nuggetPhotos = nuggetPhotos.filter((p) => p.id !== id);
   },
 };
 

@@ -17,6 +17,7 @@ const routeNames: Record<string, string> = {
   '/admin/contributions': 'Contributions',
   '/admin/celebrations':      'Celebrations',
   '/admin/sermons':       'Sermons',
+  '/admin/nuggets':       'Weekday nuggets',
   '/admin/settings':      'Settings',
   '/admin/profile':       'Profile',
 };

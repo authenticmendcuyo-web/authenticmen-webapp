@@ -212,6 +212,36 @@ export type Sermon = {
 
 export type SermonInput = Pick<Sermon, 'title' | 'preached_on' | 'speaker'>;
 
+// ── Nuggets ─────────────────────────────────────────────────────────────────────
+// One short quote per weekday (Mon–Fri) from a sermon, shared in the WhatsApp
+// group as an image card rendered at /api/nuggets/[id]/card.
+
+export type Nugget = {
+  id: string;
+  sermon_id: string | null;
+  share_on: string;             // ISO date the nugget goes out
+  quote: string;
+  scripture: string | null;
+  speaker: string | null;
+  sermon_title: string | null;
+  photo_url: string | null;     // null = built-in Pastor Emeka photo, 'none' = no photo, else a library photo URL
+  shared_at: string | null;
+  created_at: string;
+};
+
+export type NuggetInput = Pick<Nugget, 'share_on' | 'quote' | 'scripture'> & { photo_url?: string | null };
+
+// Preacher photos for the nugget cards — ideally PNG cut-outs with a
+// transparent background. Stored in the public 'gallery' bucket.
+export type NuggetPhoto = {
+  id: string;
+  url: string;
+  label: string | null;
+  width: number;
+  height: number;
+  created_at: string;
+};
+
 // ── Prayer & testimony ──────────────────────────────────────────────────────────
 // Public submissions to the pastoral team. Public insert only, no public read —
 // same shape as feedback_responses.
@@ -360,4 +390,15 @@ export interface DataLayer {
   startSermonTranscription(id: string): Promise<Sermon>;
   refreshSermonTranscription(id: string): Promise<Sermon>; // polls the transcription service
   publishSermon(id: string, input: TeachingInput): Promise<Teaching>;
+
+  // Nuggets — admin-only; the card image itself is rendered server-side.
+  listNuggets(fromDate?: string): Promise<Nugget[]>;          // ordered by share_on
+  listSermonNuggets(sermonId: string): Promise<Nugget[]>;
+  createSermonNuggets(sermonId: string, items: NuggetInput[]): Promise<Nugget[]>;
+  updateNugget(id: string, patch: Partial<NuggetInput>): Promise<Nugget>;
+  deleteNugget(id: string): Promise<void>;
+  markNuggetShared(id: string): Promise<void>;
+  listNuggetPhotos(): Promise<NuggetPhoto[]>;
+  addNuggetPhoto(file: File, label?: string): Promise<NuggetPhoto>;
+  deleteNuggetPhoto(id: string): Promise<void>;
 }

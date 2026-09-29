@@ -69,7 +69,7 @@ export default function TeachingsPreview() {
       {loading ? (
         <div className="relative px-6 grid sm:grid-cols-3 gap-5 max-w-6xl mx-auto">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-60 rounded-2xl bg-white/5 animate-pulse" />
+            <div key={i} className="h-76 rounded-2xl bg-white/[0.04] border border-white/10 animate-pulse" />
           ))}
         </div>
       ) : (
@@ -84,10 +84,15 @@ export default function TeachingsPreview() {
             <div
               ref={trackRef}
               className="flex items-start gap-5 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              // Fades the right edge so a partly-visible card trails off rather than being cut
+              style={{
+                maskImage: 'linear-gradient(90deg, black 85%, transparent)',
+                WebkitMaskImage: 'linear-gradient(90deg, black 85%, transparent)',
+              }}
             >
               {preview.map((t) => (
                 <div key={t.id} className="shrink-0 w-72 sm:w-80 snap-start">
-                  <TeachingCard teaching={t} dense />
+                  <TeachingCard teaching={t} dense tone="dark" />
                 </div>
               ))}
             </div>

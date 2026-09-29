@@ -3,8 +3,18 @@ import { registerMemberAction, createAdminAction, deleteAdminAction, uploadMembe
 import type {
   AttendanceRecord, AttendanceSession, Contribution, ContributionEvent, DataLayer, Member, Profile,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
-  Teaching, PrayerRequestInput, Sermon,
+  Teaching, PrayerRequestInput, Sermon, Nugget, NuggetPhoto,
 } from './types';
+
+export function imageSize(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { resolve({ width: img.naturalWidth, height: img.naturalHeight }); URL.revokeObjectURL(url); };
+    img.onerror = () => { reject(new Error('That file is not an image.')); URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+}
 
 // Sermon steps that need server secrets (transcription) go through
 // app/api/sermons/[id]/[step], which re-checks the caller's role from their token.
@@ -623,5 +633,69 @@ export const supabaseDataLayer: DataLayer = {
       else await supabase.from('sermons').update({ audio_path: null }).eq('id', id);
     }
     return teaching as Teaching;
+  },
+
+  // ── Nuggets — admin-only ────────────────────────────────────────────────────────
+  async listNuggets(fromDate) {
+    let query = supabase.from('nuggets').select('*').order('share_on').order('created_at');
+    if (fromDate) query = query.gte('share_on', fromDate);
+    const { data, error } = await query;
+    if (error) throw error;
+    return data as Nugget[];
+  },
+
+  async listSermonNuggets(sermonId) {
+    const { data, error } = await supabase.from('nuggets').select('*').eq('sermon_id', sermonId).order('share_on');
+    if (error) throw error;
+    return data as Nugget[];
+  },
+
+  async createSermonNuggets(sermonId, items) {
+    const { data: sermon, error: readErr } = await supabase.from('sermons').select('title, speaker').eq('id', sermonId).single();
+    if (readErr) throw readErr;
+    const rows = items.map((n) => ({ ...n, sermon_id: sermonId, speaker: sermon.speaker, sermon_title: sermon.title }));
+    const { data, error } = await supabase.from('nuggets').insert(rows).select().order('share_on');
+    if (error) throw error;
+    return data as Nugget[];
+  },
+
+  async updateNugget(id, patch) {
+    const { data, error } = await supabase.from('nuggets').update(patch).eq('id', id).select().single();
+    if (error) throw error;
+    return data as Nugget;
+  },
+
+  async deleteNugget(id) {
+    const { error } = await supabase.from('nuggets').delete().eq('id', id);
+    if (error) throw error;
+  },
+
+  async markNuggetShared(id) {
+    const { error } = await supabase.from('nuggets').update({ shared_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+  },
+
+  async listNuggetPhotos() {
+    const { data, error } = await supabase.from('nugget_photos').select('*').order('created_at');
+    if (error) throw error;
+    return data as NuggetPhoto[];
+  },
+
+  async addNuggetPhoto(file, label) {
+    const { width, height } = await imageSize(file);
+    const url = await this.uploadImage(file);
+    const { data, error } = await supabase
+      .from('nugget_photos')
+      .insert({ url, label: label?.trim() || null, width, height })
+      .select()
+      .single();
+    if (error) throw error;
+    return data as NuggetPhoto;
+  },
+
+  async deleteNuggetPhoto(id) {
+    // The file stays in storage: cards already shared may still point at it.
+    const { error } = await supabase.from('nugget_photos').delete().eq('id', id);
+    if (error) throw error;
   },
 };

@@ -10,6 +10,7 @@ import { FieldRow, inputCls, Pill } from './shared';
 import { fmtDate } from '../_lib';
 import { claudePrompt } from '@/lib/sermons/prompt';
 import { sermonStage, fmtDuration, fmtSize } from './SermonsView';
+import { SermonNuggetsPanel } from './SermonNuggetsPanel';
 
 const POLL_MS = 10_000;
 
@@ -380,6 +381,8 @@ export function SermonDetailView({ sermonId, role }: { sermonId: string; role: R
           )}
         </div>
       )}
+
+      {transcribed && <SermonNuggetsPanel sermon={sermon} canWrite={canWrite} />}
 
       {canWrite && (
         <div className="flex justify-end">

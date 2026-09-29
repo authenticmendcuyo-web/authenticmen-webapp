@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import {
   LayoutGrid, Users, HandCoins, PartyPopper, ClipboardCheck, ShieldCheck, Settings,
   ChevronDown, ChevronsLeft, ChevronsRight, X, LogOut, UserCheck, FolderKanban, CalendarDays,
-  MessageSquare, Images, BookOpen, AudioLines,
+  MessageSquare, Images, BookOpen, AudioLines, MessageSquareQuote,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -36,6 +36,7 @@ const mainMenuItems: NavItem[] = [
   { name: 'Gallery', icon: Images, path: '/admin/gallery' },
   { name: 'Teachings', icon: BookOpen, path: '/admin/teachings' },
   { name: 'Sermons', icon: AudioLines, path: '/admin/sermons' },
+  { name: 'Nuggets', icon: MessageSquareQuote, path: '/admin/nuggets' },
   { name: 'Feedback', icon: MessageSquare, path: '/admin/feedback' },
 ];
 

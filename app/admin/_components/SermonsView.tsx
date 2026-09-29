@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AudioLines, Upload } from 'lucide-react';
 import { dataLayer, type Role, type Sermon } from '@/lib/data';
-import { FieldRow, inputCls, Pill } from './shared';
+import { FieldRow, inputCls, Pill, usePaged } from './shared';
 import { fmtDate, TODAY } from '../_lib';
 
 // Groq's free transcription tier accepts files up to 25 MB (Supabase's free
@@ -44,6 +44,7 @@ export function SermonsView({ role }: { role: Role }) {
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [loading, setLoading] = useState(true);
   const [showUpload, setShowUpload] = useState(false);
+  const { rows: pageRows, pager } = usePaged(sermons, 9);
 
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
@@ -131,8 +132,9 @@ export function SermonsView({ role }: { role: Role }) {
           {canWrite && <p className="text-xs mt-1">Download the audio from the church Telegram group, then upload it here.</p>}
         </div>
       ) : (
+        <div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {sermons.map((s) => {
+          {pageRows.map((s) => {
             const stage = sermonStage(s);
             return (
               <Link
@@ -154,6 +156,8 @@ export function SermonsView({ role }: { role: Role }) {
               </Link>
             );
           })}
+        </div>
+        {pager && <div className="mt-4">{pager}</div>}
         </div>
       )}
 
