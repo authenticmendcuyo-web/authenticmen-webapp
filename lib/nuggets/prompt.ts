@@ -101,16 +101,26 @@ export function weekdaysFrom(startIso: string, count: number) {
 
 // ── WhatsApp caption ────────────────────────────────────────────────────────────
 
-export function nuggetCaption(n: Pick<Nugget, 'share_on' | 'quote' | 'scripture' | 'speaker'>, siteUrl: string) {
-  const speaker = n.speaker?.replace(/^(pastor|pst\.?|rev\.?|reverend)\s+/i, '').trim();
-  return [
-    `*${weekdayName(n.share_on).toUpperCase()} NUGGET* · Authentic Men`,
-    '',
-    `“${n.quote}”`,
-    '',
-    speaker ? `— Pst. ${speaker}` : null,
-    n.scripture ? `📖 ${n.scripture}` : null,
-    '',
-    `More teachings: ${siteUrl}/teachings`,
-  ].filter((line) => line !== null).join('\n');
+// One caption for a day's post (usually two cards). Links to the message's
+// teaching page when it's published, so the men can read the highlights and
+// see the rest of the nuggets.
+export function nuggetCaption(
+  day: Pick<Nugget, 'share_on' | 'quote' | 'scripture' | 'speaker' | 'teaching_id'>[],
+  siteUrl: string
+) {
+  const first = day[0];
+  const speaker = first.speaker?.replace(/^(pastor|pst\.?|rev\.?|reverend)\s+/i, '').trim();
+  const link = first.teaching_id ? `${siteUrl}/teachings/${first.teaching_id}` : `${siteUrl}/teachings`;
+  const lines = [`*${weekdayName(first.share_on)}’s ${day.length > 1 ? 'nuggets' : 'nugget'}* · Authentic Men`, ''];
+  for (const n of day) {
+    lines.push(`“${n.quote}”`);
+    if (n.scripture) lines.push(`📖 ${n.scripture}`);
+    lines.push('');
+  }
+  if (speaker) lines.push(`— Pst. ${speaker}`, '');
+  lines.push(
+    first.teaching_id ? 'Read the highlights of the message and see all the nuggets:' : 'More teachings:',
+    link
+  );
+  return lines.join('\n');
 }

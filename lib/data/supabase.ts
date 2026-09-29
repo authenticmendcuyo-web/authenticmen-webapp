@@ -3,8 +3,14 @@ import { registerMemberAction, createAdminAction, deleteAdminAction, uploadMembe
 import type {
   AttendanceRecord, AttendanceSession, Contribution, ContributionEvent, DataLayer, Member, Profile,
   Project, FellowshipEvent, FeedbackForm, FeedbackResponse, GalleryPhoto,
-  Teaching, PrayerRequestInput, Sermon, Nugget, NuggetPhoto,
+  Teaching, PrayerRequestInput, Sermon, Nugget, NuggetPhoto, PublicNugget,
 } from './types';
+
+// Nugget rows come back with their sermon's teaching_id joined in; flatten it.
+const NUGGET_SELECT = '*, sermon:sermons(teaching_id)';
+type NuggetRow = Nugget & { sermon?: { teaching_id: string | null } | null };
+const flattenNuggets = (rows: NuggetRow[]): Nugget[] =>
+  rows.map(({ sermon, ...n }) => ({ ...n, teaching_id: sermon?.teaching_id ?? null }));
 
 export function imageSize(file: File): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
@@ -637,17 +643,22 @@ export const supabaseDataLayer: DataLayer = {
 
   // ── Nuggets — admin-only ────────────────────────────────────────────────────────
   async listNuggets(fromDate) {
-    let query = supabase.from('nuggets').select('*').order('share_on').order('created_at');
+    let query = supabase.from('nuggets').select(NUGGET_SELECT).order('share_on').order('created_at');
     if (fromDate) query = query.gte('share_on', fromDate);
     const { data, error } = await query;
     if (error) throw error;
-    return data as Nugget[];
+    return flattenNuggets(data as NuggetRow[]);
   },
 
   async listSermonNuggets(sermonId) {
-    const { data, error } = await supabase.from('nuggets').select('*').eq('sermon_id', sermonId).order('share_on');
+    const { data, error } = await supabase
+      .from('nuggets')
+      .select(NUGGET_SELECT)
+      .eq('sermon_id', sermonId)
+      .order('share_on')
+      .order('created_at');
     if (error) throw error;
-    return data as Nugget[];
+    return flattenNuggets(data as NuggetRow[]);
   },
 
   async createSermonNuggets(sermonId, items) {
@@ -691,6 +702,12 @@ export const supabaseDataLayer: DataLayer = {
       .single();
     if (error) throw error;
     return data as NuggetPhoto;
+  },
+
+  async getTeachingNuggets(teachingId) {
+    const { data, error } = await supabase.rpc('teaching_nuggets', { p_teaching_id: teachingId });
+    if (error) throw error;
+    return data as { nuggets: PublicNugget[]; upcoming: number };
   },
 
   async deleteNuggetPhoto(id) {

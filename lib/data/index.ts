@@ -9,7 +9,7 @@ export type {
   GalleryPhoto,
   Teaching, TeachingInput,
   Sermon, SermonInput, SermonStatus,
-  Nugget, NuggetInput, NuggetPhoto,
+  Nugget, NuggetInput, NuggetPhoto, PublicNugget,
   PrayerRequestType, PrayerRequestInput,
 } from './types';
 

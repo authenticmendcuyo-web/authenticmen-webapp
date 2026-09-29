@@ -838,6 +838,15 @@ export const mockDataLayer: DataLayer = {
     return photo;
   },
 
+  async getTeachingNuggets(teachingId) {
+    const sermonIds = sermons.filter((s) => s.teaching_id === teachingId).map((s) => s.id);
+    const mine = nuggets.filter((n) => n.sermon_id && sermonIds.includes(n.sermon_id));
+    return {
+      nuggets: mine.filter((n) => n.shared_at).map(({ id, quote, scripture, share_on }) => ({ id, quote, scripture, share_on })),
+      upcoming: mine.filter((n) => !n.shared_at).length,
+    };
+  },
+
   async deleteNuggetPhoto(id) {
     nuggetPhotos = nuggetPhotos.filter((p) => p.id !== id);
   },

@@ -8,23 +8,19 @@ import { dataLayer, type Teaching } from '@/lib/data';
 import { formatTeachingDate, readMinutes } from '@/lib/teachings';
 import SiteHeader from '../../_components/SiteHeader';
 import SiteFooter from '../../_components/SiteFooter';
-import { TeachingCard } from '../../_components/TeachingCard';
+import TeachingNuggets from '../../_components/TeachingNuggets';
 
 type LoadState = 'loading' | 'found' | 'not-found';
 
 export default function TeachingDetailPage() {
   const params = useParams<{ id: string }>();
   const [teaching, setTeaching] = useState<Teaching | null>(null);
-  const [more, setMore] = useState<Teaching[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
 
   useEffect(() => {
     dataLayer.getTeaching(params.id).then((t) => {
       setTeaching(t);
       setLoadState(t ? 'found' : 'not-found');
-    });
-    dataLayer.listTeachings().then((all) => {
-      setMore(all.filter((t) => t.id !== params.id).slice(0, 3));
     });
   }, [params.id]);
 
@@ -132,19 +128,8 @@ export default function TeachingDetailPage() {
           )}
         </article>
 
-        {/* More teachings */}
-        {more.length > 0 && (
-          <section className="px-6 pb-20 max-w-6xl mx-auto">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-600 mb-4 px-1">
-              More recaps
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {more.map((t) => (
-                <TeachingCard key={t.id} teaching={t} />
-              ))}
-            </div>
-          </section>
-        )}
+        <TeachingNuggets teachingId={teaching.id} />
+
       </main>
 
       <SiteFooter />
