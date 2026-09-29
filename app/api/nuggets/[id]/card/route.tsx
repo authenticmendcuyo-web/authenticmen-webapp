@@ -51,7 +51,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!nugget) return new Response('Not found', { status: 404 });
 
   // The admin UI adds ?v=<hash of the card's content>, so a versioned URL
-  // never changes and can be cached; a bare URL always renders fresh.
+  // never changes and can be cached forever. The bare URL (used on the public
+  // teaching page) is cached for an hour, so an edit shows up within the hour.
   return renderNuggetCard(
     {
       quote: nugget.quote,
@@ -60,6 +61,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       sermonTitle: nugget.sermon_title,
       photo: await resolvePhoto(nugget.photo_url),
     },
-    search.has('v') ? 'public, max-age=31536000, immutable' : 'no-store'
+    search.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
   );
 }

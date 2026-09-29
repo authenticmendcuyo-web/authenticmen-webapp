@@ -18,6 +18,7 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
   const [nuggets, setNuggets] = useState<Nugget[]>([]);
   const [photos, setPhotos] = useState<NuggetPhoto[]>([]);
   const [rotate, setRotate] = useState(true);
+  const [perDay, setPerDay] = useState<1 | 2>(2); // two nuggets posted together each morning
   const { rows: pageRows, pager } = usePaged(nuggets, 5);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -59,12 +60,12 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
     }
     setCreating(true);
     try {
-      const days = weekdaysFrom(weekStart, items.length);
+      const days = weekdaysFrom(weekStart, Math.ceil(items.length / perDay));
       const order = rotationOrder(photos);
       const offset = nuggets.length; // keep the photo rotation going when adding more
       await dataLayer.createSermonNuggets(
         sermon.id,
-        items.map((n, i) => ({ ...n, share_on: days[i], photo_url: rotate ? order[(offset + i) % order.length] : null }))
+        items.map((n, i) => ({ ...n, share_on: days[Math.floor(i / perDay)], photo_url: rotate ? order[(offset + i) % order.length] : null }))
       );
       setReply('');
       setAdding(false);
@@ -104,6 +105,14 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
             <input type="date" value={weekStart} onChange={(e) => setWeekStart(e.target.value)} className={inputCls} />
           </FieldRow>
         </div>
+        <div className="w-32">
+          <FieldRow label="Per day">
+            <select value={perDay} onChange={(e) => setPerDay(Number(e.target.value) as 1 | 2)} className={inputCls}>
+              <option value={2}>2 nuggets</option>
+              <option value={1}>1 nugget</option>
+            </select>
+          </FieldRow>
+        </div>
         {photos.length > 0 && (
           <label className="flex items-center gap-2 text-sm text-stone-600 pb-3 cursor-pointer">
             <input type="checkbox" checked={rotate} onChange={(e) => setRotate(e.target.checked)} className="w-4 h-4 accent-amber-600" />
@@ -115,7 +124,7 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
         </button>
       </div>
       <p className="text-xs text-stone-400 -mt-1">
-        Up to {remaining} nuggets, one per weekday (weekends skipped). You can change any date afterwards.
+        Up to {remaining} nuggets, {perDay} per weekday (weekends skipped). You can change any date afterwards.
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
@@ -234,7 +243,7 @@ function NuggetRow({ nugget, photos, canWrite, onChange }: { nugget: Nugget; pho
               {dirty ? (
                 <button onClick={save} disabled={busy} className={primaryBtn}>{busy ? 'Saving…' : 'Save & update card'}</button>
               ) : (
-                <NuggetActions nugget={nugget} onShared={onChange} />
+                <NuggetActions nuggets={[nugget]} onShared={onChange} />
               )}
               <button onClick={remove} disabled={busy} className="ml-auto inline-flex items-center gap-1 text-xs text-stone-300 hover:text-red-500 transition-colors cursor-pointer">
                 <Trash2 className="w-3.5 h-3.5" /> Delete

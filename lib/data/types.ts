@@ -227,7 +227,11 @@ export type Nugget = {
   photo_url: string | null;     // null = built-in Pastor Emeka photo, 'none' = no photo, else a library photo URL
   shared_at: string | null;
   created_at: string;
+  teaching_id?: string | null;  // the sermon's published teaching, joined in by list queries
 };
+
+// What the public teaching page sees: only nuggets an admin has shared.
+export type PublicNugget = Pick<Nugget, 'id' | 'quote' | 'scripture' | 'share_on'>;
 
 export type NuggetInput = Pick<Nugget, 'share_on' | 'quote' | 'scripture'> & { photo_url?: string | null };
 
@@ -399,6 +403,8 @@ export interface DataLayer {
   deleteNugget(id: string): Promise<void>;
   markNuggetShared(id: string): Promise<void>;
   listNuggetPhotos(): Promise<NuggetPhoto[]>;
+  // Public: a published teaching's shared nuggets, plus how many are not shared yet
+  getTeachingNuggets(teachingId: string): Promise<{ nuggets: PublicNugget[]; upcoming: number }>;
   addNuggetPhoto(file: File, label?: string): Promise<NuggetPhoto>;
   deleteNuggetPhoto(id: string): Promise<void>;
 }

@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // Next 16 only optimises local images that match these. The first keeps
+    // every existing /public image working; the second is the nugget cards.
+    localPatterns: [
+      { pathname: '/**', search: '' },
+      { pathname: '/api/nuggets/*/card', search: '' },
+    ],
     remotePatterns: [
       {
         protocol: "https",
