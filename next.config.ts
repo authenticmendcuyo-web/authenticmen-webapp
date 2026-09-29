@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The nugget card route reads its fonts and images from disk at runtime.
+  outputFileTracingIncludes: {
+    '/api/nuggets/[id]/card': ['./lib/nuggets/assets/**'],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "6mb",

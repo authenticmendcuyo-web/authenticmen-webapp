@@ -8,6 +8,8 @@ export type {
   FeedbackForm, FeedbackFormWithCount, FeedbackResponse,
   GalleryPhoto,
   Teaching, TeachingInput,
+  Sermon, SermonInput, SermonStatus,
+  Nugget, NuggetInput, NuggetPhoto,
   PrayerRequestType, PrayerRequestInput,
 } from './types';
 

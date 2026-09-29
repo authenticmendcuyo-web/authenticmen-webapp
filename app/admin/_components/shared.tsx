@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { MessageSquareText } from 'lucide-react';
 import type { Member, Role } from '@/lib/data';
 import { STATUS_CFG, STATUSES, ROLE_CFG, pageNums } from '../_lib';
@@ -165,6 +166,27 @@ export function Pagination({
       </div>
     </div>
   );
+}
+
+// Client-side paging for a list: returns the current page's rows and the
+// <Pagination> bar (null when everything fits on one page).
+export function usePaged<T>(items: T[], pageSize: number) {
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const start = (safePage - 1) * pageSize;
+  const rows = items.slice(start, start + pageSize);
+  const pager = pageCount > 1 ? (
+    <Pagination
+      page={safePage}
+      pageCount={pageCount}
+      onPageChange={setPage}
+      firstRow={start + 1}
+      lastRow={start + rows.length}
+      totalCount={items.length}
+    />
+  ) : null;
+  return { rows, pager };
 }
 
 // ── Form field row ────────────────────────────────────────────────────────────
