@@ -4,7 +4,7 @@ import Link from "next/link";
 const EXPLORE_LINKS = [
   { label: "Home", href: "/" },
   { label: "Who we are", href: "/#about" },
-  { label: "Teachings", href: "/teachings" },
+  { label: "Resource center", href: "/teachings" },
   { label: "Gallery", href: "/gallery" },
 ];
 

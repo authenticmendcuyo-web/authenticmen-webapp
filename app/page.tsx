@@ -395,7 +395,7 @@ export default function LandingPage() {
         {/* ── Ongoing projects ───────────────────────────────── */}
         <OngoingProjects />
 
-        {/* ── Teaching recaps ───────────────────────────────── */}
+        {/* ── Resource center ───────────────────────────────── */}
         <TeachingsPreview />
 
         {/* ── Prayer & testimony ────────────────────────────── */}
@@ -476,7 +476,7 @@ export default function LandingPage() {
                   One home for the brotherhood.
                 </h2>
                 <p className="text-white/55 text-[15px] leading-relaxed max-w-md mb-8">
-                  From the official register to teaching recaps, prayer requests, and the photo
+                  From the official register to the resource center, prayer requests, and the photo
                   gallery, this is where Authentic Men lives online. No app to download, just one
                   place, always open.
                 </p>
@@ -484,7 +484,7 @@ export default function LandingPage() {
                 <ul className="space-y-3 mb-9">
                   {[
                     'Add your name to the official register',
-                    'Catch up on daily teaching recaps anytime',
+                    'Catch up anytime in the resource center',
                     'Send a prayer request or share a testimony',
                   ].map((item) => (
                     <li key={item} className="flex items-center gap-3">

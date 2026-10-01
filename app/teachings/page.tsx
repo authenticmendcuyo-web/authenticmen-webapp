@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, X } from 'lucide-react';
@@ -13,6 +13,7 @@ import PageHero from '../_components/PageHero';
 import Reveal from '../_components/Reveal';
 
 const ALL = 'All';
+const PAGE_SIZE = 8;
 
 function parseDate(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -32,6 +33,8 @@ export default function TeachingsPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [series, setSeries] = useState(ALL);
+  const [page, setPage] = useState(1);
+  const archiveRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     dataLayer.listTeachings().then(setTeachings).finally(() => setLoading(false));
@@ -59,17 +62,29 @@ export default function TeachingsPage() {
     });
   }, [rest, query, series]);
 
-  // Archive grouped by month, newest first (teachings already come newest first).
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+
+  // This page of the archive, grouped by month (teachings already come newest first).
   const months = useMemo(() => {
     const groups: { label: string; items: Teaching[] }[] = [];
-    for (const t of filtered) {
+    for (const t of filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)) {
       const label = monthLabel(t.teaching_date);
       const g = groups[groups.length - 1];
       if (g?.label === label) g.items.push(t);
       else groups.push({ label, items: [t] });
     }
     return groups;
-  }, [filtered]);
+  }, [filtered, safePage]);
+
+  // A new search or filter starts from page 1.
+  const search = (value: string) => { setQuery(value); setPage(1); };
+  const pickSeries = (name: string) => { setSeries(name); setPage(1); };
+  const clearFilters = () => { setQuery(''); setSeries(ALL); setPage(1); };
+  const goTo = (n: number) => {
+    setPage(n);
+    archiveRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const filtering = query.trim() !== '' || series !== ALL;
 
@@ -80,7 +95,7 @@ export default function TeachingsPage() {
       <main className="flex-1">
         <PageHero
           eyebrow="Message highlights"
-          title="Teaching recaps."
+          title="Resource center."
           subtitle="Every Sunday message and forum teaching, written up for every brother — whether you were there or not."
           image="/authenticmen16.jpg"
           imageAlt="Pastor Emeka teaching the Authentic Men"
@@ -103,7 +118,7 @@ export default function TeachingsPage() {
               </Reveal>
 
               {rest.length > 0 && (
-                <section className="py-16 md:py-20">
+                <section ref={archiveRef} className="py-16 md:py-20 scroll-mt-20">
                   {/* Archive header: title, search, series filters */}
                   <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-6">
                     <div>
@@ -115,13 +130,13 @@ export default function TeachingsPage() {
                       <input
                         type="search"
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        onChange={(e) => search(e.target.value)}
                         placeholder="Search titles and messages"
                         className="w-full rounded-full border border-stone-200 bg-white pl-11 pr-10 py-3 text-base sm:text-sm text-stone-800 placeholder:text-stone-400 shadow-[0_1px_2px_rgba(28,25,23,0.04)] focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/10 transition"
                       />
                       {query && (
                         <button
-                          onClick={() => setQuery('')}
+                          onClick={() => search('')}
                           aria-label="Clear search"
                           className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center cursor-pointer"
                         >
@@ -136,7 +151,7 @@ export default function TeachingsPage() {
                       {[ALL, ...seriesNames].map((name) => (
                         <button
                           key={name}
-                          onClick={() => setSeries(name)}
+                          onClick={() => pickSeries(name)}
                           className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                             series === name
                               ? 'bg-[#0a0f2e] text-white'
@@ -153,7 +168,7 @@ export default function TeachingsPage() {
                     <div className="text-center py-20">
                       <p className="text-stone-500 text-sm">No recaps match{query ? ` “${query}”` : ''}.</p>
                       <button
-                        onClick={() => { setQuery(''); setSeries(ALL); }}
+                        onClick={clearFilters}
                         className="mt-3 text-sm font-semibold text-dc hover:text-dc-dark cursor-pointer"
                       >
                         Clear filters
@@ -182,10 +197,12 @@ export default function TeachingsPage() {
                     </div>
                   )}
 
+                  {pageCount > 1 && <Pager page={safePage} pageCount={pageCount} onChange={goTo} />}
+
                   {filtering && months.length > 0 && (
                     <p className="text-xs text-stone-400 mt-10">
                       Showing {filtered.length} of {rest.length}.{' '}
-                      <button onClick={() => { setQuery(''); setSeries(ALL); }} className="font-semibold text-dc cursor-pointer">
+                      <button onClick={clearFilters} className="font-semibold text-dc cursor-pointer">
                         Show all
                       </button>
                     </p>
@@ -308,5 +325,46 @@ function ArchiveRow({ teaching: t }: { teaching: Teaching }) {
         <Arrow />
       </span>
     </Link>
+  );
+}
+
+// ── Pagination ─────────────────────────────────────────────────────────────────
+
+function Pager({ page, pageCount, onChange }: { page: number; pageCount: number; onChange: (n: number) => void }) {
+  // First, last, and the pages either side of the current one, with gaps.
+  const nums: (number | '…')[] = [];
+  for (let n = 1; n <= pageCount; n++) {
+    if (n === 1 || n === pageCount || Math.abs(n - page) <= 1) nums.push(n);
+    else if (nums[nums.length - 1] !== '…') nums.push('…');
+  }
+  const step =
+    'inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold text-stone-600 transition-colors hover:bg-white hover:shadow-sm disabled:opacity-35 disabled:pointer-events-none cursor-pointer';
+  return (
+    <nav aria-label="Recap pages" className="mt-12 flex items-center justify-between gap-4">
+      <button onClick={() => onChange(page - 1)} disabled={page <= 1} className={step}>
+        <Arrow className="w-4 h-4 rotate-180" /> <span className="hidden sm:inline">Newer</span>
+      </button>
+      <div className="flex items-center gap-1">
+        {nums.map((n, i) =>
+          n === '…' ? (
+            <span key={`gap-${i}`} className="w-8 text-center text-sm text-stone-400">…</span>
+          ) : (
+            <button
+              key={n}
+              onClick={() => onChange(n)}
+              aria-current={n === page ? 'page' : undefined}
+              className={`w-10 h-10 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
+                n === page ? 'bg-[#0a0f2e] text-white' : 'text-stone-500 hover:bg-white hover:text-stone-900 hover:shadow-sm'
+              }`}
+            >
+              {n}
+            </button>
+          )
+        )}
+      </div>
+      <button onClick={() => onChange(page + 1)} disabled={page >= pageCount} className={step}>
+        <span className="hidden sm:inline">Older</span> <Arrow className="w-4 h-4" />
+      </button>
+    </nav>
   );
 }

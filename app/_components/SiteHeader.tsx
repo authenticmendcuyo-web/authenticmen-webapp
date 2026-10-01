@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { href: "/teachings", label: "Teachings" },
+  { href: "/teachings", label: "Resource center" },
   { href: "/gallery", label: "Gallery" },
 ];
 
@@ -26,6 +27,7 @@ function NavLink({ href, label }: { href: string; label: string }) {
 // `overlay` = false for plain content pages — always a solid sticky bar.
 export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(!overlay);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!overlay) return;
@@ -35,7 +37,15 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [overlay]);
 
-  const solid = !overlay || scrolled;
+  // Close the mobile menu on Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const solid = !overlay || scrolled || menuOpen;
 
   return (
     <>
@@ -68,8 +78,41 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             >
               Join the register
             </Link>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              className="sm:hidden -mr-2 p-2 rounded-lg text-white/80 hover:text-white focus-visible:outline-2 focus-visible:outline-gold cursor-pointer"
+            >
+              {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile menu */}
+        {menuOpen && (
+          <nav id="mobile-menu" aria-label="Main" className="sm:hidden max-w-6xl mx-auto mt-4 pt-4 pb-2 border-t border-white/10 flex flex-col gap-1">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className="px-2 py-3 rounded-lg text-base font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link
+              href="/register"
+              onClick={() => setMenuOpen(false)}
+              className="mt-3 inline-flex items-center justify-center text-sm font-semibold bg-gold hover:bg-gold-dark text-stone-950 px-5 py-3 rounded-full transition-colors"
+            >
+              Join the register
+            </Link>
+          </nav>
+        )}
       </header>
 
       {/* Reserves the header's flow space on non-overlay pages, since the header

@@ -3,35 +3,69 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Check, Copy, ExternalLink, Plus, Trash2 } from 'lucide-react';
-import { dataLayer, type Nugget, type NuggetPhoto, type Sermon } from '@/lib/data';
-import { addDays, MAX_NUGGETS, nextMonday, nuggetsPrompt, parseNuggets, shortDate, weekdaysFrom } from '@/lib/nuggets/prompt';
+import { dataLayer, type Nugget, type NuggetPhoto, type Sermon, type Teaching } from '@/lib/data';
+import { MAX_NUGGETS, nuggetsPrompt, parseNuggets, type NuggetSource } from '@/lib/nuggets/prompt';
 import { FieldRow, inputCls, Pill, usePaged } from './shared';
-import { cardUrl, NuggetActions } from './NuggetsView';
+import { cardUrl, DesignToggle, NuggetActions } from './NuggetActions';
 import { PhotoPicker, rotationOrder } from './NuggetPhotos';
 
 const card = 'bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5 sm:p-6';
 const primaryBtn = 'inline-flex items-center justify-center gap-2 bg-gold text-stone-950 font-semibold px-4 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer';
 const secondaryBtn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-stone-200 text-stone-600 text-sm hover:bg-stone-50 transition-colors disabled:opacity-60 cursor-pointer';
 
-// Step 3 on the sermon page: up to ten weekday nuggets from the transcript.
-export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWrite: boolean }) {
+export const sermonSource = (s: Sermon): NuggetSource =>
+  ({ kind: 'sermon', id: s.id, title: s.title, speaker: s.speaker, text: s.transcript ?? '', date: s.preached_on });
+
+export const teachingSource = (t: Teaching): NuggetSource =>
+  ({ kind: 'teaching', id: t.id, title: t.title, speaker: t.speaker, text: t.summary, date: t.teaching_date });
+
+// Link to the Nuggets page with this message already chosen.
+export const nuggetsHref = (kind: NuggetSource['kind'], id: string) => `/admin/nuggets?${kind}=${id}`;
+
+// Step 3 on the sermon page: a pointer to the Nuggets page, where nuggets are
+// made, edited and shared.
+export function SermonNuggetsStep({ sermon, canWrite }: { sermon: Sermon; canWrite: boolean }) {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    dataLayer.listSermonNuggets(sermon.id).then((n) => setCount(n.length)).catch(() => setCount(0));
+  }, [sermon.id]);
+
+  return (
+    <div className={`${card} flex flex-wrap items-center justify-between gap-4`}>
+      <div>
+        <p className="text-[10px] uppercase tracking-[0.18em] text-stone-400 mb-0.5">Step 3</p>
+        <h3 className="font-semibold text-stone-900">Nuggets &mdash; image cards for WhatsApp</h3>
+        <p className="text-xs text-stone-400 mt-0.5">
+          {count === null ? 'Loading…' : count === 0 ? 'None made yet.' : `${count} of ${MAX_NUGGETS} made.`}
+        </p>
+      </div>
+      {count !== null && (count > 0 || canWrite) && (
+        <Link href={nuggetsHref('sermon', sermon.id)} className={count === 0 ? primaryBtn : secondaryBtn}>
+          {count === 0 ? 'Make nuggets from this sermon' : 'Open in Nuggets'} &rarr;
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// Up to MAX_NUGGETS nuggets from one message — a sermon or a teaching. Not tied
+// to days: they're downloaded or shared whenever the admin chooses.
+export function NuggetsPanel({ source, canWrite }: { source: NuggetSource; canWrite: boolean }) {
   const [nuggets, setNuggets] = useState<Nugget[]>([]);
   const [photos, setPhotos] = useState<NuggetPhoto[]>([]);
   const [rotate, setRotate] = useState(true);
-  const [perDay, setPerDay] = useState<1 | 2>(2); // two nuggets posted together each morning
   const { rows: pageRows, pager } = usePaged(nuggets, 5);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [reply, setReply] = useState('');
-  const [weekStart, setWeekStart] = useState(() => nextMonday(sermon.preached_on));
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
-  const [adding, setAdding] = useState(false); // "Add more" form open on a sermon that already has nuggets
+  const [adding, setAdding] = useState(false); // "Add more" form open on a message that already has nuggets
   const remaining = MAX_NUGGETS - nuggets.length;
 
   async function load() {
     const [list, library] = await Promise.all([
-      dataLayer.listSermonNuggets(sermon.id),
+      source.kind === 'sermon' ? dataLayer.listSermonNuggets(source.id) : dataLayer.listTeachingNuggets(source.id),
       dataLayer.listNuggetPhotos().catch(() => []),
     ]);
     setNuggets(list);
@@ -39,11 +73,11 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
     setLoading(false);
   }
 
-  useEffect(() => { load(); }, [sermon.id]);
+  useEffect(() => { load(); }, [source.kind, source.id]);
 
   async function copyPrompt() {
     await navigator.clipboard.writeText(
-      nuggetsPrompt(sermon, { count: remaining, existing: nuggets.map((n) => n.quote) })
+      nuggetsPrompt(source, { count: remaining, existing: nuggets.map((n) => n.quote) })
     );
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -60,13 +94,14 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
     }
     setCreating(true);
     try {
-      const days = weekdaysFrom(weekStart, Math.ceil(items.length / perDay));
       const order = rotationOrder(photos);
       const offset = nuggets.length; // keep the photo rotation going when adding more
-      await dataLayer.createSermonNuggets(
-        sermon.id,
-        items.map((n, i) => ({ ...n, share_on: days[Math.floor(i / perDay)], photo_url: rotate ? order[(offset + i) % order.length] : null }))
-      );
+      const rows = items.map((n, i) => ({
+        ...n,
+        photo_url: rotate ? order[(offset + i) % order.length] : null,
+        design: (offset + i) % 2 === 0 ? 'dark' as const : 'light' as const, // alternate the two card designs
+      }));
+      await (source.kind === 'sermon' ? dataLayer.createSermonNuggets(source.id, rows) : dataLayer.createTeachingNuggets(source.id, rows));
       setReply('');
       setAdding(false);
       await load();
@@ -81,7 +116,7 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
     <div className="space-y-4">
       <div className="rounded-xl bg-stone-50 border border-stone-100 px-4 py-4 space-y-3">
         <ol className="list-decimal pl-5 space-y-1 text-sm text-stone-600">
-          <li>Copy the nugget instructions with the transcript.</li>
+          <li>Copy the nugget instructions with the {source.kind === 'sermon' ? 'transcript' : 'teaching'}.</li>
           <li>Open Claude, paste, and send.</li>
           <li>Copy Claude&rsquo;s whole reply and paste it below.</li>
         </ol>
@@ -100,31 +135,18 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
         <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={8} className={inputCls} placeholder='[ {"quote": "…", "scripture": "…"}, … ]' />
       </FieldRow>
       <div className="flex flex-wrap items-end gap-3">
-        <div className="w-48">
-          <FieldRow label="Start on" required>
-            <input type="date" value={weekStart} onChange={(e) => setWeekStart(e.target.value)} className={inputCls} />
-          </FieldRow>
-        </div>
-        <div className="w-32">
-          <FieldRow label="Per day">
-            <select value={perDay} onChange={(e) => setPerDay(Number(e.target.value) as 1 | 2)} className={inputCls}>
-              <option value={2}>2 nuggets</option>
-              <option value={1}>1 nugget</option>
-            </select>
-          </FieldRow>
-        </div>
         {photos.length > 0 && (
           <label className="flex items-center gap-2 text-sm text-stone-600 pb-3 cursor-pointer">
             <input type="checkbox" checked={rotate} onChange={(e) => setRotate(e.target.checked)} className="w-4 h-4 accent-amber-600" />
             Rotate card photos
           </label>
         )}
-        <button onClick={create} disabled={creating || !reply.trim() || !weekStart} className={primaryBtn}>
+        <button onClick={create} disabled={creating || !reply.trim()} className={primaryBtn}>
           {creating ? 'Saving…' : nuggets.length ? 'Add nuggets' : 'Create nuggets'}
         </button>
       </div>
       <p className="text-xs text-stone-400 -mt-1">
-        Up to {remaining} nuggets, {perDay} per weekday (weekends skipped). You can change any date afterwards.
+        Up to {remaining} nuggets. Download or share any of them, whenever you like.
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
@@ -134,12 +156,10 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
     <div className={card}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-stone-400 mb-0.5">Step 3</p>
-          <h3 className="font-semibold text-stone-900">Weekday nuggets &mdash; image cards for WhatsApp, Monday to Friday</h3>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-stone-400 mb-0.5">{source.kind === 'sermon' ? 'Sermon' : 'Teaching'}</p>
+          <h3 className="font-serif text-lg font-bold text-stone-900">{source.title}</h3>
+          <p className="text-xs text-stone-400 mt-0.5">{nuggets.length} of {MAX_NUGGETS} nuggets made &middot; post any of them, on any day</p>
         </div>
-        {nuggets.length > 0 && (
-          <Link href="/admin/nuggets" className="text-sm font-semibold text-gold-dark">Go to daily sharing &rarr;</Link>
-        )}
       </div>
 
       {loading ? (
@@ -147,19 +167,19 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
       ) : nuggets.length > 0 ? (
         <div className="space-y-3">
           {pageRows.map((n) => (
-            <NuggetRow key={n.id} nugget={n} photos={photos} canWrite={canWrite} onChange={load} />
+            <NuggetRow key={n.id} nugget={n} number={nuggets.indexOf(n) + 1} photos={photos} canWrite={canWrite} onChange={load} />
           ))}
           {pager}
         </div>
       ) : !canWrite ? (
-        <p className="text-sm text-stone-400">No nuggets created for this sermon yet.</p>
+        <p className="text-sm text-stone-400">No nuggets created for this message yet.</p>
       ) : (
         creator
       )}
 
       {canWrite && !loading && nuggets.length > 0 && (
         remaining <= 0 ? (
-          <p className="text-xs text-stone-400 mt-4">This sermon has the maximum of {MAX_NUGGETS} nuggets. Delete one to add another.</p>
+          <p className="text-xs text-stone-400 mt-4">This message has the maximum of {MAX_NUGGETS} nuggets. Delete one to add another.</p>
         ) : adding ? (
           <div className="mt-6 pt-6 border-t border-stone-100">
             <div className="flex items-center justify-between mb-4">
@@ -171,9 +191,6 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
         ) : (
           <button
             onClick={() => {
-              // Carry on from the weekday after the last scheduled nugget
-              const last = nuggets[nuggets.length - 1].share_on;
-              setWeekStart(weekdaysFrom(addDays(last, 1), 1)[0]);
               setReply('');
               setError('');
               setAdding(true);
@@ -188,17 +205,16 @@ export function SermonNuggetsPanel({ sermon, canWrite }: { sermon: Sermon; canWr
   );
 }
 
-function NuggetRow({ nugget, photos, canWrite, onChange }: { nugget: Nugget; photos: NuggetPhoto[]; canWrite: boolean; onChange: () => void }) {
+function NuggetRow({ nugget, number, photos, canWrite, onChange }: { nugget: Nugget; number: number; photos: NuggetPhoto[]; canWrite: boolean; onChange: () => void }) {
   const [quote, setQuote] = useState(nugget.quote);
   const [scripture, setScripture] = useState(nugget.scripture ?? '');
-  const [shareOn, setShareOn] = useState(nugget.share_on);
   const [busy, setBusy] = useState(false);
-  const dirty = quote.trim() !== nugget.quote || (scripture.trim() || null) !== nugget.scripture || shareOn !== nugget.share_on;
+  const dirty = quote.trim() !== nugget.quote || (scripture.trim() || null) !== nugget.scripture;
 
   async function save() {
-    if (!quote.trim() || !shareOn) return;
+    if (!quote.trim()) return;
     setBusy(true);
-    await dataLayer.updateNugget(nugget.id, { quote: quote.trim(), scripture: scripture.trim() || null, share_on: shareOn }).catch(() => null);
+    await dataLayer.updateNugget(nugget.id, { quote: quote.trim(), scripture: scripture.trim() || null }).catch(() => null);
     setBusy(false);
     onChange();
   }
@@ -225,7 +241,7 @@ function NuggetRow({ nugget, photos, canWrite, onChange }: { nugget: Nugget; pho
       </a>
       <div className="flex-1 min-w-0 space-y-2">
         <div className="flex items-center gap-2">
-          <p className="text-xs font-semibold text-stone-500">{shortDate(nugget.share_on)}</p>
+          <p className="text-xs font-semibold text-stone-500">Nugget {number}</p>
           {nugget.shared_at && <Pill className="bg-emerald-50 text-emerald-700">Shared</Pill>}
         </div>
         {canWrite ? (
@@ -234,11 +250,9 @@ function NuggetRow({ nugget, photos, canWrite, onChange }: { nugget: Nugget; pho
             <p className={`text-xs ${quote.trim().split(/\s+/).length > 30 ? 'text-amber-700' : 'text-stone-400'}`}>
               {quote.trim().split(/\s+/).filter(Boolean).length} words &middot; under 25 reads best on the card
             </p>
+            <DesignToggle nugget={nugget} onSaved={onChange} />
             <PhotoPicker value={nugget.photo_url} photos={photos} onChange={choosePhoto} disabled={busy} />
-            <div className="grid grid-cols-2 gap-2">
-              <input type="text" value={scripture} onChange={(e) => setScripture(e.target.value)} className={inputCls} placeholder="Scripture (optional)" />
-              <input type="date" value={shareOn} onChange={(e) => setShareOn(e.target.value)} className={inputCls} />
-            </div>
+            <input type="text" value={scripture} onChange={(e) => setScripture(e.target.value)} className={inputCls} placeholder="Scripture (optional)" />
             <div className="flex flex-wrap items-center gap-3 pt-1">
               {dirty ? (
                 <button onClick={save} disabled={busy} className={primaryBtn}>{busy ? 'Saving…' : 'Save & update card'}</button>

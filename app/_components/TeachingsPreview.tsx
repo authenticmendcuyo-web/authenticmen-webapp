@@ -59,7 +59,7 @@ export default function TeachingsPreview() {
 
       <Reveal className="relative px-6 max-w-6xl mx-auto mb-10">
         <h2 className="text-3xl md:text-4xl font-serif font-bold text-white leading-tight">
-          Teaching recaps
+          Resource center
         </h2>
         <p className="text-white/50 mt-3 text-[15px] max-w-md">
           Missed the call? Read what was shared. No sign-in required.

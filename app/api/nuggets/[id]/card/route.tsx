@@ -34,7 +34,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const search = new URL(request.url).searchParams;
 
   // Dev-only sample for tweaking the design without data:
-  // /api/nuggets/sample/card?quote=…&speaker=…&scripture=…&title=…&photo=none
+  // /api/nuggets/sample/card?quote=…&speaker=…&scripture=…&title=…&photo=none&design=light
   if (id === 'sample' && process.env.NODE_ENV === 'development') {
     return renderNuggetCard({
       quote: search.get('quote') ?? 'God is not looking for a crowd. He is looking for one man who will stand in the gap.',
@@ -42,6 +42,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       speaker: search.get('speaker') ?? 'Pastor Emeka',
       sermonTitle: search.get('title') ?? 'The Man God Is Looking For',
       photo: search.get('photo') === 'none' ? null : 'default',
+      design: search.get('design') === 'light' ? 'light' : 'dark',
     });
   }
 
@@ -60,6 +61,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       speaker: nugget.speaker,
       sermonTitle: nugget.sermon_title,
       photo: await resolvePhoto(nugget.photo_url),
+      design: nugget.design === 'light' ? 'light' : 'dark',
     },
     search.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
   );

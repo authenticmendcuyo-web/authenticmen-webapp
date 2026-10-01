@@ -283,11 +283,12 @@ export type Celebration = {
   type: 'birthday' | 'anniversary';
   daysAway: number; // 0 = today
   label: string;    // e.g. "18 Jun"
+  date: string;     // 'YYYY-MM-DD' of the next occurrence
 };
 
 // Parses month/day directly from the 'YYYY-MM-DD' string (ignoring the stored
 // year) so the comparison isn't affected by UTC/local timezone parsing of Date.
-function nextOccurrence(dateStr: string, today: Date): { daysAway: number; label: string } {
+function nextOccurrence(dateStr: string, today: Date): { daysAway: number; label: string; date: string } {
   const [, moStr, dayStr] = dateStr.split('-');
   const month = Number(moStr) - 1;
   const day = Number(dayStr);
@@ -296,7 +297,8 @@ function nextOccurrence(dateStr: string, today: Date): { daysAway: number; label
   if (next < todayMidnight) next = new Date(today.getFullYear() + 1, month, day);
   const daysAway = Math.round((next.getTime() - todayMidnight.getTime()) / 86400000);
   const label = next.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
-  return { daysAway, label };
+  const date = `${next.getFullYear()}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return { daysAway, label, date };
 }
 
 export function celebrationMessage(c: Celebration): string {
@@ -306,17 +308,23 @@ export function celebrationMessage(c: Celebration): string {
     : `❤️ Happy anniversary, ${name}! The Authentic Men family celebrates your marriage today — wishing you many more years of love and partnership.`;
 }
 
+// Starting text for a birthday flyer, from what the man filled in at registration.
+// "Engineer. We love and celebrate you, sir."
+export function flyerTagline(m: Member): string {
+  return `${m.occupation?.trim() || 'Brother, friend and man of God'}. We love and celebrate you, sir.`;
+}
+
 export function getCelebrations(members: Member[], windowDays = 7): Celebration[] {
   const today = new Date();
   const items: Celebration[] = [];
   for (const m of members) {
     if (m.dob) {
-      const { daysAway, label } = nextOccurrence(m.dob, today);
-      if (daysAway <= windowDays) items.push({ member: m, type: 'birthday', daysAway, label });
+      const { daysAway, label, date } = nextOccurrence(m.dob, today);
+      if (daysAway <= windowDays) items.push({ member: m, type: 'birthday', daysAway, label, date });
     }
     if (m.marital_status === 'Married' && m.anniversary) {
-      const { daysAway, label } = nextOccurrence(m.anniversary, today);
-      if (daysAway <= windowDays) items.push({ member: m, type: 'anniversary', daysAway, label });
+      const { daysAway, label, date } = nextOccurrence(m.anniversary, today);
+      if (daysAway <= windowDays) items.push({ member: m, type: 'anniversary', daysAway, label, date });
     }
   }
   return items.sort((a, b) => a.daysAway - b.daysAway);

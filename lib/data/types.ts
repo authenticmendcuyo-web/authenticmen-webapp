@@ -213,27 +213,31 @@ export type Sermon = {
 export type SermonInput = Pick<Sermon, 'title' | 'preached_on' | 'speaker'>;
 
 // ── Nuggets ─────────────────────────────────────────────────────────────────────
-// One short quote per weekday (Mon–Fri) from a sermon, shared in the WhatsApp
-// group as an image card rendered at /api/nuggets/[id]/card.
+// Short quotes from a sermon or a published teaching (up to 15 per message),
+// shared in the WhatsApp group as image cards rendered at /api/nuggets/[id]/card.
+// Not tied to a day — the admin picks which to post, and when.
+
+// The two card designs, alternated between posts.
+export type NuggetDesign = 'dark' | 'light';
 
 export type Nugget = {
   id: string;
   sermon_id: string | null;
-  share_on: string;             // ISO date the nugget goes out
   quote: string;
   scripture: string | null;
   speaker: string | null;
-  sermon_title: string | null;
+  sermon_title: string | null;  // the message title — the sermon's or the teaching's
+  design: NuggetDesign;
   photo_url: string | null;     // null = built-in Pastor Emeka photo, 'none' = no photo, else a library photo URL
   shared_at: string | null;
   created_at: string;
-  teaching_id?: string | null;  // the sermon's published teaching, joined in by list queries
+  teaching_id?: string | null;  // set when made from a teaching; for sermon nuggets, the sermon's published teaching (joined in)
 };
 
 // What the public teaching page sees: only nuggets an admin has shared.
-export type PublicNugget = Pick<Nugget, 'id' | 'quote' | 'scripture' | 'share_on'>;
+export type PublicNugget = Pick<Nugget, 'id' | 'quote' | 'scripture'>;
 
-export type NuggetInput = Pick<Nugget, 'share_on' | 'quote' | 'scripture'> & { photo_url?: string | null };
+export type NuggetInput = Pick<Nugget, 'quote' | 'scripture'> & { photo_url?: string | null; design?: NuggetDesign };
 
 // Preacher photos for the nugget cards — ideally PNG cut-outs with a
 // transparent background. Stored in the public 'gallery' bucket.
@@ -294,6 +298,13 @@ export type SessionWithStats = AttendanceSession & {
 };
 
 // ── Data Layer Interface ───────────────────────────────────────────────────────
+
+// What the admin can tweak on a birthday flyer; the photo always comes from the record.
+export type BirthdayFlyerInput = {
+  name: string;     // the name line, e.g. "Bro. Emeka Obi"
+  tagline: string;  // small caps line top-left
+  date: string;     // 'YYYY-MM-DD' of the birthday being celebrated
+};
 
 export interface DataLayer {
   // Public (no auth)
@@ -395,10 +406,16 @@ export interface DataLayer {
   refreshSermonTranscription(id: string): Promise<Sermon>; // polls the transcription service
   publishSermon(id: string, input: TeachingInput): Promise<Teaching>;
 
+  // Birthday flyer — a PNG rendered server-side from the member's record + photo.
+  birthdayFlyer(memberId: string, input: BirthdayFlyerInput): Promise<Blob>;
+
   // Nuggets — admin-only; the card image itself is rendered server-side.
-  listNuggets(fromDate?: string): Promise<Nugget[]>;          // ordered by share_on
+  listNuggets(): Promise<Nugget[]>;                           // newest message first, in creation order
   listSermonNuggets(sermonId: string): Promise<Nugget[]>;
   createSermonNuggets(sermonId: string, items: NuggetInput[]): Promise<Nugget[]>;
+  // A teaching's nuggets — made from it directly, or from the sermon published as it
+  listTeachingNuggets(teachingId: string): Promise<Nugget[]>;
+  createTeachingNuggets(teachingId: string, items: NuggetInput[]): Promise<Nugget[]>;
   updateNugget(id: string, patch: Partial<NuggetInput>): Promise<Nugget>;
   deleteNugget(id: string): Promise<void>;
   markNuggetShared(id: string): Promise<void>;

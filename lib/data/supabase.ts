@@ -6,11 +6,16 @@ import type {
   Teaching, PrayerRequestInput, Sermon, Nugget, NuggetPhoto, PublicNugget,
 } from './types';
 
-// Nugget rows come back with their sermon's teaching_id joined in; flatten it.
+// Nugget rows come back with their sermon's teaching_id joined in; flatten it
+// (a nugget made straight from a teaching already has its own).
 const NUGGET_SELECT = '*, sermon:sermons(teaching_id)';
 type NuggetRow = Nugget & { sermon?: { teaching_id: string | null } | null };
 const flattenNuggets = (rows: NuggetRow[]): Nugget[] =>
-  rows.map(({ sermon, ...n }) => ({ ...n, teaching_id: sermon?.teaching_id ?? null }));
+  rows.map(({ sermon, ...n }) => ({ ...n, teaching_id: n.teaching_id ?? sermon?.teaching_id ?? null }));
+
+// One insert gets one now() for every row; a millisecond apart keeps the
+// nuggets in Claude's order when sorted by created_at.
+const stamp = (i: number) => new Date(Date.now() + i).toISOString();
 
 export function imageSize(file: File): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
@@ -642,10 +647,8 @@ export const supabaseDataLayer: DataLayer = {
   },
 
   // ── Nuggets — admin-only ────────────────────────────────────────────────────────
-  async listNuggets(fromDate) {
-    let query = supabase.from('nuggets').select(NUGGET_SELECT).order('share_on').order('created_at');
-    if (fromDate) query = query.gte('share_on', fromDate);
-    const { data, error } = await query;
+  async listNuggets() {
+    const { data, error } = await supabase.from('nuggets').select(NUGGET_SELECT).order('created_at', { ascending: false });
     if (error) throw error;
     return flattenNuggets(data as NuggetRow[]);
   },
@@ -655,7 +658,6 @@ export const supabaseDataLayer: DataLayer = {
       .from('nuggets')
       .select(NUGGET_SELECT)
       .eq('sermon_id', sermonId)
-      .order('share_on')
       .order('created_at');
     if (error) throw error;
     return flattenNuggets(data as NuggetRow[]);
@@ -664,8 +666,30 @@ export const supabaseDataLayer: DataLayer = {
   async createSermonNuggets(sermonId, items) {
     const { data: sermon, error: readErr } = await supabase.from('sermons').select('title, speaker').eq('id', sermonId).single();
     if (readErr) throw readErr;
-    const rows = items.map((n) => ({ ...n, sermon_id: sermonId, speaker: sermon.speaker, sermon_title: sermon.title }));
-    const { data, error } = await supabase.from('nuggets').insert(rows).select().order('share_on');
+    const rows = items.map((n, i) => ({ ...n, sermon_id: sermonId, speaker: sermon.speaker, sermon_title: sermon.title, created_at: stamp(i) }));
+    const { data, error } = await supabase.from('nuggets').insert(rows).select().order('created_at');
+    if (error) throw error;
+    return data as Nugget[];
+  },
+
+  async listTeachingNuggets(teachingId) {
+    const { data: sermons, error: sermonErr } = await supabase.from('sermons').select('id').eq('teaching_id', teachingId);
+    if (sermonErr) throw sermonErr;
+    const ids = (sermons ?? []).map((s) => s.id);
+    let query = supabase.from('nuggets').select(NUGGET_SELECT).order('created_at');
+    query = ids.length
+      ? query.or(`teaching_id.eq.${teachingId},sermon_id.in.(${ids.join(',')})`)
+      : query.eq('teaching_id', teachingId);
+    const { data, error } = await query;
+    if (error) throw error;
+    return flattenNuggets(data as NuggetRow[]);
+  },
+
+  async createTeachingNuggets(teachingId, items) {
+    const { data: teaching, error: readErr } = await supabase.from('teachings').select('title, speaker').eq('id', teachingId).single();
+    if (readErr) throw readErr;
+    const rows = items.map((n, i) => ({ ...n, teaching_id: teachingId, speaker: teaching.speaker, sermon_title: teaching.title, created_at: stamp(i) }));
+    const { data, error } = await supabase.from('nuggets').insert(rows).select().order('created_at');
     if (error) throw error;
     return data as Nugget[];
   },
@@ -679,6 +703,19 @@ export const supabaseDataLayer: DataLayer = {
   async deleteNugget(id) {
     const { error } = await supabase.from('nuggets').delete().eq('id', id);
     if (error) throw error;
+  },
+
+  // Drawn by app/api/members/[id]/birthday-flyer, which re-checks the caller.
+  async birthdayFlyer(memberId, input) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error('Not signed in.');
+    const res = await fetch(`/api/members/${memberId}/birthday-flyer`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'Could not make the flyer.');
+    return res.blob();
   },
 
   async markNuggetShared(id) {

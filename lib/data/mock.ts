@@ -786,14 +786,12 @@ export const mockDataLayer: DataLayer = {
 
   // ── Nuggets ────────────────────────────────────────────────────────────────────
 
-  async listNuggets(fromDate) {
-    return nuggets
-      .filter((n) => !fromDate || n.share_on >= fromDate)
-      .sort((a, b) => a.share_on.localeCompare(b.share_on));
+  async listNuggets() {
+    return [...nuggets].reverse();
   },
 
   async listSermonNuggets(sermonId) {
-    return nuggets.filter((n) => n.sermon_id === sermonId).sort((a, b) => a.share_on.localeCompare(b.share_on));
+    return nuggets.filter((n) => n.sermon_id === sermonId);
   },
 
   async createSermonNuggets(sermonId, items) {
@@ -805,6 +803,31 @@ export const mockDataLayer: DataLayer = {
       speaker: sermon?.speaker ?? null,
       sermon_title: sermon?.title ?? null,
       photo_url: n.photo_url ?? null,
+      design: n.design ?? 'dark',
+      shared_at: null,
+      created_at: new Date().toISOString(),
+    }));
+    nuggets = [...nuggets, ...created];
+    return created;
+  },
+
+  async listTeachingNuggets(teachingId) {
+    const sermonIds = new Set(sermons.filter((s) => s.teaching_id === teachingId).map((s) => s.id));
+    return nuggets
+      .filter((n) => n.teaching_id === teachingId || (n.sermon_id && sermonIds.has(n.sermon_id)));
+  },
+
+  async createTeachingNuggets(teachingId, items) {
+    const teaching = teachings.find((t) => t.id === teachingId);
+    const created = items.map((n, i): Nugget => ({
+      id: `${Date.now()}-${i}`,
+      sermon_id: null,
+      teaching_id: teachingId,
+      ...n,
+      speaker: teaching?.speaker ?? null,
+      sermon_title: teaching?.title ?? null,
+      photo_url: n.photo_url ?? null,
+      design: n.design ?? 'dark',
       shared_at: null,
       created_at: new Date().toISOString(),
     }));
@@ -819,6 +842,10 @@ export const mockDataLayer: DataLayer = {
 
   async deleteNugget(id) {
     nuggets = nuggets.filter((n) => n.id !== id);
+  },
+
+  async birthdayFlyer() {
+    throw new Error('Birthday flyers are drawn by the server — they work once Supabase is connected.');
   },
 
   async markNuggetShared(id) {
@@ -842,7 +869,7 @@ export const mockDataLayer: DataLayer = {
     const sermonIds = sermons.filter((s) => s.teaching_id === teachingId).map((s) => s.id);
     const mine = nuggets.filter((n) => n.sermon_id && sermonIds.includes(n.sermon_id));
     return {
-      nuggets: mine.filter((n) => n.shared_at).map(({ id, quote, scripture, share_on }) => ({ id, quote, scripture, share_on })),
+      nuggets: mine.filter((n) => n.shared_at).map(({ id, quote, scripture }) => ({ id, quote, scripture })),
       upcoming: mine.filter((n) => !n.shared_at).length,
     };
   },

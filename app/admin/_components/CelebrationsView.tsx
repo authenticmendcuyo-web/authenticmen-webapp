@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Cake, Heart, Search, Eye } from 'lucide-react';
+import { Cake, Heart, Search, Eye, ImageIcon } from 'lucide-react';
 import { dataLayer, type Member } from '@/lib/data';
 import { getCelebrations, type Celebration } from '../_lib';
 import { StatCard, MessageButton, Pagination } from './shared';
 import { CelebrationMessageModal } from './CelebrationMessageModal';
+import { BirthdayFlyerModal } from './BirthdayFlyerModal';
 
 const PAGE_SIZE = 10;
 
@@ -23,7 +24,7 @@ function CelebrationIcon({ type }: { type: Celebration['type'] }) {
     );
 }
 
-function CelebrationRow({ c, onMessage }: { c: Celebration; onMessage: (c: Celebration) => void }) {
+function CelebrationRow({ c, onMessage, onFlyer }: { c: Celebration; onMessage: (c: Celebration) => void; onFlyer: (c: Celebration) => void }) {
     const router = useRouter();
     return (
         <li
@@ -63,6 +64,16 @@ function CelebrationRow({ c, onMessage }: { c: Celebration; onMessage: (c: Celeb
                     <Eye className="w-3.5 h-3.5" />
                     View details
                 </Link>
+                {c.type === 'birthday' && (
+                    <button
+                        type="button"
+                        onClick={() => onFlyer(c)}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer bg-amber-50 text-amber-700 hover:bg-amber-100"
+                    >
+                        <ImageIcon className="w-3.5 h-3.5" />
+                        Flyer
+                    </button>
+                )}
                 {/* <MessageButton onClick={() => onMessage(c)} /> */}
             </div>
         </li>
@@ -75,6 +86,7 @@ export function CelebrationsView() {
     const [query, setQuery] = useState('');
     const [page, setPage] = useState(1);
     const [activeCelebration, setActiveCelebration] = useState<Celebration | null>(null);
+    const [flyerFor, setFlyerFor] = useState<Celebration | null>(null);
 
     useEffect(() => {
         let alive = true;
@@ -147,7 +159,7 @@ export function CelebrationsView() {
                 ) : (
                     <ul className="divide-y divide-stone-100">
                         {today.map(c => (
-                            <CelebrationRow key={`${c.type}-${c.member.id}`} c={c} onMessage={setActiveCelebration} />
+                            <CelebrationRow key={`${c.type}-${c.member.id}`} c={c} onMessage={setActiveCelebration} onFlyer={setFlyerFor} />
                         ))}
                     </ul>
                 )}
@@ -168,7 +180,7 @@ export function CelebrationsView() {
                     <>
                         <ul className="divide-y divide-stone-100">
                             {pageRows.map(c => (
-                                <CelebrationRow key={`${c.type}-${c.member.id}`} c={c} onMessage={setActiveCelebration} />
+                                <CelebrationRow key={`${c.type}-${c.member.id}`} c={c} onMessage={setActiveCelebration} onFlyer={setFlyerFor} />
                             ))}
                         </ul>
                         <Pagination
@@ -182,6 +194,8 @@ export function CelebrationsView() {
                     </>
                 )}
             </div>
+
+            {flyerFor && <BirthdayFlyerModal celebration={flyerFor} onClose={() => setFlyerFor(null)} />}
 
             {activeCelebration && (
                 <CelebrationMessageModal

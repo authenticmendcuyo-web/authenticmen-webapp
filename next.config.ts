@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The nugget card route reads its fonts and images from disk at runtime.
+  // The nugget card and birthday flyer routes read their fonts and images from disk at runtime.
   outputFileTracingIncludes: {
     '/api/nuggets/[id]/card': ['./lib/nuggets/assets/**'],
+    '/api/members/[id]/birthday-flyer': ['./lib/nuggets/assets/**'],
   },
   experimental: {
     serverActions: {
