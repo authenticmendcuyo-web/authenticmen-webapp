@@ -9,11 +9,12 @@ export type {
   GalleryPhoto,
   Teaching, TeachingInput,
   Sermon, SermonInput, SermonStatus,
-  Nugget, NuggetInput, NuggetPhoto, PublicNugget, NuggetDesign,
+  Nugget, NuggetInput, NuggetPhoto, PublicNugget, NuggetDesign, BuiltInPhoto,
   BirthdayFlyerInput,
   PrayerRequestType, PrayerRequestInput,
 } from './types';
 
+export { BUILT_IN_PHOTOS } from './types';
 export { dataLayer } from './active';
 
 export { useSession, SessionProvider } from './useSession';

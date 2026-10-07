@@ -7,7 +7,7 @@ import { dataLayer, type Nugget, type NuggetPhoto, type Role, type Sermon, type 
 import { MAX_NUGGETS, shortDate, type NuggetSource } from '@/lib/nuggets/prompt';
 import { inputCls, Pill, usePaged } from './shared';
 import { PhotoLibrary } from './NuggetPhotos';
-import { cardUrl, DesignToggle, downloadCards, NuggetActions } from './NuggetActions';
+import { cardUrl, downloadCards, NuggetActions } from './NuggetActions';
 import { NuggetsPanel, sermonSource, teachingSource } from './NuggetsPanel';
 
 type Tab = 'library' | 'create' | 'photos';
@@ -235,11 +235,6 @@ function NuggetCard({ n, canWrite, selected, onToggle, onChange }: {
       </div>
       <p className="text-sm text-stone-800 leading-snug mt-3 line-clamp-2">&ldquo;{n.quote}&rdquo;</p>
       {n.scripture && <p className="text-xs text-stone-400 mt-0.5">{n.scripture}</p>}
-      {canWrite && (
-        <div className="mt-3">
-          <DesignToggle nugget={n} onSaved={onChange} />
-        </div>
-      )}
       {canWrite && <div className="mt-3"><NuggetActions nuggets={[n]} onShared={onChange} /></div>}
       {canWrite && !n.shared_at && (
         <button

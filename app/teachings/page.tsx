@@ -219,7 +219,8 @@ export default function TeachingsPage() {
   );
 }
 
-// ── Latest message: a navy spotlight, with its shared nugget cards alongside ────
+// ── Latest message: a navy spotlight, with its shared nugget cards alongside —
+// or, before any are shared, Pastor Emeka on his messages ─────────────────────
 
 function Spotlight({ teaching: t }: { teaching: Teaching }) {
   const [nuggets, setNuggets] = useState<PublicNugget[]>([]);
@@ -227,6 +228,9 @@ function Spotlight({ teaching: t }: { teaching: Teaching }) {
   useEffect(() => {
     dataLayer.getTeachingNuggets(t.id).then((r) => setNuggets(r.nuggets.slice(-2))).catch(() => null);
   }, [t.id]);
+
+  const showPastor = !nuggets.length && !!t.speaker && /emeka/i.test(t.speaker);
+  const twoCol = nuggets.length > 0 || showPastor;
 
   return (
     <Link
@@ -245,7 +249,7 @@ function Spotlight({ teaching: t }: { teaching: Teaching }) {
       />
       <div className="absolute -bottom-24 -right-16 w-96 h-96 rounded-full bg-gold/15 blur-3xl pointer-events-none" />
 
-      <div className={`relative grid gap-10 p-8 sm:p-12 ${nuggets.length ? 'lg:grid-cols-[1.25fr_1fr] lg:items-center' : ''}`}>
+      <div className={`relative grid gap-10 p-8 sm:p-12 ${twoCol ? 'lg:grid-cols-[1.25fr_1fr] lg:items-center' : ''}`}>
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
@@ -265,6 +269,14 @@ function Spotlight({ teaching: t }: { teaching: Teaching }) {
             <Arrow className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </span>
         </div>
+
+        {showPastor && (
+          // Standing on the card's bottom edge, lit from behind
+          <div className="relative hidden lg:flex self-stretch items-end justify-center -mb-12">
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-dc-light/30 blur-3xl" />
+            <Image src="/nuggets/pastor-emeka-blue.png" alt="Pastor Emeka" width={535} height={729} sizes="320px" className="relative w-72 xl:w-80 h-auto" />
+          </div>
+        )}
 
         {nuggets.length > 0 && (
           // The message's latest shared nugget cards, fanned out

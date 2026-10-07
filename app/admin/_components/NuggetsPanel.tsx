@@ -6,8 +6,8 @@ import { Check, Copy, ExternalLink, Plus, Trash2 } from 'lucide-react';
 import { dataLayer, type Nugget, type NuggetPhoto, type Sermon, type Teaching } from '@/lib/data';
 import { MAX_NUGGETS, nuggetsPrompt, parseNuggets, type NuggetSource } from '@/lib/nuggets/prompt';
 import { FieldRow, inputCls, Pill, usePaged } from './shared';
-import { cardUrl, DesignToggle, NuggetActions } from './NuggetActions';
-import { PhotoPicker, rotationOrder } from './NuggetPhotos';
+import { cardUrl, NuggetActions } from './NuggetActions';
+import { PhotoPicker } from './NuggetPhotos';
 
 const card = 'bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5 sm:p-6';
 const primaryBtn = 'inline-flex items-center justify-center gap-2 bg-gold text-stone-950 font-semibold px-4 py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60 cursor-pointer';
@@ -53,7 +53,8 @@ export function SermonNuggetsStep({ sermon, canWrite }: { sermon: Sermon; canWri
 export function NuggetsPanel({ source, canWrite }: { source: NuggetSource; canWrite: boolean }) {
   const [nuggets, setNuggets] = useState<Nugget[]>([]);
   const [photos, setPhotos] = useState<NuggetPhoto[]>([]);
-  const [rotate, setRotate] = useState(true);
+  const [newPhoto, setNewPhoto] = useState<string | null>(null); // photo for a first batch
+  const [photoBusy, setPhotoBusy] = useState(false);
   const { rows: pageRows, pager } = usePaged(nuggets, 5);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -62,6 +63,18 @@ export function NuggetsPanel({ source, canWrite }: { source: NuggetSource; canWr
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false); // "Add more" form open on a message that already has nuggets
   const remaining = MAX_NUGGETS - nuggets.length;
+  // The message's photo: what its nuggets share (undefined if they differ).
+  const shared = nuggets.length ? nuggets[0].photo_url : newPhoto;
+  const messagePhoto = nuggets.every((n) => n.photo_url === shared) ? shared : undefined;
+
+  // Use one photo on every nugget card from this message.
+  async function choosePhoto(url: string | null) {
+    if (!nuggets.length) return setNewPhoto(url);
+    setPhotoBusy(true);
+    await Promise.all(nuggets.map((n) => (n.photo_url === url ? null : dataLayer.updateNugget(n.id, { photo_url: url })))).catch(() => null);
+    setPhotoBusy(false);
+    await load();
+  }
 
   async function load() {
     const [list, library] = await Promise.all([
@@ -94,13 +107,7 @@ export function NuggetsPanel({ source, canWrite }: { source: NuggetSource; canWr
     }
     setCreating(true);
     try {
-      const order = rotationOrder(photos);
-      const offset = nuggets.length; // keep the photo rotation going when adding more
-      const rows = items.map((n, i) => ({
-        ...n,
-        photo_url: rotate ? order[(offset + i) % order.length] : null,
-        design: (offset + i) % 2 === 0 ? 'dark' as const : 'light' as const, // alternate the two card designs
-      }));
+      const rows = items.map((n) => ({ ...n, photo_url: messagePhoto ?? null }));
       await (source.kind === 'sermon' ? dataLayer.createSermonNuggets(source.id, rows) : dataLayer.createTeachingNuggets(source.id, rows));
       setReply('');
       setAdding(false);
@@ -135,12 +142,6 @@ export function NuggetsPanel({ source, canWrite }: { source: NuggetSource; canWr
         <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={8} className={inputCls} placeholder='[ {"quote": "…", "scripture": "…"}, … ]' />
       </FieldRow>
       <div className="flex flex-wrap items-end gap-3">
-        {photos.length > 0 && (
-          <label className="flex items-center gap-2 text-sm text-stone-600 pb-3 cursor-pointer">
-            <input type="checkbox" checked={rotate} onChange={(e) => setRotate(e.target.checked)} className="w-4 h-4 accent-amber-600" />
-            Rotate card photos
-          </label>
-        )}
         <button onClick={create} disabled={creating || !reply.trim()} className={primaryBtn}>
           {creating ? 'Saving…' : nuggets.length ? 'Add nuggets' : 'Create nuggets'}
         </button>
@@ -162,12 +163,22 @@ export function NuggetsPanel({ source, canWrite }: { source: NuggetSource; canWr
         </div>
       </div>
 
+      {canWrite && !loading && (
+        <div className="mb-5">
+          <p className="text-sm font-medium text-stone-700 mb-1.5">Card photo</p>
+          <PhotoPicker value={messagePhoto} photos={photos} onChange={choosePhoto} disabled={photoBusy} />
+          <p className="text-xs text-stone-400 mt-1">
+            {photoBusy ? 'Updating the cards…' : 'Every nugget card from this message uses this photo.'}
+          </p>
+        </div>
+      )}
+
       {loading ? (
         <p className="text-sm text-stone-400">Loading…</p>
       ) : nuggets.length > 0 ? (
         <div className="space-y-3">
           {pageRows.map((n) => (
-            <NuggetRow key={n.id} nugget={n} number={nuggets.indexOf(n) + 1} photos={photos} canWrite={canWrite} onChange={load} />
+            <NuggetRow key={n.id} nugget={n} number={nuggets.indexOf(n) + 1} canWrite={canWrite} onChange={load} />
           ))}
           {pager}
         </div>
@@ -205,7 +216,7 @@ export function NuggetsPanel({ source, canWrite }: { source: NuggetSource; canWr
   );
 }
 
-function NuggetRow({ nugget, number, photos, canWrite, onChange }: { nugget: Nugget; number: number; photos: NuggetPhoto[]; canWrite: boolean; onChange: () => void }) {
+function NuggetRow({ nugget, number, canWrite, onChange }: { nugget: Nugget; number: number; canWrite: boolean; onChange: () => void }) {
   const [quote, setQuote] = useState(nugget.quote);
   const [scripture, setScripture] = useState(nugget.scripture ?? '');
   const [busy, setBusy] = useState(false);
@@ -215,13 +226,6 @@ function NuggetRow({ nugget, number, photos, canWrite, onChange }: { nugget: Nug
     if (!quote.trim()) return;
     setBusy(true);
     await dataLayer.updateNugget(nugget.id, { quote: quote.trim(), scripture: scripture.trim() || null }).catch(() => null);
-    setBusy(false);
-    onChange();
-  }
-
-  async function choosePhoto(url: string | null) {
-    setBusy(true);
-    await dataLayer.updateNugget(nugget.id, { photo_url: url }).catch(() => null);
     setBusy(false);
     onChange();
   }
@@ -250,8 +254,6 @@ function NuggetRow({ nugget, number, photos, canWrite, onChange }: { nugget: Nug
             <p className={`text-xs ${quote.trim().split(/\s+/).length > 30 ? 'text-amber-700' : 'text-stone-400'}`}>
               {quote.trim().split(/\s+/).filter(Boolean).length} words &middot; under 25 reads best on the card
             </p>
-            <DesignToggle nugget={nugget} onSaved={onChange} />
-            <PhotoPicker value={nugget.photo_url} photos={photos} onChange={choosePhoto} disabled={busy} />
             <input type="text" value={scripture} onChange={(e) => setScripture(e.target.value)} className={inputCls} placeholder="Scripture (optional)" />
             <div className="flex flex-wrap items-center gap-3 pt-1">
               {dirty ? (

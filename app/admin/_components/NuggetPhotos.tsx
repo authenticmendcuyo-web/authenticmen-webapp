@@ -2,20 +2,21 @@
 
 import { useState } from 'react';
 import { Ban, ImagePlus, Trash2 } from 'lucide-react';
-import { dataLayer, type NuggetPhoto } from '@/lib/data';
+import { BUILT_IN_PHOTOS, dataLayer, type NuggetPhoto } from '@/lib/data';
 import { inputCls } from './shared';
 
-// Preacher photos for the nugget cards. A nugget's photo_url is:
-//   null   → the built-in Pastor Emeka photo
-//   'none' → no photo
-//   a URL  → a photo from this library
+// Preacher photos for the nugget cards. Every nugget from one message uses the
+// same photo, chosen by an admin. A nugget's photo_url is:
+//   null          → the built-in Pastor Emeka photo (blue suit)
+//   BUILT_IN_PHOTOS.* → another built-in Pastor Emeka photo
+//   'none'        → no photo
+//   a URL         → a photo from this library
 
-export const BUILT_IN_THUMB = '/nuggets/pastor-emeka-thumb.png';
-
-// The order photos rotate in when a new batch of nuggets is created.
-export function rotationOrder(photos: NuggetPhoto[]): (string | null)[] {
-  return [null, ...photos.map((p) => p.url)];
-}
+const BUILT_INS: { value: string | null; thumb: string; label: string }[] = [
+  { value: null, thumb: '/nuggets/pastor-emeka-thumb.png', label: 'Pastor Emeka · blue suit' },
+  { value: BUILT_IN_PHOTOS.smile, thumb: '/nuggets/pastor-emeka-smile-thumb.png', label: 'Pastor Emeka · smiling' },
+  { value: BUILT_IN_PHOTOS.grey, thumb: '/nuggets/pastor-emeka-grey-thumb.png', label: 'Pastor Emeka · grey suit' },
+];
 
 const tile = (active: boolean) =>
   `relative shrink-0 w-16 h-20 rounded-lg overflow-hidden border-2 transition-colors cursor-pointer bg-[#0a0f2e] ${
@@ -30,16 +31,18 @@ export function PhotoPicker({
   onChange,
   disabled,
 }: {
-  value: string | null;
+  value: string | null | undefined; // undefined = nothing selected (the message's nuggets differ)
   photos: NuggetPhoto[];
   onChange: (url: string | null) => void;
   disabled?: boolean;
 }) {
   return (
     <div className="flex gap-2 overflow-x-auto pb-1">
-      <button type="button" disabled={disabled} onClick={() => onChange(null)} className={tile(value === null)} title="Pastor Emeka (built-in)">
-        <img src={BUILT_IN_THUMB} alt="Pastor Emeka" className="w-full h-full object-contain object-bottom" />
-      </button>
+      {BUILT_INS.map((b) => (
+        <button key={b.label} type="button" disabled={disabled} onClick={() => onChange(b.value)} className={tile(value === b.value)} title={b.label}>
+          <img src={b.thumb} alt={b.label} className="w-full h-full object-contain object-bottom" />
+        </button>
+      ))}
       {photos.map((p) => (
         <button key={p.id} type="button" disabled={disabled} onClick={() => onChange(p.url)} className={tile(value === p.url)} title={p.label ?? 'Photo'}>
           <img src={p.url} alt={p.label ?? 'Photo'} className="w-full h-full object-contain object-bottom" />
@@ -84,16 +87,18 @@ export function PhotoLibrary({ photos, canWrite, onChange }: { photos: NuggetPho
     <div className="bg-white rounded-2xl border border-stone-100 shadow-sm shadow-stone-200/40 p-5 sm:p-6">
       <h3 className="font-semibold text-stone-900">Card photos</h3>
       <p className="text-sm text-stone-400 mt-0.5 mb-4">
-        New nuggets rotate through these photos. You can also pick a photo for any single nugget on its sermon page.
+        Choose one of these for each message below &mdash; all of that message&rsquo;s nugget cards use it.
       </p>
 
       <div className="flex flex-wrap gap-3 mb-5">
-        <div className="w-28">
-          <div className="h-36 rounded-xl bg-[#0a0f2e] overflow-hidden">
-            <img src={BUILT_IN_THUMB} alt="Pastor Emeka" className="w-full h-full object-contain object-bottom" />
+        {BUILT_INS.map((b) => (
+          <div key={b.label} className="w-28">
+            <div className="h-36 rounded-xl bg-[#0a0f2e] overflow-hidden">
+              <img src={b.thumb} alt={b.label} className="w-full h-full object-contain object-bottom" />
+            </div>
+            <p className="text-xs text-stone-500 mt-1.5 truncate">{b.label.replace('Pastor Emeka · ', '')} &middot; built-in</p>
           </div>
-          <p className="text-xs text-stone-500 mt-1.5 truncate">Pastor Emeka &middot; built-in</p>
-        </div>
+        ))}
         {photos.map((p) => (
           <div key={p.id} className="w-28">
             <div className="relative h-36 rounded-xl bg-[#0a0f2e] overflow-hidden group">

@@ -2,14 +2,17 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Check, Copy, Download, Share2 } from 'lucide-react';
-import { dataLayer, type Nugget, type NuggetDesign } from '@/lib/data';
+import { dataLayer, type Nugget } from '@/lib/data';
 import { nuggetCaption } from '@/lib/nuggets/prompt';
 
 // ── Nugget card helpers, shared by the Nuggets page and the nuggets panel ──────
 
+// Bump when the card artwork changes, so cached cards are re-drawn.
+const CARD_STYLE = 6;
+
 // Changes whenever the card's content does, so the <img> never shows a stale card.
 export function cardUrl(n: Nugget) {
-  const key = `${n.quote}|${n.scripture ?? ''}|${n.speaker ?? ''}|${n.sermon_title ?? ''}|${n.photo_url ?? ''}|${n.design ?? 'dark'}`;
+  const key = `${CARD_STYLE}|${n.quote}|${n.scripture ?? ''}|${n.speaker ?? ''}|${n.sermon_title ?? ''}|${n.photo_url ?? ''}`;
   let hash = 0;
   for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
   return `/api/nuggets/${n.id}/card?v=${(hash >>> 0).toString(36)}`;
@@ -128,49 +131,3 @@ export function NuggetActions({ nuggets, onShared }: { nuggets: Nugget[]; onShar
   );
 }
 
-// Dark / Light switch for a card's design; saves straight away.
-export function DesignToggle({ nugget, onSaved }: { nugget: Nugget; onSaved: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const value: NuggetDesign = nugget.design ?? 'dark'; // rows from before designs existed
-
-  async function choose(design: NuggetDesign) {
-    if (design === value) return;
-    setBusy(true);
-    setError('');
-    try {
-      await dataLayer.updateNugget(nugget.id, { design });
-      onSaved();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String((err as { message?: string })?.message ?? '');
-      setError(/design/i.test(msg)
-        ? 'Card designs need a database update — run supabase/migration_nugget_designs.sql.'
-        : 'Could not change the design. Try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div>
-      <div role="radiogroup" aria-label="Card design" className="inline-flex rounded-lg border border-stone-200 p-0.5">
-        {(['dark', 'light'] as const).map((d) => (
-          <button
-            key={d}
-            role="radio"
-            aria-checked={value === d}
-            disabled={busy}
-            onClick={() => choose(d)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-60 cursor-pointer ${
-              value === d ? 'bg-stone-900 text-white' : 'text-stone-500 hover:text-stone-800'
-            }`}
-          >
-            <span className={`w-2.5 h-2.5 rounded-full border ${d === 'dark' ? 'bg-[#0a0f2e] border-[#0a0f2e]' : 'bg-[#fbfaf7] border-stone-300'}`} />
-            {d === 'dark' ? 'Dark' : 'Light'}
-          </button>
-        ))}
-      </div>
-      {error && <p className="text-xs text-red-600 mt-1.5">{error}</p>}
-    </div>
-  );
-}

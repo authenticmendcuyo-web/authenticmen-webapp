@@ -228,7 +228,7 @@ export type Nugget = {
   speaker: string | null;
   sermon_title: string | null;  // the message title — the sermon's or the teaching's
   design: NuggetDesign;
-  photo_url: string | null;     // null = built-in Pastor Emeka photo, 'none' = no photo, else a library photo URL
+  photo_url: string | null;     // null = built-in Pastor Emeka (blue suit), a BUILT_IN_PHOTOS value = another built-in, 'none' = no photo, else a library photo URL
   shared_at: string | null;
   created_at: string;
   teaching_id?: string | null;  // set when made from a teaching; for sermon nuggets, the sermon's published teaching (joined in)
@@ -236,6 +236,11 @@ export type Nugget = {
 
 // What the public teaching page sees: only nuggets an admin has shared.
 export type PublicNugget = Pick<Nugget, 'id' | 'quote' | 'scripture'>;
+
+// photo_url values for the other built-in Pastor Emeka photos (the default,
+// blue suit, is null).
+export const BUILT_IN_PHOTOS = { grey: 'builtin:grey', smile: 'builtin:smile' } as const;
+export type BuiltInPhoto = keyof typeof BUILT_IN_PHOTOS;
 
 export type NuggetInput = Pick<Nugget, 'quote' | 'scripture'> & { photo_url?: string | null; design?: NuggetDesign };
 
