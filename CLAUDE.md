@@ -239,6 +239,7 @@ supabase/
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=   # SERVER ONLY — never NEXT_PUBLIC, never imported client-side
+REGISTRATION_ACCESS_CODE=    # SERVER ONLY — code for /register; checked in lib/data/actions.ts. Unset = registration closed
 ```
 
 ---
