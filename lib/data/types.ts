@@ -58,6 +58,7 @@ export type RegisterInput = {
   bloodGroup?: string;
   trainings?: Training[];
   photoUrl?: string;
+  accessCode: string; // checked on the server (REGISTRATION_ACCESS_CODE)
   website?: string; // honeypot
 };
 
@@ -314,7 +315,8 @@ export type BirthdayFlyerInput = {
 export interface DataLayer {
   // Public (no auth)
   registerMember(input: RegisterInput): Promise<{ ok: boolean; error?: string }>;
-  uploadMemberPhoto(file: File): Promise<string>;
+  /** Public form passes the access code; signed-in admins are recognised by their session. */
+  uploadMemberPhoto(file: File, accessCode?: string): Promise<string>;
 
   // Members (admin)
   listMembers(): Promise<Member[]>;

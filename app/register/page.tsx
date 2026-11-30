@@ -9,7 +9,6 @@ import { PhotoUpload } from '../_components/PhotoUpload';
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
-const REQUIRED_CODE = 'authenticmendcuyo2026';
 const MARITAL_OPTIONS = ['Single', 'Married', 'Divorced', 'Widowed'];
 const DEPT_OPTIONS = ['Ushering', 'Media', 'Finance', 'Sanctuary', 'Sound/Tech', 'Missions', 'Facility', 'Choir', 'Follow-up', 'Intercessory', 'Greeters', 'Other'];
 const GENOTYPE_OPTIONS = ['AA', 'AS', 'SS', 'AC', 'SC', 'CC'];
@@ -244,29 +243,17 @@ export default function RegisterPage() {
   const [photoUrl, setPhotoUrl]         = useState<string | null>(null);
   const [photoError, setPhotoError]     = useState('');
 
-  const codeValid = accessCode === REQUIRED_CODE;
+  const codeEntered = accessCode.trim() !== '';
   const busy = formState === 'submitting';
 
-  async function handlePhotoFile(file: File) {
+  // Picking a photo only shows a local preview. The upload happens on submit,
+  // because the server only accepts it together with a valid access code.
+  function handlePhotoFile(file: File) {
     if (photoPreview) URL.revokeObjectURL(photoPreview);
-    const localUrl = URL.createObjectURL(file);
     setPhotoFile(file);
-    setPhotoPreview(localUrl);
+    setPhotoPreview(URL.createObjectURL(file));
     setPhotoError('');
     setPhotoUrl(null);
-    setPhotoUploading(true);
-    try {
-      const url = await dataLayer.uploadMemberPhoto(file);
-      setPhotoUrl(url);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Photo upload failed. Please try again.';
-      setPhotoError(msg);
-      setPhotoPreview(null);
-      setPhotoFile(null);
-      URL.revokeObjectURL(localUrl);
-    } finally {
-      setPhotoUploading(false);
-    }
   }
 
   function handleInvalidPhoto(message: string) {
@@ -279,13 +266,8 @@ export default function RegisterPage() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!codeValid) return;
-
-    if (photoUploading) {
-      setError('Please wait for your photo to finish uploading.');
-      return;
-    }
-    if (!photoUrl) {
+    if (!codeEntered || photoUploading) return;
+    if (!photoFile) {
       setPhotoError('Please upload a clear photo of yourself.');
       return;
     }
@@ -294,6 +276,23 @@ export default function RegisterPage() {
     setPhotoError('');
     setFormState('submitting');
     const data = new FormData(e.currentTarget);
+
+    // Upload once; if registration fails afterwards, a retry reuses the same URL.
+    let uploadedUrl = photoUrl;
+    if (!uploadedUrl) {
+      setPhotoUploading(true);
+      try {
+        uploadedUrl = await dataLayer.uploadMemberPhoto(photoFile, accessCode);
+        setPhotoUrl(uploadedUrl);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Photo upload failed. Please try again.');
+        setFormState('error');
+        return;
+      } finally {
+        setPhotoUploading(false);
+      }
+    }
+
     const input = {
       fullName:         (data.get('fullName') as string)         || '',
       phone:            (data.get('phone') as string)            || '',
@@ -309,7 +308,8 @@ export default function RegisterPage() {
       genotype:         (data.get('genotype') as string)         || undefined,
       bloodGroup:       (data.get('bloodGroup') as string)       || undefined,
       trainings,
-      photoUrl,
+      photoUrl:         uploadedUrl,
+      accessCode,
       website:          (data.get('website') as string)          || undefined,
     };
 
@@ -345,7 +345,7 @@ export default function RegisterPage() {
     return <SuccessView name={registeredName} photoPreview={photoPreview} onReset={handleReset} />;
   }
 
-  const statusLabel = formState === 'submitting' ? 'Submitting…' : 'Join Authentic Men';
+  const statusLabel = photoUploading ? 'Uploading photo…' : formState === 'submitting' ? 'Submitting…' : 'Join Authentic Men';
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
@@ -587,11 +587,11 @@ export default function RegisterPage() {
               </p>
               <div
                 className={`rounded-xl border p-4 transition-colors ${
-                  codeValid ? 'border-emerald-200 bg-emerald-50/40' : 'border-stone-200 bg-white'
+                  codeEntered ? 'border-emerald-200 bg-emerald-50/40' : 'border-stone-200 bg-white'
                 }`}
               >
                 <div className="flex items-center gap-2 mb-3">
-                  {codeValid ? (
+                  {codeEntered ? (
                     <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 text-emerald-500 shrink-0">
                       <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" />
                     </svg>
@@ -600,8 +600,8 @@ export default function RegisterPage() {
                       <path fillRule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clipRule="evenodd" />
                     </svg>
                   )}
-                  <span className={`text-[12.5px] font-semibold ${codeValid ? 'text-emerald-700' : 'text-gray-600'}`}>
-                    {codeValid ? 'Access granted, you\'re good to go' : 'Enter the access code shared by your coordinator'}
+                  <span className={`text-[12.5px] font-semibold ${codeEntered ? 'text-emerald-700' : 'text-gray-600'}`}>
+                    {codeEntered ? 'We\'ll check your code when you submit' : 'Enter the access code shared by your coordinator'}
                   </span>
                 </div>
                 <input
@@ -612,7 +612,7 @@ export default function RegisterPage() {
                   autoComplete="off"
                   spellCheck={false}
                   className={`w-full rounded-xl border px-4 py-3 text-gray-900 placeholder:text-stone-300 text-[15px] font-mono transition-all focus:outline-none focus:ring-2 ${
-                    codeValid
+                    codeEntered
                       ? 'border-emerald-300 bg-white focus:border-emerald-400 focus:ring-emerald-200/50'
                       : 'border-stone-200 bg-white focus:border-dc focus:ring-dc/10'
                   }`}
@@ -623,7 +623,7 @@ export default function RegisterPage() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={busy || photoUploading || !codeValid}
+              disabled={busy || photoUploading || !codeEntered}
               className="w-full bg-gold hover:bg-gold-dark cursor-pointer text-stone-950 font-semibold py-4 rounded-full text-[14px] tracking-wide transition-colors focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 shadow-md shadow-gold/20"
             >
               {busy ? (

@@ -43,9 +43,12 @@ async function sermonStep(id: string, step: 'transcribe' | 'refresh'): Promise<S
 
 export const supabaseDataLayer: DataLayer = {
   // ── Public registration — server action, service-role, bypasses RLS ────────────
-  async uploadMemberPhoto(file: File) {
+  async uploadMemberPhoto(file: File, accessCode?: string) {
     const formData = new FormData();
     formData.append('file', file);
+    if (accessCode) formData.append('accessCode', accessCode);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) formData.append('callerToken', session.access_token);
     const result = await uploadMemberPhotoAction(formData);
     if (!result.url) throw new Error(result.error || 'Upload failed.');
     return result.url;
